@@ -36,6 +36,8 @@ body{font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;backgroun
 .sync-btn{padding:7px 16px;font-size:11px;font-weight:600;border:none;border-radius:999px;cursor:pointer;background:var(--orange);color:#fff;box-shadow:0 6px 24px -8px rgba(255,90,31,.45);transition:transform .15s,background .15s}
 .sync-btn:hover{background:var(--orange-dark);transform:translateY(-1px)}
 .sync-btn[disabled]{opacity:.5;cursor:default;box-shadow:none}
+.help-btn{width:28px;height:28px;border-radius:50%;border:1px solid var(--border2);background:var(--bg);color:var(--text2);font-weight:700;font-size:13px;cursor:pointer;line-height:1}
+.help-btn:hover{color:var(--orange);border-color:var(--orange)}
 .preview-mce{font-size:11px;color:var(--text2);background:var(--bg2);border:.5px solid var(--border2);border-radius:999px;padding:5px 10px;cursor:pointer;max-width:220px}
 
 /* TABS */
@@ -390,7 +392,10 @@ table.sched-tbl tr:last-child td{border-bottom:none}
   <div class="hdr-right">
     <div class="sync-line" id="syncLine"><span class="dot r"></span>Not connected to Viv</div>
     <select id="previewMce" class="preview-mce" style="display:none" onchange="setPreviewMce(this.value)"></select>
-    <button class="sync-btn" id="syncBtn" onclick="syncViv(true)">Sync Viv data</button>
+    <div style="display:flex;gap:6px;align-items:center">
+      <button class="help-btn" id="helpBtn" onclick="openGuide()" title="How this tab works: opens the Rise Dashboard Guide" aria-label="Open the guide for this tab">?</button>
+      <button class="sync-btn" id="syncBtn" onclick="syncViv(true)">Sync Viv data</button>
+    </div>
   </div>
 </header>
 <div class="page-intro">
@@ -416,6 +421,7 @@ table.sched-tbl tr:last-child td{border-bottom:none}
   <div class="ntab" id="tab-docs" onclick="switchTab('docs')">DocuSign Assist</div>
   <div class="ntab" id="tab-teamuse" style="display:none" onclick="switchTab('teamuse')">Team usage</div>
   <div class="ntab" id="tab-insights" title="Opens Caregiver Insights in Call Intelligence in a new browser tab" onclick="window.open('https://tribute-call-intel-app.agreeablefield-f3120a94.centralus.azurecontainerapps.io/ce/insights','_blank','noopener')">Caregiver Insights &#8599;</div>
+  <div class="ntab" id="tab-guide" title="The Rise Dashboard Guide: every tab and feature, with screenshots" onclick="openGuide('new')">&#128216; Guide</div>
 </div>
 
 <!-- PAGE: TRACKER -->
@@ -608,6 +614,9 @@ table.sched-tbl tr:last-child td{border-bottom:none}
 
 <!-- PAGE: DESIRED HOURS (embeds the standalone Caregiver Hours & Happiness app;
      the original still lives in the suite shell — Charlotte "add as a tab, keep original") -->
+<div id="page-guide" style="display:none">
+  <iframe id="guideFrame" title="Rise Dashboard Guide" style="width:100%;height:calc(100vh - 170px);border:1px solid var(--border);border-radius:14px;background:var(--canvas)"></iframe>
+</div>
 <div id="page-hours" style="display:none">
   <div id="rampPanel" style="margin:0 14px 12px"></div>
   <div style="font-size:11px;color:var(--text2);margin:0 14px 8px">Desired Hours &amp; Happiness, embedded from the standalone app. If it prompts for sign-in, use your Microsoft account.</div>
@@ -2561,7 +2570,7 @@ function switchTab(tab,push){
   if(push===undefined)push=true;
   _curTab=tab;
   if(window.TributeUsage)TributeUsage.setView(_tabLabel(tab));   // active time by tab (tribute-usage.js)
-  ['tracker','scoreboard','dashboard','summary','leave','certs','referrals','hours','docs','f90d','risk','teamuse'].forEach(t=>{
+  ['tracker','scoreboard','dashboard','summary','leave','certs','referrals','hours','docs','f90d','risk','teamuse','guide'].forEach(t=>{
     document.getElementById('page-'+t).style.display=tab===t?'':'none';
     document.getElementById('tab-'+t).classList.toggle('on',tab===t);
   });
@@ -2576,9 +2585,27 @@ function switchTab(tab,push){
   if(tab==='f90d')loadF90D();
   if(tab==='risk'){ loadFlagNotes(()=>renderRisk()); loadRiskSignals(); renderRisk(); }
   if(tab==='teamuse')loadTeamUsage(false);
+  if(tab==='guide')loadGuide();
   // Push a history entry so the browser Back button steps between tabs instead
   // of leaving the app. popstate handler passes push=false to avoid re-pushing.
   if(push&&_navReady){ try{ history.pushState({riseTab:tab},''); }catch(e){} }
+}
+// ── GUIDE (Khadijah 12/1): the in-app User Guide, guide.html in this repo. The
+// "?" button opens it at the section for the tab you were on. guide.html must be
+// updated with every user-visible change (see CLAUDE.md, tools/check-guide.js).
+const GUIDE_V='2026-12-01';
+let _guideFor='tracker';
+function openGuide(section){
+  // "?" opens the section for the tab you are on; the Guide tab opens at the top.
+  _guideFor=section||(_curTab&&_curTab!=='guide'?_curTab:_guideFor);
+  switchTab('guide');
+}
+function loadGuide(){
+  const f=document.getElementById('guideFrame'); if(!f)return;
+  const hash='#g-'+(_guideFor||'start');
+  if(!f.src){ f.src='guide.html?v='+GUIDE_V+hash; return; }
+  try{ const el=f.contentDocument&&f.contentDocument.querySelector(hash); if(el){ el.scrollIntoView(); return; } }catch(e){}
+  f.src='guide.html?v='+GUIDE_V+hash;
 }
 // Desired Hours tab: embed the standalone Caregiver Hours & Happiness app once.
 // Pass the legacy key via #k= if one is present (so key sessions stay seamless);
@@ -3965,7 +3992,7 @@ function riskFor(p){
 // offers from tribute-calls, via vivProxy?endpoint=caregiver_signals (3h cache).
 // Asks for more hours now come mainly from a reader of every call and caregiver text.
 // unhappy_hours_*: negative Caregiver Insights mention about hours in the last 60 days
-// (4.8x before involuntary exits in our test, one period only): an amber note, never a flag.
+// Context only: the 11/26 retest found it does not predict exits (the earlier 4.8x was withdrawn). An amber note, never a flag.
 // CONTEXT ONLY: shown under Why, never changes who is flagged, because these signals
 // have not been tested against past terminations yet. Fetched once when the tab
 // opens; a failed fetch is retried the next time the tab opens.
@@ -4010,7 +4037,7 @@ function _riskUnhappyHtml(p){
   if(!c||!(c.unhappy_hours_60d>0))return '';
   const n=c.unhappy_hours_60d, when=_sigDay(c.unhappy_hours_last);
   const tail=when?' ('+when+(n>1?', '+n+' mentions in 60 days':'')+')':(n>1?' ('+n+' mentions in 60 days)':'');
-  return '<div style="font-size:11.5px;margin-top:4px;padding:4px 7px;border-radius:6px;background:var(--amber-bg);color:var(--amber-text);white-space:normal" title="From Caregiver Insights. Came before involuntary exits 4.8x as often in our test. A highlighted note only: it does not add anyone to the list.">'+
+  return '<div style="font-size:11.5px;margin-top:4px;padding:4px 7px;border-radius:6px;background:var(--amber-bg);color:var(--amber-text);white-space:normal" title="From Caregiver Insights. Context for the conversation and a chance for Scheduling to add hours. Our retest did not show it predicts who leaves, so it never adds anyone to the list.">'+
     '<b>Unhappy about hours:</b> '+escHtml(c.unhappy_hours_quote||'said so in a conversation with Tribute')+escHtml(tail)+'</div>';
 }
 function renderRisk(){
@@ -4038,7 +4065,7 @@ function renderRisk(){
   let h='<div class="card" style="padding:14px 16px;margin-bottom:12px;font-size:13px;line-height:1.55">'+
     '<b>Caregivers showing the signs that came before past terminations.</b> '+(total-nPerfOnly)+' flagged on the tested hours signals'+(nPerfOnly?' (plus '+nPerfOnly+' with only a performance flag, behind the checkbox above)':'')+': '+
     counts.map(([c,n])=>'<span class="bdg '+RISK_CATS[c].cls+'">'+RISK_CATS[c].lbl+' '+n+'</span>').join(' ')+
-    '<div class="stat-foot" style="margin-top:6px">Tested on 499 past terminations: no hours for 2 weeks came before "stopped communicating" exits (5.8x as likely); under half of desired hours for 3 weeks was the earliest warning, about 6 weeks before the last visit (about 3x); hours halving against their own recent average came before involuntary exits (about 2.5x). New hires (under 90 days) are twice as likely to leave. A flag is a reason to check in, not a verdict: most flagged caregivers stay. Performance flags are the Short List triggers and have not been tested against past exits yet. Caregivers on leave, or hired in the last 3 weeks, are left out. An amber "Unhappy about hours" line under Why is from Caregiver Insights; came before involuntary exits 4.8x as often in our test, a highlighted note only, does not add anyone to the list. The "From calls and texts" line under Why is context from Call Intelligence for the last 30 days (asks for more hours are read from every recorded call and caregiver text): it has not been tested against past exits yet and does not change who is flagged.'+(riskSignalsState==='error'?' Call Intelligence context is not available right now.':'')+'</div></div>';
+    '<div class="stat-foot" style="margin-top:6px">Tested on 499 past terminations: no hours for 2 weeks came before "stopped communicating" exits (5.8x as likely); under half of desired hours for 3 weeks was the earliest warning, about 6 weeks before the last visit (about 3x); hours halving against their own recent average came before involuntary exits (about 2.5x). New hires (under 90 days) are twice as likely to leave. A flag is a reason to check in, not a verdict: most flagged caregivers stay. Performance flags are the Short List triggers and have not been tested against past exits yet. Caregivers on leave, or hired in the last 3 weeks, are left out. An amber "Unhappy about hours" line under Why is from Caregiver Insights, and the "From calls and texts" line is from Call Intelligence for the last 30 days (asks for more hours are read from every recorded call and caregiver text). Both are context for the conversation and a chance for Scheduling to add hours. In our retest on past exits, neither predicted who left, so they never add anyone to the list or change who is flagged.'+(riskSignalsState==='error'?' Call Intelligence context is not available right now.':'')+'</div></div>';
   if(!rows.length){ body.innerHTML=h+'<div class="empty-state"><div>No one on this list right now.</div></div>'; return; }
   h+='<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Caregiver</th><th>Market</th><th>Why</th><th>Last 4 weeks</th><th>Suggested next step</th><th>Notes</th></tr></thead><tbody>';
   rows.forEach(r=>{

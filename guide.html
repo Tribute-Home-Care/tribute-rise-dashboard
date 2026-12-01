@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rise Dashboard Guide</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%23FF671F'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<!--
+  The in-app User Guide for the Rise Dashboard. Opened from the Guide tab and the
+  "?" button in rise.html. KEEP IT CURRENT: every change users can notice ships
+  with its update here (section text, What's new, screenshot). See CLAUDE.md.
+  Screenshots in guide/img are made with tools/guide-mask.js: made-up names only.
+-->
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#FFFFFF;--canvas:#FAF8F4;--bg2:#F5F2EC;--bg3:#F1EEE8;--text:#1C1A17;--text2:#6F695F;--text3:#A39C91;--border:#EAE6DF;--border2:#DED9D0;--green:#0F8F6B;--amber:#C2710C;--red:#C8362B;--blue:#3B72B8;--purple:#9D2667;--orange:#FF5A1F;--green-bg:#E2F2EC;--amber-bg:#F8EEDB;--red-bg:#F8E3E0;--blue-bg:#E3ECF7;--purple-bg:#F5E4EE;--orange-bg:#FFE9DF}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#211E19;--canvas:#181510;--bg2:#26221B;--bg3:#2E2921;--text:#F1EEE8;--text2:#C4BDB2;--text3:#8C857B;--border:#352F27;--border2:#463F34;--green-bg:#0E2E24;--amber-bg:#3A2A10;--red-bg:#3A1512;--blue-bg:#12233A;--purple-bg:#331124;--orange-bg:#3A1E10}}
+:root[data-theme="dark"]{--bg:#211E19;--canvas:#181510;--bg2:#26221B;--bg3:#2E2921;--text:#F1EEE8;--text2:#C4BDB2;--text3:#8C857B;--border:#352F27;--border2:#463F34;--green-bg:#0E2E24;--amber-bg:#3A2A10;--red-bg:#3A1512;--blue-bg:#12233A;--purple-bg:#331124;--orange-bg:#3A1E10}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;background:var(--canvas);color:var(--text);font-size:15px;line-height:1.6;letter-spacing:-.005em}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px 80px;display:grid;grid-template-columns:240px minmax(0,1fr);gap:40px}
+@media(max-width:900px){.wrap{grid-template-columns:1fr;gap:0;padding:0 16px 60px}.toc{position:static!important;max-height:none!important;border-bottom:1px solid var(--border);margin-bottom:18px;padding-bottom:12px}}
+.top{max-width:1180px;margin:0 auto;padding:26px 20px 18px;display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+@media(max-width:900px){.top{padding:20px 16px 14px}}
+.wordmark{font-family:'Space Grotesk','Inter',sans-serif;font-weight:700;font-size:20px;letter-spacing:-.02em}
+.wordmark span{color:var(--orange)}
+h1{font-family:'Space Grotesk','Inter',sans-serif;font-size:30px;font-weight:600;letter-spacing:-.02em;margin-top:4px;line-height:1.15}
+.lede{color:var(--text2);font-size:14px;margin-top:6px;max-width:640px}
+.search{width:300px;max-width:100%;padding:10px 14px;border:1px solid var(--border2);border-radius:999px;background:var(--bg);color:var(--text);font:inherit;font-size:14px;outline:none}
+.search:focus{border-color:var(--orange)}
+.toc{position:sticky;top:16px;align-self:start;max-height:calc(100vh - 32px);overflow:auto;padding-top:6px}
+.toc a{display:block;padding:5px 10px;border-radius:8px;color:var(--text2);text-decoration:none;font-size:13.5px}
+.toc a:hover{background:var(--bg2);color:var(--text)}
+.toc a.on{background:var(--bg);color:var(--text);font-weight:600;box-shadow:inset 2px 0 0 var(--orange)}
+.toc .grp{font-size:10.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--text3);margin:14px 10px 4px}
+main section{background:var(--bg);border:1px solid var(--border);border-radius:16px;padding:26px 30px;margin-bottom:22px}
+@media(max-width:600px){main section{padding:20px 18px}}
+main section.hide{display:none}
+h2{font-family:'Space Grotesk','Inter',sans-serif;font-size:23px;font-weight:600;letter-spacing:-.015em;margin-bottom:4px}
+.where{font-size:12.5px;color:var(--text3);margin-bottom:14px}
+h3{font-size:16px;font-weight:650;margin:22px 0 6px}
+h4{font-size:14px;font-weight:650;margin:16px 0 4px}
+p{margin:0 0 10px}
+ul,ol{margin:0 0 12px 22px}
+li{margin:0 0 5px}
+b{font-weight:600}
+.ui{font-weight:600;background:var(--bg2);border:1px solid var(--border);border-radius:6px;padding:0 6px;font-size:13.5px;white-space:nowrap}
+.note{background:var(--orange-bg);border-radius:10px;padding:10px 14px;margin:12px 0;font-size:14px}
+.note.blue{background:var(--blue-bg)}
+.note.green{background:var(--green-bg)}
+.note b:first-child{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:2px}
+table.rules{border-collapse:collapse;width:100%;margin:8px 0 14px;font-size:13.5px}
+table.rules th{text-align:left;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--text3);font-weight:600;border-bottom:1px solid var(--border2);padding:6px 8px}
+table.rules td{border-bottom:1px solid var(--border);padding:7px 8px;vertical-align:top}
+.chip{display:inline-block;border-radius:999px;padding:0 8px;font-size:12px;font-weight:600;white-space:nowrap}
+.c-red{background:var(--red-bg);color:var(--red)}.c-amb{background:var(--amber-bg);color:var(--amber)}.c-grn{background:var(--green-bg);color:var(--green)}.c-blu{background:var(--blue-bg);color:var(--blue)}.c-pur{background:var(--purple-bg);color:var(--purple)}.c-gry{background:var(--bg2);color:var(--text2)}
+figure{margin:14px 0 18px}
+figure img{width:100%;height:auto;border:1px solid var(--border2);border-radius:10px;cursor:zoom-in;display:block;background:var(--bg2)}
+figure.narrow img{max-width:640px}
+figcaption{font-size:12.5px;color:var(--text3);margin-top:6px}
+.open-tab{display:inline-block;margin-left:8px;font-size:12px;font-weight:600;color:var(--orange);text-decoration:none;cursor:pointer}
+.open-tab:hover{text-decoration:underline}
+#whatsnew{list-style:none;margin:6px 0 0}
+#whatsnew li{display:grid;grid-template-columns:92px 1fr;gap:12px;padding:8px 0;border-bottom:1px solid var(--border);margin:0}
+#whatsnew li:last-child{border-bottom:none}
+#whatsnew time{font-size:12.5px;font-weight:600;color:var(--text2);padding-top:1px}
+.updated{font-size:11.5px;color:var(--text3);float:right;margin-top:6px}
+.empty{display:none;color:var(--text2);padding:30px;text-align:center}
+.lb{position:fixed;inset:0;background:rgba(20,18,15,.82);display:none;align-items:center;justify-content:center;padding:24px;z-index:50;cursor:zoom-out}
+.lb.open{display:flex}
+.lb img{max-width:100%;max-height:100%;border-radius:10px;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+mark{background:var(--orange-bg);color:inherit;border-radius:3px}
+</style>
+</head>
+<body>
+<div class="top">
+  <div>
+    <div class="wordmark">Tribute<span>.</span></div>
+    <h1>Rise Dashboard Guide</h1>
+    <p class="lede">Every tab and feature in the Rise Dashboard, how to use it, and what the numbers mean. The people in the screenshots are made up. This guide is updated whenever the dashboard changes; see What's new.</p>
+  </div>
+  <input class="search" id="q" type="search" placeholder="Search the guide (try 'skip' or 'overdue')" aria-label="Search the guide">
+</div>
+
+<div class="wrap">
+<nav class="toc" id="toc">
+  <div class="grp">Start here</div>
+  <a href="#g-new">What's new</a>
+  <a href="#g-start">Getting started</a>
+  <div class="grp">Tabs</div>
+  <a href="#g-tracker">Rise Meeting Tracker</a>
+  <a href="#g-scoreboard">Performance</a>
+  <a href="#g-dashboard">Caregiver Dashboard</a>
+  <a href="#g-prep">Rise Meeting Prep</a>
+  <a href="#g-summary">MCE KSF</a>
+  <a href="#g-leave">CAs on Leave</a>
+  <a href="#g-certs">Certifications</a>
+  <a href="#g-referrals">Referrals</a>
+  <a href="#g-hours">Desired Hours</a>
+  <a href="#g-f90d">First 90 Days</a>
+  <a href="#g-meetings">45 and 90 Day Meeting Prep</a>
+  <a href="#g-risk">At Risk</a>
+  <a href="#g-docs">DocuSign Assist</a>
+  <a href="#g-teamuse">Team usage</a>
+  <a href="#g-insights">Caregiver Insights</a>
+  <div class="grp">Reference</div>
+  <a href="#g-terms">Words we use</a>
+  <a href="#g-help">Troubleshooting</a>
+</nav>
+
+<main id="main">
+
+<!-- ═════════════════ WHAT'S NEW (newest first; add a line with every change) ═════════════════ -->
+<section id="g-new" data-title="What's new">
+  <h2>What's new</h2>
+  <p class="where">The latest changes to the dashboard, newest first.</p>
+  <ol id="whatsnew">
+    <li><time>Dec 1, 2026</time><div><b>This guide.</b> A Guide tab inside Rise, and a <span class="ui">?</span> button at the top that opens the guide to the tab you are on (Khadijah).</div></li>
+    <li><time>Dec 1, 2026</time><div><b>At Risk:</b> the explanation now says plainly that the "Unhappy about hours" note and the "From calls and texts" line are context only. In our retest neither predicted who left.</div></li>
+    <li><time>Nov 30, 2026</time><div><b>90 Day Meeting Prep</b> button on the Caregiver Dashboard for caregivers in their first 90 days. The helper now matches the MA, MD and IL 90 Days Meeting form (Khadijah).</div></li>
+    <li><time>Nov 30, 2026</time><div><b>Desired Hours:</b> pick one caregiver on DH Over Time to see their hours worked against the desired hours they had on record each week (Tory).</div></li>
+    <li><time>Nov 26, 2026</time><div><b>At Risk:</b> "Unhappy about hours" note from Caregiver Insights, and asks for more hours read from every recorded call and text.</div></li>
+    <li><time>Nov 25, 2026</time><div><b>At Risk tab:</b> early warning signs, tested against 499 past terminations, with a suggested next step and shared notes (Galip, Tory).</div></li>
+    <li><time>Nov 24, 2026</time><div><b>Instant reopen:</b> the dashboard shows your last copy right away, then refreshes in the background.</div></li>
+    <li><time>Nov 24, 2026</time><div><b>MCE KSF:</b> Hours lost to terminations card (Retention Tracker).</div></li>
+    <li><time>Nov 24, 2026</time><div><b>Rise Meeting Tracker:</b> Availability column (Short Hour, Long Hour, Overnight, Live-In, PRN), and the whole table fits a normal screen (Tory, Dova).</div></li>
+    <li><time>Nov 24, 2026</time><div><b>Team usage</b> tab for CE leaders, and the <b>Caregiver Insights</b> tab (opens Call Intelligence).</div></li>
+    <li><time>Nov 16, 2026</time><div><b>Desired Hours:</b> "First 90 days: how fast new hires get work" panel. Text drafts greet the caregiver by their preferred name and come from the MCE's first name.</div></li>
+    <li><time>Nov 12, 2026</time><div><b>Text to schedule:</b> option to copy the message and open the caregiver's own Viv text thread.</div></li>
+    <li><time>Nov 10, 2026</time><div>Flag notes, CE Awards, binder clients, Text to schedule and development plan links.</div></li>
+    <li><time>Nov 4, 2026</time><div><b>MCE KSF:</b> MCE scorecard with AI summary and the Retention heat map. <b>Short List:</b> Data shown filter, Hide resolved SEs, WW-leading SE types. DocuSign Assist offer letter and cash advance letter.</div></li>
+    <li><time>Oct 20, 2026</time><div><b>First 90 Days:</b> This Week's Schedules view (Dova).</div></li>
+  </ol>
+</section>
+
+<!-- ═════════════════ GETTING STARTED ═════════════════ -->
+<section id="g-start" data-title="Getting started">
+  <h2>Getting started</h2>
+  <p class="where">Sign-in, the top of the page, and how the dashboard decides what you see.</p>
+
+  <h3>Signing in</h3>
+  <p>Open the Rise Dashboard from the Intelligence Hub (CE menu) and click <span class="ui">Sign in with Microsoft</span>. Use your Tribute account. If your session runs out, the sign-in screen comes back on its own.</p>
+
+  <h3>The top of the page</h3>
+  <figure><img src="guide/img/tracker.jpg" alt="The Rise Dashboard with the Rise Meeting Tracker open" loading="lazy"><figcaption>The header, the tab bar, and the Rise Meeting Tracker.</figcaption></figure>
+  <ul>
+    <li><b>Tribute. Rise Dashboard</b> (top left): click to go back to the Intelligence Hub.</li>
+    <li><b>Status line</b> (top right): a green dot and "Live · N caregivers · N Rise forms · data as of [time]" means the data is current. A red dot means something went wrong; the line says what.</li>
+    <li><span class="ui">Sync Viv data</span>: reloads the latest data from Tribute's server. Use it if numbers look stale. The "data as of" time shows how fresh it is.</li>
+    <li><span class="ui">Preview as MCE</span>: only for directors and admins. Pick an MCE to see the whole dashboard the way they see it. Pick the top option to go back.</li>
+    <li><span class="ui">?</span> opens this guide at the section for the tab you are on. The <span class="ui">Guide</span> tab at the end of the tab bar opens it too.</li>
+  </ul>
+
+  <h3>Your team is selected for you</h3>
+  <p>If your Microsoft name matches an MCE in Viv, every tab opens filtered to your own team, and a line under the title says "Viewing your team". This is only a starting filter: change the Manager or MCE drop-down to <b>All</b> or to another team any time, for example to cover for a colleague.</p>
+  <div class="note blue"><b>Good to know</b>If numbers look smaller than you expect, check the Manager or MCE drop-down first. If your name in Microsoft and in Viv don't match exactly, you will see everyone instead.</div>
+
+  <h3>Instant reopen</h3>
+  <p>After the first load, your browser keeps a copy of the data. The next time you open Rise, that copy shows right away while fresh data loads in the background. The status line says "Showing data from [time] · updating…" until the new data arrives. The copy belongs to your account, is thrown away after 24 hours, and is erased when you sign out.</p>
+  <p>The very first load on a new computer or browser can take up to about 2 minutes.</p>
+
+  <h3>Who is included</h3>
+  <ul>
+    <li>Caregivers with Viv status "hired". Office staff profiles are left out.</li>
+    <li>Virginia caregivers are left out (Virginia is not on Rise).</li>
+    <li>Notes, skips, points, texts and other saves are shared with every MCE and record who made them.</li>
+  </ul>
+
+  <h3>Where the numbers come from</h3>
+  <ul>
+    <li><b>Viv:</b> roster, check-ins, visit notes, service exceptions (SEs), compliments, visits, availability and desired hours, and the Rise, 45-day and 90-day meeting forms.</li>
+    <li><b>iSolved:</b> PTO and sick balances, certifications, I-9s, original hire dates.</li>
+    <li><b>Call Intelligence:</b> calls, texts and Caregiver Insights (At Risk and the Caregiver Insights tab).</li>
+  </ul>
+  <p>Most numbers cover the last 6 months. <b>On time</b> means checked in no more than 2 minutes late (this matches Viv's own number). A <b>last-minute fill-in</b> is a visit filled within 24 hours of its start.</p>
+</section>
+
+<!-- ═════════════════ TRACKER ═════════════════ -->
+<section id="g-tracker" data-title="Rise Meeting Tracker">
+  <h2>Rise Meeting Tracker <a class="open-tab" data-tab="tracker">Open this tab →</a></h2>
+  <p class="where">First tab. One row per caregiver: when their next meeting is due, notes, and the next meeting you've scheduled.</p>
+  <figure><img src="guide/img/tracker.jpg" alt="Rise Meeting Tracker table" loading="lazy"><figcaption>The tracker sorted by soonest due. Notes are blurred in this picture.</figcaption></figure>
+
+  <h3>Filters</h3>
+  <ul>
+    <li><span class="ui">Manager</span>: one MCE's team, or All Managers.</li>
+    <li><span class="ui">State</span>: MD, IL or MA.</li>
+    <li><b>Scheduling link</b> (far right): your own booking link. Click <b>add</b> or <b>edit</b> to paste it. You need it before the Text to schedule buttons appear.</li>
+  </ul>
+
+  <h3>Columns</h3>
+  <p>Click a column heading to sort; click again to reverse. With no heading chosen, the most overdue are at the top.</p>
+  <table class="rules">
+    <tr><th>Column</th><th>What it shows</th></tr>
+    <tr><td>Caregiver</td><td>Click the name to open their Caregiver Dashboard. Badges: the meeting due (<span class="chip c-pur">45 Day</span>, <span class="chip c-pur">90 Day</span> or <span class="chip c-gry">Rise</span>); a green <b>Form in Viv [date]</b> when a meeting form was submitted in the last 60 days; <span class="chip c-red">PIP</span> or <span class="chip c-amb">WW</span> while a performance plan or written warning is active.</td></tr>
+    <tr><td>Contact</td><td>Phone (click to call in Teams) and email, each with a copy button. <b>Text to schedule</b> button (see below); after a send it shows "texted [date]".</td></tr>
+    <tr><td>Market</td><td>The caregiver's market.</td></tr>
+    <tr><td>Availability</td><td>From the caregiver's availability notes in Viv: <span class="chip c-blu">Long Hour</span> <span class="chip c-grn">Short Hour</span> <span class="chip c-pur">Overnight</span> <span class="chip c-amb">Live-In</span> <span class="chip c-gry">PRN</span>. "Not set" means the notes don't say; update the notes in Viv to fill it in.</td></tr>
+    <tr><td>Hire Date</td><td>From Viv.</td></tr>
+    <tr><td>Due Date</td><td>When the next meeting is due, with the <b>Skip</b> button next to it.</td></tr>
+    <tr><td>Days Until Due</td><td><span class="chip c-red">N days overdue</span> or Due Today; <span class="chip c-amb">1 to 14 days</span>; <span class="chip c-grn">more than 14 days</span>; <span class="chip c-gry">On leave [dates]</span> when the caregiver is on the CAs on Leave list. Meetings are not counted overdue while someone is on leave.</td></tr>
+    <tr><td>Next Meeting Scheduled</td><td>Type the date and time you booked. Saves by itself. If empty, it fills in from the "next meeting" on their latest Viv form. It clears itself once a meeting on that date is recorded in Viv.</td></tr>
+    <tr><td>Segment of Support</td><td><span class="chip c-amb">Performance Support</span> <span class="chip c-blu">Professional Development</span> <span class="chip c-gry">PRN</span> <span class="chip c-pur">First 90 Days</span>, from their latest 90-day form, then First 90 Days if hired in the last 90 days, then their latest Rise form.</td></tr>
+    <tr><td>Notes</td><td>Free text, saves when you click away. Shared with every MCE and with the Notes box on the Caregiver Dashboard.</td></tr>
+  </table>
+
+  <h3>How the due date is worked out</h3>
+  <ul>
+    <li>The cycle is a 45-day meeting, a 90-day meeting, then a Rise meeting every 6 months.</li>
+    <li>For caregivers hired on or after July 1, 2025 who haven't had a 90-day or Rise meeting: due at hire + 45 days, then hire + 90 days.</li>
+    <li>After that, due on each 6-month anniversary of the hire date. A meeting held up to 5 weeks early or up to 10 weeks late counts for that due date.</li>
+    <li>The date that counts is the <b>Meeting Date</b> on the Viv form, not the day it was submitted. A form dated in the future doesn't count yet.</li>
+    <li>If a form is submitted more than 120 days after the meeting date written on it, the submit date is used instead (this catches stale pre-filled dates).</li>
+  </ul>
+
+  <h3>Skip</h3>
+  <p>The small <span class="ui">Skip</span> next to the due date moves the due date to the next step: 45-day to the 90-day date, 90-day to the first 6-month date, a Rise meeting forward 6 months. A grey "Skipped → [date]" tag appears; click its <b>✕</b> to undo. Skips are shared and record who did it.</p>
+
+  <h3>Text to schedule</h3>
+  <ol>
+    <li>Add your scheduling link (far right of the filter bar).</li>
+    <li>Click <span class="ui">Text to schedule</span> on a row. A ready message opens: it greets the caregiver by their preferred name and includes your link. Edit it if you like.</li>
+    <li>Choose <b>Send from the Tribute number</b> (sent through Viv under the shared Tribute login) or <b>Copy and open the text thread in Viv</b> (paste and send as yourself).</li>
+  </ol>
+</section>
+
+<!-- ═════════════════ PERFORMANCE ═════════════════ -->
+<section id="g-scoreboard" data-title="Performance Visit Compliance Short List Celebrations">
+  <h2>Performance <a class="open-tab" data-tab="scoreboard">Open this tab →</a></h2>
+  <p class="where">Three views, switched at the top: Visit Compliance, Short List and Celebrations. Filter by Team (MCE), Market and State.</p>
+
+  <h3>Visit Compliance</h3>
+  <figure><img src="guide/img/perf-compliance.jpg" alt="Visit Compliance view" loading="lazy"><figcaption>Team tiles, binder clients, the weekly trend and the caregiver table.</figcaption></figure>
+  <p>Extra filters: <span class="ui">Caregiver</span> (one person, or the whole team) and <span class="ui">Period</span> (last week, 4, 8, 12 or 26 weeks, or custom). Weeks run Sunday to Saturday.</p>
+  <table class="rules">
+    <tr><th>Tile</th><th>Goal</th><th>Colors</th></tr>
+    <tr><td>% On-Time Check-In</td><td>92% or more</td><td>Green 92+, amber 80 to under 92, red under 80</td></tr>
+    <tr><td>% Visit Note Completion</td><td>95% or more</td><td>Green 95+, amber 83 to under 95, red under 83</td></tr>
+    <tr><td>% Checked in via App</td><td>Higher is better</td><td>Green 90+, amber 78 to under 90, red under 78</td></tr>
+    <tr><td>Checked-In Visits</td><td colspan="2">How many visits had a check-in in the period</td></tr>
+  </table>
+  <ul>
+    <li><b>Binder clients:</b> clients who keep a paper binder instead of e-visit notes. Their visits are left out of every visit-note percent. Type a client's name to add them; ✕ removes. Changes show within a few hours, when the data rebuilds.</li>
+    <li><b>Weekly trend:</b> orange line is on-time, green is visit notes, dashed lines are the 92% and 95% goals.</li>
+    <li><b>Caregiver table</b> (whole team): worst on-time first. Click a row to see that caregiver's late check-ins (amber over 7 minutes late, red over 15).</li>
+  </ul>
+
+  <h3>Short List</h3>
+  <figure><img src="guide/img/perf-shortlist.jpg" alt="Short List view" loading="lazy"><figcaption>Each caregiver with the flags they trip. Rise goal quotes are blurred in this picture.</figcaption></figure>
+  <p>Caregivers who trip at least one of these, from live Viv data. Red flags sort first, then the most flags.</p>
+  <table class="rules">
+    <tr><th>Flag</th><th>Rule</th></tr>
+    <tr><td>Running late</td><td>On-time under 80% over the past 2 weeks (at least 3 check-ins)</td></tr>
+    <tr><td>Very late</td><td>More than 15 minutes late more than 2 times in about the past month</td></tr>
+    <tr><td>Call-outs</td><td>More than 1 preventable call-out, or more than 3 emergency call-outs, in the last 30 days</td></tr>
+    <tr><td>Visit notes</td><td>Any missing visit note in the past 2 weeks</td></tr>
+    <tr><td>Connection / Communication complaints</td><td>More than 1 of either in the last 30 days (connection includes match failures)</td></tr>
+    <tr><td>3+ complaints in 8 weeks</td><td>3 or more reliability, connection, communication, flexibility or lateness SEs in 8 weeks</td></tr>
+    <tr><td>New SE during PIP/WW</td><td>A new SE in the last 30 days while a PIP or written warning is active</td></tr>
+    <tr><td>WW-leading SE types</td><td>In the last 60 days: no call/no show, uniform, phone use, not following the care plan, or sleeping on a visit</td></tr>
+    <tr><td>Rise goal SEs</td><td>Performance Support only: 2 or more SEs on the standard their Rise goal targets, since the goal was set</td></tr>
+    <tr><td>Sunday availability</td><td>Removed Sunday availability in the last 35 days</td></tr>
+  </table>
+  <ul>
+    <li><b>Data shown</b> checkboxes pick which flags count; someone drops off when none of their flags are ticked. <b>Hide resolved SEs</b> ignores resolved SEs. Both are remembered in your browser.</li>
+    <li>Click a row to see the SEs behind it, add a "when did we last address this?" note (shared), or open the full dashboard.</li>
+    <li><span class="ui">Text performance data</span> drafts a text with their last 2 weeks (on-time if under 92%, visit notes if under 95%, call-outs if more than 1). Same two send options as Text to schedule.</li>
+  </ul>
+
+  <h3>Celebrations</h3>
+  <figure><img src="guide/img/perf-celebrations.jpg" alt="Celebrations view" loading="lazy"><figcaption>Birthdays, compliments and last-minute fill-ins. Compliment text and client names are hidden in this picture.</figcaption></figure>
+  <ul>
+    <li><b>Birthdays</b> and <b>Work Anniversaries</b> from 10 days ago to 5 days ahead. Rehired caregivers use their original hire date from iSolved.</li>
+    <li><b>Compliments</b> and <b>Last-Minute Fill-Ins</b> (filled within 24 hours) from the last 7 days.</li>
+    <li>Click <span class="ui">Mark celebrated</span> to clear an item for everyone; tick <b>Show already-celebrated</b> to see them again.</li>
+    <li><b>Performance Leaders</b> (top 5, last 3 months): most fill-ins, most visits, most clients seen, highest on-time and visit notes (at least 5), most compliments.</li>
+    <li><b>CE Award Recommendations:</b> caregivers in the top 5 of two or more lists who haven't won in the last year. <b>CE Awards</b> records who won and when.</li>
+  </ul>
+</section>
+
+<!-- ═════════════════ CAREGIVER DASHBOARD ═════════════════ -->
+<section id="g-dashboard" data-title="Caregiver Dashboard search window points balances">
+  <h2>Caregiver Dashboard <a class="open-tab" data-tab="dashboard">Open this tab →</a></h2>
+  <p class="where">One caregiver's 6-month Rise review. Open it by searching, or by clicking a name anywhere in Rise.</p>
+  <figure><img src="guide/img/cg-top.jpg" alt="Caregiver Dashboard top cards" loading="lazy"><figcaption>The header, the meeting prep buttons and the first rows of cards.</figcaption></figure>
+
+  <h3>Search and Window</h3>
+  <ul>
+    <li><b>Search:</b> type part of a name, market or employee number. Arrow keys and Enter work.</li>
+    <li><b>Window:</b> Full Rise window (6 mo), Last 30 days, Last 90 days, This month, or Custom. It changes on-time, visit notes, manual check-ins, the monthly visit boxes, compliments, last-minute bookings and SEs. It does not change Rise Above points, weekend work, weeks at 75%, balances, documents, the last meeting, the schedule or meeting prep.</li>
+  </ul>
+  <div class="note blue"><b>Good to know</b>Short windows can mean tiny samples. Check the "N of N" under each percent.</div>
+
+  <h3>Header</h3>
+  <p>Name, <span class="chip c-pur">Tribute Secure</span> or <span class="chip c-blu">Live-In</span> tags, <b>View in Viv</b>, phone and email, market, manager and hire date. The big number on the right is the <b>Rise Above balance</b> (bank minus spent, see below).</p>
+  <p>Under the header: <span class="ui">Rise Meeting Prep</span> (everyone) and <span class="ui">90 Day Meeting Prep · day N</span> (only from hire through day 104). See <a href="#g-prep">Rise Meeting Prep</a> and <a href="#g-meetings">45 and 90 Day Meeting Prep</a>.</p>
+
+  <h3>The cards</h3>
+  <table class="rules">
+    <tr><th>Card</th><th>What it shows</th></tr>
+    <tr><td>Balances (iSolved)</td><td>PTO hours with when they expire (30 days after the next work anniversary, with any carryover called out) and sick hours (up to 40 hours carry over; anything over expires Dec 31).</td></tr>
+    <tr><td>On-Time Check-In</td><td>Green check at 92% or more. Live-in caregivers are measured on arrival and return check-ins only.</td></tr>
+    <tr><td>Visit Note Completion</td><td>Green check at 95% or more. Live-ins also show their daily visit note rate.</td></tr>
+    <tr><td>Manual Check-Ins</td><td>Check-ins typed in instead of using the app. Lower is better: green 15% or less, amber over 15 to 35, red over 35.</td></tr>
+    <tr><td>1 Visit Per Month</td><td>The last 6 months: green if they had at least one visit that month, red if not. Plus clients seen and care visits.</td></tr>
+    <tr><td>Weekend Work (Viv)</td><td>Months they worked but had no weekend visit, flagged in amber.</td></tr>
+    <tr><td>Weeks at ≥75% of Desired Hours</td><td>Of the last 12 complete weeks since hire, how many reached 75% of their desired hours (billable hours plus PTO). Each week box: green 75%+, amber 50 to 75%, red under 50%. <b>Desired hours over time →</b> opens their history.</td></tr>
+  </table>
+  <figure><img src="guide/img/cg-points.jpg" alt="Rise Above points, bank and spend, notes and detail cards" loading="lazy"><figcaption>Points, bank and spend, notes, compliments, referrals, documents and to-dos.</figcaption></figure>
+
+  <h3>Rise Above points</h3>
+  <p><b>Points Breakdown (past 6 months)</b> is what the caregiver earned, worked out from their numbers:</p>
+  <table class="rules">
+    <tr><th>Line</th><th>Points</th></tr>
+    <tr><td>Compliments</td><td>40 each</td></tr>
+    <tr><td>Visit note completion 97% or more</td><td>100</td></tr>
+    <tr><td>On-time check-in above 95%</td><td>100</td></tr>
+    <tr><td>Last-minute bookings (within 24 hours)</td><td>10 each</td></tr>
+    <tr><td>Months with no call-out</td><td>10 each</td></tr>
+  </table>
+  <p><b>Bank &amp; Spend</b> is the running balance. <b>Bank</b> is their current points: type it in with <span class="ui">Set current points</span>, or leave it blank to use the total on their latest Rise form. Record a redemption with <span class="ui">Spend</span> (a minus number credits points back). <b>Balance</b> = bank minus spent, and it is the number in the header.</p>
+  <div class="note"><b>Two different numbers</b>The breakdown total is what they earned on paper. The header balance is what's recorded and spent. They won't always match.</div>
+
+  <h3>More cards</h3>
+  <ul>
+    <li><b>Notes:</b> the same notes as the tracker's Notes column.</li>
+    <li><b>Compliments:</b> what people said, newest first.</li>
+    <li><b>Referrals made:</b> thank-you messages from recruiting in the Viv app chat.</li>
+    <li><b>Documents Expiring / Expired:</b> from iSolved, next 6 months or already expired.</li>
+    <li><b>To-Do:</b> open items about this caregiver from the shared to-do list.</li>
+  </ul>
+  <figure><img src="guide/img/cg-meetings.jpg" alt="Last meeting and schedule cards" loading="lazy"><figcaption>Last meeting and this week's schedule.</figcaption></figure>
+  <ul>
+    <li><b>Last Meeting:</b> their latest 45-day, 90-day or Rise form: date, who held it, points recorded, discussion notes, goal and next meeting.</li>
+    <li><b>Schedule:</b> this week's client visits from Viv. Use ‹ and › to move a week.</li>
+    <li><b>Service Exceptions</b> (bottom): Connection, Communication, Reliability, Flexibility, Waived Call-Outs and Non-Complaints. Click a group to open it.</li>
+  </ul>
+</section>
+
+<!-- ═════════════════ RISE MEETING PREP ═════════════════ -->
+<section id="g-prep" data-title="Rise Meeting Prep Viv AI copy Zoom transcript">
+  <h2>Rise Meeting Prep</h2>
+  <p class="where">Caregiver Dashboard → <span class="ui">Rise Meeting Prep: Prefill with Tribute Intelligence</span></p>
+  <figure class="narrow"><img src="guide/img/rise-prep.jpg" alt="Rise Meeting Prep window" loading="lazy"><figcaption>The prep window mirrors Viv's Rise form. Fields with a green edge are prefilled.</figcaption></figure>
+  <ol>
+    <li><b>Check the prefilled prep.</b> Name, title, hire date, today as the meeting date, anniversary (Yes if within 25 days), PTO and sick time, expiring documents, SEs by category, on-time, visit notes, waived call-outs, manual login, weekend commitment, weeks at 75%, desired hours and Rise points. All from the last 6 months.</li>
+    <li><b>Fill what only you know:</b> meeting time, nursing registry, app and photo plans, level of support, and whether they met Tribute's expectations.</li>
+    <li><b>Add your notes.</b> If you recorded the meeting on Zoom in the cloud, a "Zoom Rise meeting found" box lists your recent recordings; click <span class="ui">Use this</span>. Or paste your notes into the box.</li>
+    <li>Click <span class="ui">✨ Prefill with Tribute Intelligence</span>. It writes the Connect section (feedback, prep discussion, goal reflection, next goal, scheduling notes) in your voice. Review and edit.</li>
+    <li>Click <span class="ui">📋 Copy everything for Viv AI</span> and paste it into the Rise form's "Add notes for Viv AI to pre-fill" box in Viv. Review and submit in Viv.</li>
+  </ol>
+  <div class="note"><b>Outside Eastern time?</b>Viv's AI saves dates as midnight Eastern, which shows a day early in Central, Mountain or Pacific. The copy leaves Hired Date and Meeting Date out so you can type them into Viv's own date fields.</div>
+  <p>Nothing here saves to the dashboard. The tracker moves on its own once the form is submitted in Viv.</p>
+</section>
+
+<!-- ═════════════════ MCE KSF ═════════════════ -->
+<section id="g-summary" data-title="MCE KSF scorecard retention heat map hours lost">
+  <h2>MCE KSF <a class="open-tab" data-tab="summary">Open this tab →</a></h2>
+  <p class="where">KSF trends by MCE, the MCE scorecard, retention, hours lost to terminations, and program summaries.</p>
+  <figure><img src="guide/img/ksf-top.jpg" alt="MCE KSF graph" loading="lazy"><figcaption>The KSF graph, one line per MCE, with the last two periods below.</figcaption></figure>
+
+  <h3>Filters</h3>
+  <ul>
+    <li><span class="ui">MCE</span> narrows everything on the tab. <span class="ui">Market</span> narrows everything except the KSF graph and the scorecard.</li>
+    <li><span class="ui">Meetings from / to</span> only affects the Caregiver Journey cards and the PIPs table.</li>
+    <li><span class="ui">This Week's Schedules</span> prints this week's client visits for every caregiver in their first 90 days.</li>
+  </ul>
+
+  <h3>KSF graph</h3>
+  <p>Pick a metric from the drop-down (monthly or weekly KSF metrics from Charlotte's sheet, plus automatic monthly snapshots). Choose Quarterly, Annually or Monthly, and Line or Bar. <span class="ui">Caregivers by MCE, weekly</span> is a one-click shortcut. Hover a point for the value. Counts (terminations, interviews, offers) are added up for the period; headcounts show the last month or week; percents are averaged.</p>
+
+  <h3>MCE scorecard</h3>
+  <figure><img src="guide/img/ksf-scorecard.jpg" alt="MCE scorecard and retention heat map" loading="lazy"><figcaption>The scorecard and the Retention heat map.</figcaption></figure>
+  <table class="rules">
+    <tr><th>Column</th><th>Meaning</th></tr>
+    <tr><td>Team / New hires</td><td>Hired caregivers they manage, and those hired in the last 90 days</td></tr>
+    <tr><td>Open SEs</td><td>SEs assigned to the MCE in Viv with no resolution. Amber over 8, red over 20</td></tr>
+    <tr><td>Oldest open, Resolved (90d), Median days to resolve</td><td>How SEs are moving</td></tr>
+    <tr><td>Rise/45/90 meetings (90d), Meetings overdue</td><td>Meeting forms in the last 90 days, and caregivers past due (not counting anyone on leave)</td></tr>
+    <tr><td>On-time</td><td>Team, last 6 months. Green 92%+, amber 87 to under 92, red under 87</td></tr>
+    <tr><td>Visit notes</td><td>Team, last 6 months. Green 95%+, amber 90 to under 95, red under 90</td></tr>
+    <tr><td>On Short List</td><td>How many of the team trip a Short List flag</td></tr>
+    <tr><td>Development plan</td><td>Link to the MCE's development plan (add or edit)</td></tr>
+  </table>
+  <p>The <span class="ui">✨ Summary</span> button writes a short AI summary of what that MCE is working on. It's created when you click and isn't saved.</p>
+
+  <h3>Retention heat map</h3>
+  <p>Caregivers hired in the last 6, 12, 18 or 24 months who have since left, by market and termination type. Darker red means more people. "Standards cited most" lists the standards named on the termination forms. Source: Caregiver Termination forms in Viv, as entered.</p>
+
+  <h3>Hours lost to terminations</h3>
+  <figure><img src="guide/img/ksf-hourslost.jpg" alt="Hours lost to terminations card" loading="lazy"><figcaption>Weekly hours lost by the month the caregiver left, by market.</figcaption></figure>
+  <p>The weekly hours each caregiver who left had available in Viv when they left. This is capacity lost, not hours they were booked for. Choose how far back with <b>Left in the last</b>, and tick <b>Only caregivers hired in the last N months</b> to see recent hires only. <b>See the caregivers and their hours</b> lists each person and where their hours figure came from (Viv's availability change log, their Viv profile today, or not listed). The first load can take about a minute.</p>
+
+  <h3>Program summary</h3>
+  <figure><img src="guide/img/ksf-program.jpg" alt="Program summary cards" loading="lazy"><figcaption>Segments, the caregiver journey, and PIPs and written warnings.</figcaption></figure>
+  <ul>
+    <li><b>Stat cards:</b> active in Rise, in Performance Support, exited Performance Support, PIPs and written warnings.</li>
+    <li><b>Caregivers by Segment of Support</b> and the <b>Caregiver Journey</b> (improving and declining), from meeting history.</li>
+    <li><b>PIPs &amp; Written Warnings:</b> <span class="ui">Upload corrective-action report (.xlsx)</span> from iSolved. One upload serves every MCE; a newer file replaces the old one. This feeds the PIP and WW badges across Rise.</li>
+    <li><b>Weekend Coverage Audit:</b> long-hour caregivers (30+ desired hours, not Short Hours, PRN, or hired in the last 45 days) with no weekend visit last month and none yet this month. Streaks of 3+ months are red. Add an "addressed" note per row.</li>
+    <li><b>PRN Activity Audit:</b> PRN caregivers with no visit last month and none this month.</li>
+  </ul>
+</section>
+
+<!-- ═════════════════ CAs ON LEAVE ═════════════════ -->
+<section id="g-leave" data-title="CAs on Leave HR form return confirmed">
+  <h2>CAs on Leave <a class="open-tab" data-tab="leave">Open this tab →</a></h2>
+  <p class="where">Caregivers on, or about to start, an extended leave, and whether the HR paperwork is in.</p>
+  <figure><img src="guide/img/leave.jpg" alt="CAs on Leave" loading="lazy"><figcaption>Open cases, the Returning soon banner and the leave table.</figcaption></figure>
+  <h3>Who shows up</h3>
+  <ul>
+    <li>Anyone with 14 or more days in a row of temporary unavailability in Viv, now or upcoming (overlapping entries are joined).</li>
+    <li>Anyone with an HR Absence, leave or Injury form submitted in Viv in the last 120 days.</li>
+  </ul>
+  <h3>Using it</h3>
+  <ul>
+    <li>Filters: Manager, Market, Status (Open cases by default, Closed, All), <b>Needs HR form only</b>, search, and <span class="ui">Refresh</span>.</li>
+    <li><span class="chip c-red">Needs HR form</span> means scheduled off 14+ days with no HR form. Submit the HR leave or injury form in Viv to clear it.</li>
+    <li><b>Returning soon</b> (orange box): open cases returning within 5 days or overdue. Click <span class="ui">Return confirmed</span> when they're back.</li>
+    <li>Click a row to read the full HR form answers. Absence type, narrative and HR notes are for People &amp; Culture only.</li>
+    <li>The <b>Open / Closed</b> button is shared with the whole CE team.</li>
+    <li>Cases close themselves 7 days after the leave ends (30 days after the form for form-only cases), unless someone reopened them.</li>
+  </ul>
+  <p>The tracker uses this list: meetings aren't counted overdue while someone is on leave.</p>
+</section>
+
+<!-- ═════════════════ CERTIFICATIONS ═════════════════ -->
+<section id="g-certs" data-title="Certifications I-9 expired expiring">
+  <h2>Certifications <a class="open-tab" data-tab="certs">Open this tab →</a></h2>
+  <p class="where">Expired and expiring certifications from iSolved, and the I-9 tracker.</p>
+  <figure><img src="guide/img/certs.jpg" alt="Certifications" loading="lazy"><figcaption>The I-9 tracker, the counts, and every certification sorted with the oldest lapse first.</figcaption></figure>
+  <ul>
+    <li><b>Horizon:</b> next 90 days, 6 months (default) or 12 months, or all. Expired ones always show.</li>
+    <li><b>Colors:</b> <span class="chip c-red">Expired</span> only for expired; <span class="chip c-amb">N days left</span> within 90 days; <span class="chip c-grn">more than 90 days</span>.</li>
+    <li>Click a heading to sort; click a row to open the caregiver.</li>
+    <li><b>Not tracked:</b> car insurance, COVID vaccination, driver's license, HHA, PCA, PTO reminders, TB tests, hire travel limits, "cannot drive clients", and anything without an expiration date. Massachusetts doesn't track CPR or CNA.</li>
+    <li><b>I-9 tracker:</b> caregivers hired since March 1, 2026 with no completed I-9 in iSolved. <span class="chip c-amb">Due within 3 business days</span> or <span class="chip c-red">Missing, past 3-day window</span>. Complete it in iSolved and it clears on the next sync.</li>
+    <li>A certification expiring within 30 days also adds an item to the To-Do list.</li>
+  </ul>
+</section>
+
+<!-- ═════════════════ REFERRALS ═════════════════ -->
+<section id="g-referrals" data-title="Referrals top referrers">
+  <h2>Referrals <a class="open-tab" data-tab="referrals">Open this tab →</a></h2>
+  <p class="where">Every in-app thank-you from recruiting for a caregiver referral.</p>
+  <figure><img src="guide/img/referrals.jpg" alt="Referrals" loading="lazy"><figcaption>Referral messages and the top referrers. Message text is blurred in this picture.</figcaption></figure>
+  <ul>
+    <li>Filter by market or search a caregiver or referred name.</li>
+    <li><b>Top referrers</b> shows the 5 caregivers with the most referral notes.</li>
+    <li>The list comes from recruiting's thank-you messages in Viv caregiver chats (the latest 100 messages in each chat). A referral nobody thanked in chat won't appear, and it doesn't say whether the person was hired.</li>
+    <li>The first load can take about a minute; it's then kept for 12 hours.</li>
+  </ul>
+</section>
+
+<!-- ═════════════════ DESIRED HOURS ═════════════════ -->
+<section id="g-hours" data-title="Desired Hours happiness utilization DH over time offered">
+  <h2>Desired Hours <a class="open-tab" data-tab="hours">Open this tab →</a></h2>
+  <p class="where">How fast new hires get work, and the Caregiver Hours &amp; Happiness app: are caregivers getting the hours they want?</p>
+
+  <h3>First 90 days: how fast new hires get work</h3>
+  <figure><img src="guide/img/hours-ramp.jpg" alt="New hire ramp panel" loading="lazy"><figcaption>New hires in the last 180 days and how quickly they got visits.</figcaption></figure>
+  <ul>
+    <li><b>Working in week 1:</b> green 70%+, amber 50 to under 70, red under 50. <b>Working by week 4:</b> green 85%+, amber 65 to under 85, red under 65.</li>
+    <li>Week 1 is the Sunday-to-Saturday week the caregiver was hired in. Client visit hours only (no orientation, training or PTO).</li>
+    <li>The table lists everyone in their first 90 days with their first week with work and last week's hours against desired.</li>
+  </ul>
+
+  <h3>Caregiver Hours &amp; Happiness</h3>
+  <figure><img src="guide/img/dh-overview.jpg" alt="Caregiver Hours and Happiness overview" loading="lazy"><figcaption>Overview: who is getting 75% or more of their desired hours, and the hours gap.</figcaption></figure>
+  <p>"Happiness" is the share of their desired hours a caregiver is getting. Pick a week at the top (This week, Last week, up to 4 weeks ago, or dates), a region, and an MCE. Views:</p>
+  <ul>
+    <li><b>Overview, Utilization, Open Hours, Caregiver Types, Heatmap, By MCE:</b> the hours picture by market, type and MCE.</li>
+    <li><b>First 90 Days, Tribute Secure, Performance Barriers:</b> focused lists.</li>
+    <li><b>All Caregivers:</b> every caregiver with availability, scheduled, desired, gap and PTO. Filter by type, Tribute Secure and happiness band.</li>
+    <li><b>DH Over Time:</b> company trend, and one caregiver over time (below).</li>
+  </ul>
+  <figure><img src="guide/img/dh-all.jpg" alt="All Caregivers with offered columns" loading="lazy"><figcaption>All Caregivers, with visits offered inside and outside their availability.</figcaption></figure>
+  <h4>Offered visits</h4>
+  <p>The <b>Offered inside / outside availability</b> and <b>Accepted</b> columns count visits offered to the caregiver that week, from calls, texts, AI outreach and the Viv app. <span class="ui">Direct offers</span> (default) counts offers made to that caregiver; <span class="ui">Include blasts</span> adds group texts and Viv app broadcasts. "N not placed" means an offer with no visit time or no availability on file.</p>
+  <h4>One caregiver over time</h4>
+  <figure><img src="guide/img/dh-caregiver.jpg" alt="One caregiver over time" loading="lazy"><figcaption>Hours worked each week against the desired hours they had on record that week.</figcaption></figure>
+  <p>On <b>DH Over Time</b>, type or pick a name. You'll see hours worked each week (PTO lighter), a purple line for the desired hours on record that week, a dot on each week they changed availability, their latest changes in Viv, and a week-by-week table. Past weeks use the desired hours on record at the time (from Viv's availability change log, back to 2022), not today's number. Use the Weeks buttons to look back up to 24 weeks.</p>
+</section>
+
+<!-- ═════════════════ FIRST 90 DAYS ═════════════════ -->
+<section id="g-f90d" data-title="First 90 Days touchpoints training OA visits schedules checklist">
+  <h2>First 90 Days <a class="open-tab" data-tab="f90d">Open this tab →</a></h2>
+  <p class="where">Support touchpoints, training, in-person OA visits and schedules for every new hire. Everything you document is shared and stamped with who and when.</p>
+  <p>Filters for all four views: MCE, Market, a <b>Show completed</b> checkbox (off, so the screen is a to-do list), and <b>Find any caregiver</b>, which searches everyone, not just new hires.</p>
+
+  <h3>Support Touchpoints</h3>
+  <figure><img src="guide/img/f90-touch.jpg" alt="Support Touchpoints" loading="lazy"><figcaption>Each new hire's touchpoints as chips, colored by status.</figcaption></figure>
+  <table class="rules">
+    <tr><th>Touchpoint</th><th>Due</th></tr>
+    <tr><td>Post-orientation call</td><td>Hire date + 2 days</td></tr>
+    <tr><td>Pre-first-visit check-in</td><td>The day before their first scheduled care visit</td></tr>
+    <tr><td>Post-first-visit call</td><td>The day after their first care visit</td></tr>
+    <tr><td>Weekly check-in</td><td>Every Monday through day 90</td></tr>
+    <tr><td>45-day meeting / 90-day meeting</td><td>Hire + 45 days / hire + 90 days (opens the meeting helper)</td></tr>
+  </table>
+  <p>Chip colors: <span class="chip c-red">Overdue</span> <span class="chip c-amb">Due this week</span> <span class="chip c-amb">⏳ Waiting for response</span> <span class="chip c-grn">✓ Completed</span> (or Form on file, for meetings with a Viv form). Faded and crossed out = skipped. Dashed = needs a scheduled visit first. Plain = upcoming.</p>
+  <h4>Documenting a touchpoint</h4>
+  <ol>
+    <li>Click the chip.</li>
+    <li>Pick Completed, Waiting for response or Not done yet; the date (today by default); the method (Call, Text, Emailed, Waiting for Response); and notes.</li>
+    <li>Tick any operations checklist items you covered.</li>
+    <li>Click <span class="ui">Save touchpoint</span>. If you add a method or notes but no status, it saves as Completed.</li>
+  </ol>
+  <p>The purple <span class="ui">Checklist N/64</span> chip opens the <b>operations checklist</b>: 64 items in 11 groups (office phone and text line, Viv app, uniform, communication, scheduling and availability, care management, pay and benefits, and care skills). Ticks carry across all of a caregiver's touchpoints.</p>
+
+  <h3>Training Tracker</h3>
+  <figure><img src="guide/img/f90-training.jpg" alt="Training Tracker" loading="lazy"><figcaption>Each caregiver's next training step and communication notes.</figcaption></figure>
+  <ul>
+    <li>Steps: Dementia PreTest, Dementia Training, Dementia PostTest, Hospice Training, Hospice PostTest (CareAcademy). Illinois has one step: Online Training (Caregiver University).</li>
+    <li>A <b>PreTest of 80% or more</b> skips Dementia Training and PostTest.</li>
+    <li>A <b>PostTest of 79% or lower</b> asks for a plan to build those skills (counted in "Needs a skills plan").</li>
+    <li>Click a step to enter a score or date. <b>Communication notes</b> save when you click away and flow into the meeting helpers.</li>
+    <li>Caregivers stay on this view up to day 180 while a step is open.</li>
+  </ul>
+
+  <h3>OA In-person Visits</h3>
+  <figure><img src="guide/img/f90-oa.jpg" alt="OA In-person Visits" loading="lazy"><figcaption>New hires waiting for an in-person Office Associate visit.</figcaption></figure>
+  <p>Click <span class="ui">+ Document OA visit</span>, enter the date, who visited and notes, and save. The ✕ on a visit removes it right away (no confirmation).</p>
+
+  <h3>This Week's Schedules</h3>
+  <figure><img src="guide/img/f90-sched.jpg" alt="This Week's Schedules" loading="lazy"><figcaption>Each new hire's client visits this week. Client names are replaced in this picture.</figcaption></figure>
+  <p>Move between weeks with ‹ Prev, the date box and Next ›. <b>Without a visit this week</b> is worth a call to Scheduling. <span class="ui">Printable sheet</span> prints the week.</p>
+</section>
+
+<!-- ═════════════════ 45 / 90 DAY MEETING PREP ═════════════════ -->
+<section id="g-meetings" data-title="45 day 90 day meeting prep helper Viv AI">
+  <h2>45 and 90 Day Meeting Prep</h2>
+  <p class="where">First 90 Days → the ✨ 45-day or 90-day meeting chip, or Caregiver Dashboard → <span class="ui">90 Day Meeting Prep · day N</span> (shown from hire through day 104).</p>
+  <figure class="narrow"><img src="guide/img/ninety-prep.jpg" alt="90-Day Meeting Prep" loading="lazy"><figcaption>The 90-day helper. Touchpoint notes are blurred in this picture.</figcaption></figure>
+  <p>The helper mirrors Viv's 45 Day and 90 Days Meeting forms. The 90-day form asks the same questions in MA, MD and IL, so one helper fills all three.</p>
+  <h3>What it fills in for you</h3>
+  <ul>
+    <li>Meeting information: name, title, hire date, today's date.</li>
+    <li>Support touchpoints for the period (hire to day 45, or day 46 to day 90) with status, method and notes.</li>
+    <li>Training completion and your communication notes.</li>
+    <li>Operations checklist items not yet covered (review them together, then tick them off).</li>
+    <li>Performance since hire: on-time, visit notes, waived call-outs, compliments, SEs, weekend commitment, desired hours, and (90-day) weeks at 75% or more of desired hours.</li>
+    <li>(90-day) Expired or expiring documents, Yes or No, and which ones.</li>
+  </ul>
+  <h3>Then</h3>
+  <ol>
+    <li>Pick a Zoom transcript (<span class="ui">Use this</span>) or paste your notes.</li>
+    <li>Click <span class="ui">✨ Prefill with Tribute Intelligence</span> to draft the Connect and Reflect (45-day) or Connect/Happiness and Transition to Rise (90-day) answers. Review and edit.</li>
+    <li>Set the segment they're moving into and "Explained Tribute expectations" (90-day).</li>
+    <li>Click <span class="ui">📋 Copy everything for Viv AI</span> and paste into the Viv form's AI fill. Submit in Viv.</li>
+    <li>Optional: <span class="ui">Mark 90-day meeting completed</span> turns the chip green right away. It also turns green by itself once the Viv form exists.</li>
+  </ol>
+</section>
+
+<!-- ═════════════════ AT RISK ═════════════════ -->
+<section id="g-risk" data-title="At Risk early warning stopped working short of hours">
+  <h2>At Risk <a class="open-tab" data-tab="risk">Open this tab →</a></h2>
+  <p class="where">Caregivers showing the signs that came before past terminations, with a suggested next step.</p>
+  <figure><img src="guide/img/risk.jpg" alt="At Risk" loading="lazy"><figcaption>Each caregiver's reasons, the last 4 weeks of hours, and the suggested next step.</figcaption></figure>
+  <p>The rules were tested on 499 past terminations. A flag is a reason to check in, not a verdict: most flagged caregivers stay.</p>
+  <table class="rules">
+    <tr><th>Reason</th><th>Rule</th><th>Suggested next step</th></tr>
+    <tr><td><span class="chip c-red">Stopped working</span></td><td>0 hours (no visits, no PTO) the last 2 weeks, after having hours</td><td>Call this week, then text, then a second try. Find out if they're on leave, unavailable or gone. If gone, file the termination now.</td></tr>
+    <tr><td><span class="chip c-blu">Short of hours</span></td><td>Under 50% of desired hours each of the last 3 weeks (client visits only; desired 8+ hours; never PRN)</td><td>Hours conversation with Scheduling: offer visits inside their availability, or reset desired hours in Viv.</td></tr>
+    <tr><td><span class="chip c-pur">Hours dropped</span></td><td>Last 4 weeks at half or less of their own prior 8-week average (prior 10+ hours)</td><td>Ask what changed, check their SEs, then coach or find replacement visits.</td></tr>
+    <tr><td><span class="chip c-amb">Performance</span></td><td>Any Short List flag, or an active PIP or written warning</td><td>Coaching conversation on the standard flagged; consider a CareAcademy course.</td></tr>
+  </table>
+  <ul>
+    <li>A <b>Desired Hours SE</b> in the last 60 days adds "Asked for more hours" and can put someone on the list by itself.</li>
+    <li>Left out: anyone currently on leave, and anyone hired in the last 3 weeks. The purple <span class="chip c-pur">New</span> tag marks the first 90 days.</li>
+    <li><b>Include performance-only flags</b> is off by default, because performance flags haven't been tested against past exits yet. Pick Performance under Why to see them anyway.</li>
+    <li><b>Last 4 weeks</b> shows weekly client hours against what they want, for example "10 / 8 / 4 / 3 of 20h wanted".</li>
+    <li><b>Notes:</b> click <b>add a note</b> to record when you addressed it. Notes are shared and show as "addressed [date] by [name]". A note doesn't remove anyone from the list.</li>
+  </ul>
+  <h3>Context lines (they never change who is flagged)</h3>
+  <ul>
+    <li><b>From calls and texts:</b> from Call Intelligence for the last 30 days: asks for more hours (read from every recorded call and text), visits offered and taken, when we last reached them, unanswered tries. <b>Call Intelligence ↗</b> opens their page there.</li>
+    <li><b>Unhappy about hours</b> (amber): Caregiver Insights found them unhappy about their hours in the last 60 days.</li>
+  </ul>
+  <p>Both are context for the conversation and a chance for Scheduling to add hours. In our retest neither predicted who left, so they never add anyone to the list.</p>
+</section>
+
+<!-- ═════════════════ DOCUSIGN ═════════════════ -->
+<section id="g-docs" data-title="DocuSign Assist PIP written warning offer letter">
+  <h2>DocuSign Assist <a class="open-tab" data-tab="docs">Open this tab →</a></h2>
+  <p class="where">Draft a PIP, written warning, corrective action or letter with AI, edit it, and send it for signature in DocuSign. Nothing goes out without you.</p>
+  <figure class="narrow"><img src="guide/img/docs.jpg" alt="DocuSign Assist" loading="lazy"><figcaption>Connect DocuSign, the AI Training sources, and the drafting form.</figcaption></figure>
+  <ol>
+    <li><span class="ui">Connect DocuSign</span> once with your own DocuSign account.</li>
+    <li>Search the <b>caregiver</b> and pick a <b>document type</b>: Development / Performance Improvement Plan, Written Warning, Corrective Action, Offer Letter (Tribute Secure), Offer Letter (Hourly Caregiver), Cash Advance Letter, or Recognition / Other Letter. Letters don't need a caregiver on the roster.</li>
+    <li>Tick the <b>incidents</b> (their SEs from the last 6 months) to include as facts, or leave them all unticked.</li>
+    <li>Describe the situation in <b>What should this say?</b> The AI won't invent facts; it leaves [brackets] where you need to add details.</li>
+    <li>Click <span class="ui">✨ Draft with Tribute Intelligence</span>, then edit the draft right on the page. <span class="ui">↻ Re-draft</span> starts over and loses your edits.</li>
+    <li>Click <span class="ui">Create in DocuSign →</span>. DocuSign opens in a new tab with the caregiver as signer; review and send from there.</li>
+  </ol>
+  <p>The <b>AI Training sources</b> card lists the process documents (from the AI Training tab of the CE workbook) the AI follows. <span class="ui">↻ Refresh now</span> picks up a newly added document right away. The same documents guide the meeting prep helpers.</p>
+</section>
+
+<!-- ═════════════════ TEAM USAGE ═════════════════ -->
+<section id="g-teamuse" data-title="Team usage active time peers">
+  <h2>Team usage</h2>
+  <p class="where">Only CE leaders and admins see this tab.</p>
+  <p>How much each team member uses Rise and Call Intelligence compared with peers in a similar role. It's a conversation starter, not a ranking: if someone uses the tools much less, ask what's in the way.</p>
+  <ul>
+    <li><b>Active time</b> counts minutes with Rise or Call Intelligence on screen and someone clicking, typing or scrolling.</li>
+    <li><b>Days signed in</b> and <b>Last sign-in</b> come from Microsoft sign-ins, pulled weekly on Mondays.</li>
+    <li><b>Compared with peers:</b> against the typical (median) person with the same job title, or everyone else on the team. People in their first 90 days are compared only with each other.</li>
+    <li><span class="chip c-amb">Check in</span> when someone is 40% or more below the typical peer, or hasn't been seen in 10 days.</li>
+    <li><b>Most-used tabs</b> shows where their time goes. Choose the last 7 or 30 days.</li>
+  </ul>
+</section>
+
+<!-- ═════════════════ CAREGIVER INSIGHTS ═════════════════ -->
+<section id="g-insights" data-title="Caregiver Insights Call Intelligence">
+  <h2>Caregiver Insights</h2>
+  <p class="where">The last tab. Opens in a new browser tab.</p>
+  <p>Opens Caregiver Insights in Call Intelligence: what caregivers said about their experience, from CE calls and the documents you upload there. Rise stays open in its own tab. The "Unhappy about hours" notes on At Risk come from here.</p>
+</section>
+
+<!-- ═════════════════ TERMS ═════════════════ -->
+<section id="g-terms" data-title="Words we use glossary">
+  <h2>Words we use</h2>
+  <table class="rules">
+    <tr><td><b>MCE</b></td><td>Manager of Caregiver Excellence.</td></tr>
+    <tr><td><b>SE</b></td><td>Service exception: an incident logged in Viv.</td></tr>
+    <tr><td><b>PIP / WW</b></td><td>Performance improvement plan / written warning.</td></tr>
+    <tr><td><b>Segment of Support</b></td><td>First 90 Days, Performance Support, Professional Development or PRN, from the latest meeting form.</td></tr>
+    <tr><td><b>On time</b></td><td>Checked in no more than 2 minutes late.</td></tr>
+    <tr><td><b>Desired hours</b></td><td>The weekly hours the caregiver told Viv they want.</td></tr>
+    <tr><td><b>Happiness</b></td><td>The share of desired hours a caregiver is getting.</td></tr>
+    <tr><td><b>Last-minute fill-in</b></td><td>A visit filled within 24 hours of its start.</td></tr>
+    <tr><td><b>Tribute Intelligence</b></td><td>The AI that drafts meeting answers, summaries and documents from your notes. You always review before anything is used.</td></tr>
+  </table>
+</section>
+
+<!-- ═════════════════ TROUBLESHOOTING ═════════════════ -->
+<section id="g-help" data-title="Troubleshooting help problems">
+  <h2>Troubleshooting</h2>
+  <ul>
+    <li><b>Numbers look old.</b> Wait for the status line to say "Live", or click <span class="ui">Sync Viv data</span>.</li>
+    <li><b>I only see some caregivers.</b> Check the Manager or MCE drop-down; it starts on your own team.</li>
+    <li><b>A new button or column isn't there.</b> Refresh the page once; your browser may be showing an older copy.</li>
+    <li><b>"Not matched in Viv".</b> The name couldn't be matched to a Viv profile, so live numbers, notes, points and prep aren't available. Tell Andrew.</li>
+    <li><b>A meeting still shows overdue after I held it.</b> Check the Meeting Date on the Viv form. The tracker moves once the form is submitted with the right date.</li>
+    <li><b>Dates land a day early in Viv.</b> Outside Eastern time, type Hired Date and Meeting Date into Viv's own date fields (see Rise Meeting Prep).</li>
+    <li><b>Something looks wrong or you need a feature.</b> Add a row to the CE Intelligence Suite Needs workbook or message Andrew.</li>
+  </ul>
+</section>
+
+<div class="empty" id="empty">Nothing in the guide matches that search.</div>
+</main>
+</div>
+
+<div class="lb" id="lb" role="dialog" aria-label="Enlarged screenshot"><img id="lbImg" alt=""></div>
+
+<script>
+(function(){
+  // Enlarge screenshots
+  var lb=document.getElementById('lb'), li=document.getElementById('lbImg');
+  document.querySelectorAll('figure img').forEach(function(img){ img.addEventListener('click',function(){ li.src=img.src; li.alt=img.alt; lb.classList.add('open'); }); });
+  lb.addEventListener('click',function(){ lb.classList.remove('open'); });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape') lb.classList.remove('open'); });
+
+  // "Open this tab" links switch the Rise tab when the guide is inside Rise
+  document.querySelectorAll('.open-tab').forEach(function(a){
+    var inRise=false; try{ inRise=window.parent!==window&&typeof window.parent.switchTab==='function'; }catch(e){}
+    if(!inRise){ a.style.display='none'; return; }
+    a.addEventListener('click',function(){ try{ window.parent.switchTab(a.dataset.tab); window.parent.scrollTo(0,0); }catch(e){} });
+  });
+
+  // Highlight the current section in the contents
+  var links=[].slice.call(document.querySelectorAll('#toc a'));
+  var secs=[].slice.call(document.querySelectorAll('main section'));
+  function mark(){ var y=window.scrollY+120, cur=secs[0];
+    secs.forEach(function(s){ if(!s.classList.contains('hide')&&s.offsetTop<=y) cur=s; });
+    links.forEach(function(a){ a.classList.toggle('on',a.getAttribute('href')==='#'+cur.id); }); }
+  window.addEventListener('scroll',mark,{passive:true}); mark();
+
+  // Search: show only sections that contain every word
+  var q=document.getElementById('q'), empty=document.getElementById('empty');
+  q.addEventListener('input',function(){
+    var words=q.value.toLowerCase().split(/\s+/).filter(Boolean), shown=0;
+    secs.forEach(function(s){ var t=(s.textContent+' '+(s.dataset.title||'')).toLowerCase();
+      var ok=!words.length||words.every(function(w){ return t.indexOf(w)>=0; });
+      s.classList.toggle('hide',!ok); if(ok) shown++; });
+    links.forEach(function(a){ var s=document.querySelector(a.getAttribute('href')); a.style.display=(s&&s.classList.contains('hide'))?'none':''; });
+    empty.style.display=shown?'none':'block'; mark();
+  });
+
+  // Deep link: guide.html#g-tracker (Rise's "?" button passes the current tab)
+  if(location.hash){ var el=document.querySelector(location.hash); if(el) setTimeout(function(){ el.scrollIntoView(); },50); }
+})();
+</script>
+</body>
+</html>
