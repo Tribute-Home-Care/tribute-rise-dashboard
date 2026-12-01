@@ -104,7 +104,7 @@ mark{background:var(--orange-bg);color:inherit;border-radius:3px}
   <a href="#g-meetings">45 and 90 Day Meeting Prep</a>
   <a href="#g-risk">At Risk</a>
   <a href="#g-docs">DocuSign Assist</a>
-  <a href="#g-teamuse">Team usage</a>
+  <a href="#g-teamuse" data-restricted hidden>Team usage</a>
   <a href="#g-insights">Caregiver Insights</a>
   <div class="grp">Reference</div>
   <a href="#g-terms">Words we use</a>
@@ -118,6 +118,7 @@ mark{background:var(--orange-bg);color:inherit;border-radius:3px}
   <h2>What's new</h2>
   <p class="where">The latest changes to the dashboard, newest first.</p>
   <ol id="whatsnew">
+    <li><time>Dec 1, 2026</time><div><b>Caregiver Portal sample:</b> a sample caregiver page with every section filled in, for reviewing what caregivers see (Khadijah).</div></li>
     <li><time>Dec 1, 2026</time><div><b>This guide.</b> A Guide tab inside Rise, and a <span class="ui">?</span> button at the top that opens the guide to the tab you are on (Khadijah).</div></li>
     <li><time>Dec 1, 2026</time><div><b>At Risk:</b> the explanation now says plainly that the "Unhappy about hours" note and the "From calls and texts" line are context only. In our retest neither predicted who left.</div></li>
     <li><time>Nov 30, 2026</time><div><b>90 Day Meeting Prep</b> button on the Caregiver Dashboard for caregivers in their first 90 days. The helper now matches the MA, MD and IL 90 Days Meeting form (Khadijah).</div></li>
@@ -600,18 +601,10 @@ mark{background:var(--orange-bg);color:inherit;border-radius:3px}
 </section>
 
 <!-- ═════════════════ TEAM USAGE ═════════════════ -->
-<section id="g-teamuse" data-title="Team usage active time peers">
-  <h2>Team usage</h2>
-  <p class="where">Only CE leaders and admins see this tab.</p>
-  <p>How much each team member uses Rise and Call Intelligence compared with peers in a similar role. It's a conversation starter, not a ranking: if someone uses the tools much less, ask what's in the way.</p>
-  <ul>
-    <li><b>Active time</b> counts minutes with Rise or Call Intelligence on screen and someone clicking, typing or scrolling.</li>
-    <li><b>Days signed in</b> and <b>Last sign-in</b> come from Microsoft sign-ins, pulled weekly on Mondays.</li>
-    <li><b>Compared with peers:</b> against the typical (median) person with the same job title, or everyone else on the team. People in their first 90 days are compared only with each other.</li>
-    <li><span class="chip c-amb">Check in</span> when someone is 40% or more below the typical peer, or hasn't been seen in 10 days.</li>
-    <li><b>Most-used tabs</b> shows where their time goes. Choose the last 7 or 30 days.</li>
-  </ul>
-</section>
+<!-- Restricted (Andrew 12/1): visible only to Tory, Charlotte and tuadmin. This
+     public page holds no text for it; Rise fills it in (GUIDE_TEAMUSE_HTML in
+     rise.html) only for those people, after the server confirms access. -->
+<section id="g-teamuse" data-title="Team usage" data-restricted hidden></section>
 
 <!-- ═════════════════ CAREGIVER INSIGHTS ═════════════════ -->
 <section id="g-insights" data-title="Caregiver Insights Call Intelligence">

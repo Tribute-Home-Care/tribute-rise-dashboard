@@ -2593,15 +2593,41 @@ function switchTab(tab,push){
 // ── GUIDE (Khadijah 12/1): the in-app User Guide, guide.html in this repo. The
 // "?" button opens it at the section for the tab you were on. guide.html must be
 // updated with every user-visible change (see CLAUDE.md, tools/check-guide.js).
-const GUIDE_V='2026-12-01b';
+const GUIDE_V='2026-12-01c';
 let _guideFor='tracker';
 function openGuide(section){
   // "?" opens the section for the tab you are on; the Guide tab opens at the top.
   _guideFor=section||(_curTab&&_curTab!=='guide'?_curTab:_guideFor);
   switchTab('guide');
 }
+// Team usage section of the guide: only Tory, Charlotte and tuadmin (Andrew 12/1),
+// and only once the server has confirmed they may see Team usage (_tuAllowed).
+const GUIDE_TEAMUSE_VIEWERS=['tory.mcbride','charlotte.brown','tuadmin'];
+const GUIDE_TEAMUSE_HTML='<h2>Team usage</h2><p class="where">Only Tory, Charlotte and admins see this section.</p>'+
+  '<p>How much each team member uses Rise and Call Intelligence compared with peers in a similar role. It is a conversation starter, not a ranking: if someone uses the tools much less, ask what is in the way.</p><ul>'+
+  '<li><b>Active time</b> counts minutes with Rise or Call Intelligence on screen and someone clicking, typing or scrolling.</li>'+
+  '<li><b>Days signed in</b> and <b>Last sign-in</b> come from Microsoft sign-ins, pulled weekly on Mondays.</li>'+
+  '<li><b>Compared with peers:</b> against the typical (median) person with the same job title, or everyone else on the team. People in their first 90 days are compared only with each other.</li>'+
+  '<li><span class="chip c-amb">Check in</span> when someone is 40% or more below the typical peer, or has not been seen in 10 days.</li>'+
+  '<li><b>Most-used tabs</b> shows where their time goes. Choose the last 7 or 30 days.</li></ul>';
+function _guideTeamUseOK(){
+  const e=String((CURRENT_USER&&CURRENT_USER.email)||'').toLowerCase();
+  const local=e.split('@')[0], dom=e.split('@')[1]||'';
+  return !!_tuAllowed && dom==='tributehomecare.com' && GUIDE_TEAMUSE_VIEWERS.includes(local);
+}
+function _guideRestricted(){
+  try{
+    const d=document.getElementById('guideFrame').contentDocument; if(!d)return;
+    const sec=d.getElementById('g-teamuse'), link=d.querySelector('a[href="#g-teamuse"]');
+    if(!sec)return;
+    if(_guideTeamUseOK()){ sec.innerHTML=GUIDE_TEAMUSE_HTML; sec.hidden=false; if(link)link.hidden=false; }
+    else { sec.innerHTML=''; sec.hidden=true; if(link)link.hidden=true; }
+  }catch(e){}
+}
 function loadGuide(){
   const f=document.getElementById('guideFrame'); if(!f)return;
+  if(!f.dataset.hooked){ f.dataset.hooked='1'; f.addEventListener('load',_guideRestricted); }
+  _guideRestricted();
   const hash='#g-'+(_guideFor||'start');
   if(!f.src){ f.src='guide.html?v='+GUIDE_V+hash; return; }
   try{ const el=f.contentDocument&&f.contentDocument.querySelector(hash); if(el){ el.scrollIntoView(); return; } }catch(e){}
@@ -2701,6 +2727,7 @@ async function probeTeamUsage(){
   }catch(e){ _tuAllowed=false; }
   const tab=document.getElementById('tab-teamuse'); if(tab)tab.style.display=_tuAllowed?'':'none';
   if(!_tuAllowed&&_curTab==='teamuse')switchTab('tracker',false);
+  _guideRestricted();   // the guide's Team usage section follows the same check
 }
 function _tuMins(m){ m=Number(m)||0; if(m<60)return m+' min'; const h=Math.floor(m/60), r=m%60; return h+' hr'+(r?' '+r+' min':''); }
 function _tuDate(d){ if(!d)return 'None on record'; const t=parseDate(d); return t?formatDate(t):d; }
