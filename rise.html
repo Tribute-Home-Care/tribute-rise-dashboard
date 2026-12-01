@@ -2024,7 +2024,12 @@ function renderCaregiver(){
     '</div></div>'+
     '<div class="points-box"><div class="points-num">'+riseBalance+'</div><div class="points-label">Rise Above balance<br>bank − spent</div></div>'+
   '</div>';
-  if(v)html+='<div style="margin:-4px 0 12px"><button onclick="openRiseMeeting(\''+p.key+'\')" style="padding:8px 16px;font-size:13px;font-weight:600;border:none;border-radius:20px;background:linear-gradient(135deg,var(--orange),var(--purple));color:#fff;cursor:pointer">📋 Rise Meeting Prep — Prefill with Tribute Intelligence</button></div>';
+  // 90 Day Meeting Prep (Khadijah 11/30): only while the caregiver is in their first
+  // 90 days, plus two weeks for meetings held a little late. Rise Meeting Prep stays for everyone.
+  const _d90=p.hireDate?Math.floor((TODAY-p.hireDate)/86400000):null;
+  const _show90=_d90!=null&&_d90>=0&&_d90<=104;
+  if(v)html+='<div style="margin:-4px 0 12px;display:flex;gap:8px;flex-wrap:wrap"><button onclick="openRiseMeeting(\''+p.key+'\')" style="padding:8px 16px;font-size:13px;font-weight:600;border:none;border-radius:20px;background:linear-gradient(135deg,var(--orange),var(--purple));color:#fff;cursor:pointer">📋 Rise Meeting Prep — Prefill with Tribute Intelligence</button>'+
+    (_show90?'<button onclick="openNinetyDayPrep(\''+p.key+'\')" title="Day '+_d90+' since hire. Fills the 90 Days Meeting form (MA, MD, IL)." style="padding:8px 16px;font-size:13px;font-weight:600;border:none;border-radius:20px;background:var(--purple);color:#fff;cursor:pointer">🌱 90 Day Meeting Prep · day '+_d90+'</button>':'')+'</div>';
   if(win.isCustom)html+='<div class="fc" style="border-left:3px solid var(--orange);margin-bottom:12px;padding:9px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span class="bdg" style="background:var(--orange-bg);color:var(--orange-text)">📅 '+escHtml(win.label)+'</span><span style="font-size:12px;color:var(--text2)">On-time, visit-note & manual %s are computed for the exact dates in this range; compliments, service exceptions & last-minute bookings are filtered to the exact dates too. <strong>Rise Above points remain the fixed 6-month program score.</strong></span></div>';
   if(isLiveIn)html+='<div class="fc" style="border-left:3px solid var(--blue);margin-bottom:12px;padding:10px 16px"><span class="bdg bg-b">Live-In caregiver</span> <span style="font-size:12px;color:var(--text2)">'+liveIn+' live-in visit'+(liveIn!==1?'s':'')+' in the window. Live-in metrics are measured differently: <strong>On-Time Check-In</strong> = their arrival &amp; return check-ins only (live-ins check in once per stay, not hourly); <strong>Visit Note Completion</strong> is their task/note completion, with the daily-visit-note rate shown beneath it. <strong>Note:</strong> Viv\'s Caregiver Performance dashboard <em>excludes</em> Live-In visits, so it shows 0% for live-in caregivers — this figure is measured here, not comparable to that Viv view. <strong>Manual Check-In</strong> doesn\'t apply.</span></div>';
 
@@ -2766,21 +2771,32 @@ function _f90Mdy(d){ return d?d.toLocaleDateString('en-US',{month:'2-digit',day:
 function _f90WeekBounds(){ const dow=(TODAY.getDay()+6)%7; const mon=_f90Add(TODAY,-dow); return {mon, sun:_f90Add(mon,6)}; }
 function _f90IsIL(p){ const s=String((p.viv&&p.viv.state)||'')+' '+String(p.market||''); return /\bIL\b|illinois|chicago/i.test(s); }
 function _f90Key(p){ return String(p.key).replace(/'/g,''); }
-async function loadF90D(){
-  const el=document.getElementById('f90d');
-  if(!spine.length){ el.innerHTML='<div class="empty-state"><div class="spin"></div>Loading caregivers…</div>'; setTimeout(loadF90D,1500); return; }
-  if(f90Store&&f90Visits){ renderF90D(); return; }
-  if(f90Loading)return; f90Loading=true;
-  el.innerHTML='<div class="empty-state"><div class="spin"></div>Loading touchpoints and first scheduled visits…</div>';
-  try{
+// Touchpoint store + first visits, shared by the tab and the caregiver-view
+// 90 Day Meeting Prep button (Khadijah 11/30), which can open before the tab has loaded.
+let _f90DataP=null;
+function _f90LoadData(){
+  if(f90Store&&f90Visits)return Promise.resolve();
+  if(!_f90DataP)_f90DataP=(async()=>{ try{
     const h=await authHeaders();
     const [s,v]=await Promise.all([
       fetch(PROXY+'?endpoint=f90d_store',{headers:h}).then(r=>r.ok?r.json():{cg:{}}).catch(()=>({cg:{}})),
       fetch(PROXY+'?endpoint=f90d_visits',{headers:h}).then(r=>r.ok?r.json():{firstVisit:{}}).catch(()=>({firstVisit:{}}))
     ]);
     f90Store=s.cg||{}; f90Visits=v.firstVisit||{};
-  }catch(e){ f90Store=f90Store||{}; f90Visits=f90Visits||{}; }
-  f90Loading=false; renderF90D();
+  }catch(e){ f90Store=f90Store||{}; f90Visits=f90Visits||{}; } _f90DataP=null; })();
+  return _f90DataP;
+}
+async function openNinetyDayPrep(key){
+  await _f90LoadData();
+  openF90Meeting(key,'90');
+}
+async function loadF90D(){
+  const el=document.getElementById('f90d');
+  if(!spine.length){ el.innerHTML='<div class="empty-state"><div class="spin"></div>Loading caregivers…</div>'; setTimeout(loadF90D,1500); return; }
+  if(f90Store&&f90Visits){ renderF90D(); return; }
+  if(f90Loading)return; f90Loading=true;
+  el.innerHTML='<div class="empty-state"><div class="spin"></div>Loading touchpoints and first scheduled visits…</div>';
+  await _f90LoadData(); f90Loading=false; renderF90D();
 }
 function f90SetView(v){ f90View=v; document.querySelectorAll('#f90Views .f90vtab').forEach(b=>b.classList.toggle('on',b.dataset.v===v)); renderF90D(); }
 // Roster: hired in the last 90 days (or hire date still ahead), active spine.
@@ -3152,11 +3168,13 @@ function openF90Meeting(spineKey,kind){
     _rmField('f9m_hire',is45?'Caregiver Original Hire Date':'Hired Date',_f90Mdy(p.hireDate),'text')+
     _rmField('f9m_mdate','Meeting Date',_f90Mdy(TODAY),'text')+'</div>';
   b+='<div class="rm-sec">First 90 Days · from the tracker</div><div class="rm-grid">'+
-    _rmField('f9m_touch',is45?'Support touchpoints, hire to day 45':'Support touchpoints, day 45 to day 90',_f90TouchSummary(p,is45?0:46,is45?45:90),'textarea')+
+    _rmField('f9m_touch',is45?'Support touchpoints, hire to day 45':'List the support touchpoints provided since the 45 day meeting as part of Tribute Rise',_f90TouchSummary(p,is45?0:46,is45?45:90),'textarea')+
     _rmField('f9m_train','Training completion',_f90TrainingSummary(p),'textarea')+
     _rmField('f9m_gaps','Operations checklist items not yet addressed (review together, then check them off)',_f90ChecklistGaps(p),'textarea')+
-    (p.viv?_rmField('f9m_perf',is45?'Performance data (on-time, visit notes, call outs, compliments / SEs)':'Performance metrics for the past 3 months','On-time check-in: '+(d.onTime||'—')+' · Visit note completion: '+(d.task||'—')+' · Waived call-outs: '+(d.waived||'—')+' · SEs: '+(d.se||'none')+' · Weekend commitment: '+(d.weekend||'—')+' · Desired hours: '+(d.desired||'—'),'textarea'):'')+
-    (is45?'':_rmField('f9m_docs','Expiring documents (next 6 months)',d.expDocs||'None','textarea'))+
+    (p.viv?_rmField('f9m_perf',is45?'Performance data (on-time, visit notes, call outs, compliments / SEs)':'Please list their performance metrics for the past 3 months, including on-time performance, visit note completion, call outs, compliments and service exceptions',
+      'On-time check-in: '+(d.onTime!==''&&d.onTime!=null?d.onTime+'%':'—')+' · Visit note completion: '+(d.task!==''&&d.task!=null?d.task+'%':'—')+' · Waived call-outs: '+(d.waived||0)+' · Compliments: '+(d.comp||0)+' · SEs: '+(d.se||'none')+' · Weekend commitment: '+(d.weekend||'—')+' · Desired hours: '+(d.desired||'—')+(is45?'':' · Weeks at 75%+ of desired hours: '+(d.weeks75||'—')),'textarea'):'')+
+    (is45?'':_rmField('f9m_docsyn','Does the CA have any expired/expiring documents?',(d.expDocs&&d.expDocs!=='None')?'Yes':'No','select',['Yes','No'])+
+      _rmField('f9m_docs','Which documents? What is the plan to get them up to date?',(d.expDocs&&d.expDocs!=='None')?d.expDocs:'','textarea'))+
   '</div>';
   b+='<div class="rm-sec">✨ Meeting Notes → Tribute Intelligence</div>'+
     '<div style="font-size:12px;color:var(--text3);margin-bottom:6px">Paste your notes or pick a Zoom transcript, then let Tribute Intelligence write the '+(is45?'Connect and Reflect':'Connect/Happiness and Transition')+' answers in your voice. Review and edit before copying.</div>'+
@@ -3186,6 +3204,7 @@ function openF90Meeting(spineKey,kind){
       _rmField('f9m_ref','Referrals made or ideas for new referrals','','textarea')+
     '</div><div class="rm-sec">Transition to Rise</div><div class="rm-grid">'+
       _rmField('f9m_segment','Which segment will the caregiver be going into?','','select',['','Performance Support','Professional Development','PRN'])+
+      _rmField('f9m_expl','Explained Tribute expectations in the next three months until their Rise meeting','','select',['','Yes'])+
       _rmField('f9m_trends','Concerning performance trends, your discussion, and the improvement plan','','textarea')+
       _rmField('f9m_handoff','Anything else helpful if they have a new Manager','','textarea')+
     '</div>';
@@ -4690,7 +4709,7 @@ function riseMeetingData(p){
     se:'Connection: '+exc.connection.length+', Communication: '+exc.communication.length+', Reliability: '+exc.reliability.length+', Flexibility: '+exc.flexibility.length,
     onTime:onTime==null?'':onTime, task:task==null?'':task, manual:manual==null?'':manual,
     waived:exc.callout.length, weekend, weeks75:v.weeksEligible?(v.weeksAt75+' of '+v.weeksEligible):'—',
-    desired:v.desiredHours||0, points:rp.total
+    desired:v.desiredHours||0, points:rp.total, comp
   };
 }
 function _rmField(id,label,val,type,opts){
