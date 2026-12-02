@@ -2727,7 +2727,7 @@ function switchTab(tab,push){
 // ── GUIDE (Khadijah 12/1): the in-app User Guide, guide.html in this repo. The
 // "?" button opens it at the section for the tab you were on. guide.html must be
 // updated with every user-visible change (see CLAUDE.md, tools/check-guide.js).
-const GUIDE_V='2026-12-02d';
+const GUIDE_V='2026-12-02e';
 let _guideFor='tracker';
 function openGuide(section){
   // "?" opens the section for the tab you are on; the Guide tab opens at the top.
@@ -4109,7 +4109,7 @@ const RISK_RULES = {
   minTenureDays: 21, newDays: 90,
   // Tory 12/2, new and untested (the MCE check will test them):
   miles: 20, turnDownMin: 2,          // expected visits (within 20 mi, inside availability, not last-minute) not taken in 30 days
-  leaveBackDays: 42, leaveAheadDays: 30, // personal event: time off ended in the last 6 weeks or starts within 30 days
+  leaveGraceDays: 14, leaveBackDays: 42, // personal event (Andrew 12/2): not back to work 2+ weeks after time off ended (looked at for 6 weeks), or on leave with no return date. Time off with a set return date is not flagged.
   quietTries: 3, quietDays: 21,       // not responding: 3+ unanswered tries and no contact for 3 weeks
   reviewDays: 14                      // MCE check counts as current for 2 weeks (Tory's every-other-Thursday 1:1s)
 };
@@ -4118,7 +4118,7 @@ const RISK_CATS = {
   hours: {lbl:'Short of hours', cls:'bg-b', act:'Hours conversation with Scheduling: offer visits inside their availability, or reset desired hours in Viv to something realistic.'},
   dropped: {lbl:'Hours dropped', cls:'bg-p', act:'Ask what changed (lost a client, call-outs, a coaching issue). Check their service exceptions, then decide between coaching and finding replacement visits.'},
   turning: {lbl:'Turning down work', cls:'bg-o', act:'Ask why they are passing on visits near home and inside their availability. Is their availability in Viv still right, or is it the client, travel or something personal? Update Viv so offers match.'},
-  event: {lbl:'Personal event', cls:'bg-n', act:'Check in personally: how are they doing, and when do they expect to be back to their usual schedule? Caregivers often go quiet after a long trip or an illness, so set the date of the next touchpoint now.'},
+  event: {lbl:'Personal event', cls:'bg-n', act:'Check in personally: how are they doing, and when will they be back to their usual schedule? If there is no return date, agree one and put it in Viv. Caregivers often go quiet after a long trip or an illness, so set the date of the next touchpoint now.'},
   quiet: {lbl:'Not responding', cls:'bg-g', act:'Try another channel or person (an MCE call, then a text). If they have been coasting without contact, set up a Rise meeting.'},
   performance: {lbl:'Performance', cls:'bg-a', act:'Coaching conversation on the standard flagged; consider a CareAcademy course on it.'}
 };
@@ -4171,7 +4171,7 @@ function riskFor(p){
   // A serious personal matter flags only alongside another hours or engagement sign
   // (or 2+ unanswered tries): on its own it is too common to act on (144 caregivers on 12/2).
   const serious=_riskSerious(sig), otherSign=[...cats].some(c=>c!=='performance')||_riskQuiet(sig)||((sig&&sig.unanswered_since_reach)||0)>=2;
-  if(leave||(serious.length&&otherSign)){ cats.add('event'); reasons.push({cat:'event',t:leave?(leave.kind==='back'?'Back from time off':'Time off coming up'):'Raised a serious personal matter'}); }
+  if(leave||(serious.length&&otherSign)){ cats.add('event'); reasons.push({cat:'event',t:leave?(leave.kind==='noreturn'?'On leave with no return date':'Not back after time off'):'Raised a serious personal matter'}); }
   if(_riskQuiet(sig)){ cats.add('quiet'); reasons.push({cat:'quiet',t:(sig.unanswered_since_reach||0)+' unanswered tries'}); }
   if(!cats.size)return null;
   const hoursLine=care.length>=4?care.slice(-4).map(h=>Math.round(h)).join(' / ')+(desired?' of '+Math.round(desired)+'h wanted':'h'):null;
@@ -4210,12 +4210,19 @@ function _riskSig(p){ return (riskSignalsState==='ok'&&p.viv&&p.viv.id)?riskSign
 function _riskLeave(p){
   if(!leaveData||!leaveData.rows||!p)return null;
   const r=leaveData.rows.find(x=>(p.viv&&String(p.viv.id)===String(x.id))||_normNm(x.name||'')===_normNm(p.name||''));
-  if(!r||!r.leave||!r.leave.from||!r.leave.until)return null;
-  const f=parseDate(r.leave.from), u=parseDate(r.leave.until); if(!f||!u)return null;
-  const days=Math.round((u-f)/86400000)+1;
-  if(u<TODAY&&(TODAY-u)/86400000<=RISK_RULES.leaveBackDays)return {kind:'back',from:f,until:u,days};
-  if(f>TODAY&&(f-TODAY)/86400000<=RISK_RULES.leaveAheadDays)return {kind:'ahead',from:f,until:u,days};
-  return null;
+  if(!r)return null;
+  // On leave with no return date: an open HR leave/injury form on the CAs on Leave list, no dates.
+  if(!(r.leave&&r.leave.from&&r.leave.until)){
+    if(_leaveStatusOf(r.id)==='closed')return null;
+    const f=(r.forms&&r.forms[0])||null, since=f?parseDate(f.submittedAt||f.updatedAt):null;
+    return {kind:'noreturn',since};
+  }
+  const f=parseDate(r.leave.from), u=parseDate(r.leave.until); if(!f||!u||u>=TODAY)return null;
+  const ago=(TODAY-u)/86400000; if(ago<RISK_RULES.leaveGraceDays||ago>RISK_RULES.leaveBackDays)return null;
+  // Not back: no hours in any week since the return date.
+  const h=((p.viv&&(p.viv.weeklyHours||p.viv.weeklyCareHours))||[]).map(x=>+x||0), k=Math.min(h.length,Math.max(1,Math.floor(ago/7)));
+  if(!h.length||h.slice(-k).some(x=>x>0))return null;
+  return {kind:'notback',from:f,until:u,days:Math.round((u-f)/86400000)+1};
 }
 // Serious personal matters only (Tory 12/2: a long trip abroad, a family member
 // sick, or getting sick themselves). Childcare, school, housing and the like are
@@ -4286,11 +4293,11 @@ const RISK_SHORT={
   hours:'Hours talk with Scheduling: offer visits inside their availability, or reset desired hours in Viv.',
   dropped:'Ask what changed, check their SEs, then coach or find replacement visits.',
   turning:'Ask why they pass on nearby visits; fix their availability in Viv if it is out of date.',
-  event:'Check in personally and set the date of the next touchpoint.',
+  event:'Check in personally; agree a return date if there is none, and set the next touchpoint.',
   quiet:'Try another channel or person (MCE call, then text); book a Rise meeting.',
   performance:'Coaching on the standard flagged; consider a CareAcademy course.'
 };
-const RISK_SUB={stopped:'No hours 2+ weeks (PRN 5)',hours:'Under half of desired, 3 wks',dropped:'Halved vs. own average',turning:'Near, in availability, not taken',event:'Time off or serious matter',quiet:'3+ tries, 3 weeks quiet',performance:'Short List triggers'};
+const RISK_SUB={stopped:'No hours 2+ weeks (PRN 5)',hours:'Under half of desired, 3 wks',dropped:'Halved vs. own average',turning:'Near, in availability, not taken',event:'Not back, no return date, or serious matter',quiet:'3+ tries, 3 weeks quiet',performance:'Short List triggers'};
 const RISK_W={stopped:5,hours:3,dropped:3,turning:3,quiet:3,event:1,performance:1};
 const RX={q:'',sort:'priority',limit:40,cur:null};
 const _rxAV=['#f0642d','#0a84ff','#30a46c','#8e3fd1','#d6409f','#0b7a6d','#b25e00','#3a49d8'];
@@ -4384,7 +4391,7 @@ function renderRisk(){
       (list.length>RX.limit?'<button class="rx-more" onclick="rxMore()">Show '+Math.min(40,list.length-RX.limit)+' more of '+(list.length-RX.limit)+' remaining</button>':'')+'</div>'+
     '<details class="rx-method"><summary>How the flags work</summary><div>'+
       '<p><b>Tested on 499 past terminations.</b> Stopped working (no hours for 2 weeks; PRN caregivers 5 weeks) came before "stopped communicating" exits, 5.8x as likely. Short of hours (under half of desired hours each of the last 3 weeks) was the earliest warning, about 6 weeks before the last visit. Hours dropped (last 4 weeks at half their own prior 8-week average) came before involuntary exits. New hires are twice as likely to leave.</p>'+
-      '<p><b>New, not tested yet; the MCE check answers will test them.</b> Turning down work: '+RISK_RULES.turnDownMin+' or more visits in 30 days within '+RISK_RULES.miles+' miles of home (straight line), inside their availability and not last-minute, turned down or not answered. Visits farther away, outside availability, last-minute (within 12 hours) and mass texts are never counted. Personal event: time off that ended in the last 6 weeks or starts in the next 30 days, or a serious personal matter (illness, a death or emergency in the family, a long trip) together with another sign. Not responding: '+RISK_RULES.quietTries+' or more calls or texts unanswered and no contact for '+RISK_RULES.quietDays+' days.</p>'+
+      '<p><b>New, not tested yet; the MCE check answers will test them.</b> Turning down work: '+RISK_RULES.turnDownMin+' or more visits in 30 days within '+RISK_RULES.miles+' miles of home (straight line), inside their availability and not last-minute, turned down or not answered. Visits farther away, outside availability, last-minute (within 12 hours) and mass texts are never counted. Personal event: not back at work 2 weeks after time off ended, on leave with no return date, or a serious personal matter (illness, a death or emergency in the family, a long trip) together with another sign. Time off with a set return date is not flagged. Not responding: '+RISK_RULES.quietTries+' or more calls or texts unanswered and no contact for '+RISK_RULES.quietDays+' days.</p>'+
       '<p><b>Performance</b> is the Short List coaching triggers; the drawer shows visit notes and on time (last 4 weeks) and complaints, call-outs and NCNS (last 30 days), red when below standard.</p>'+
       '<p><b>Priority</b> order puts Stopped working first, then the other hours and engagement reasons, new hires and caregivers new this week. Caregivers on leave now, or hired in the last 3 weeks, are left out.'+(riskSignalsState==='error'?' Call Intelligence data is not available right now, so the new signals are missing.':'')+'</p></div></details>'+
   '</div>';
@@ -4424,7 +4431,7 @@ function _rxSchedSec(r){
 }
 function _rxPersonalSec(r){
   const c=_riskSig(r.p), lv=r.leave, ser=_riskSerious(c), out=[];
-  if(lv)out.push('<p>'+(lv.kind==='back'?'Back from '+lv.days+' days off ('+formatDate(lv.from)+' to '+formatDate(lv.until)+')':'Time off coming up: '+formatDate(lv.from)+' to '+formatDate(lv.until)+' ('+lv.days+' days)')+'</p>');
+  if(lv)out.push('<p>'+(lv.kind==='noreturn'?'On leave with <b>no return date</b>'+(lv.since?' (leave form '+formatDate(lv.since)+')':'')+'. Agree a return date and put it in Viv.':'<b>Not back after time off:</b> '+lv.days+' days off ended '+formatDate(lv.until)+', no hours since')+'</p>');
   // Health and family matters stay hidden until asked for (ADA, FMLA and PFML confidentiality).
   if(ser.length)out.push('<div class="rx-priv"><span aria-hidden="true">🔒</span><div style="flex:1"><b>Personal matter raised</b> · '+_sigDay(c.personal_last)+'<div class="sub">Details are private. Use only to time a supportive check-in, never as a reason for a decision.</div><div id="rx-pd" style="display:none;margin-top:6px">'+escHtml(ser.join(', '))+'</div></div><button onclick="const x=document.getElementById(\'rx-pd\'),s=x.style.display===\'none\';x.style.display=s?\'block\':\'none\';this.textContent=s?\'Hide\':\'View\'">View</button></div>');
   return out.join('')||'<p class="sub">Nothing on file.</p>';
