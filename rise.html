@@ -47,29 +47,131 @@ body{font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;backgroun
 .ntab.on{color:var(--orange-text);border-bottom-color:var(--orange);font-weight:600}
 .tab-test{display:inline-block;margin-left:5px;padding:0 5px;border-radius:6px;font-size:9.5px;font-weight:600;line-height:15px;vertical-align:1px;background:var(--amber-bg);color:var(--amber-text)}
 .risk-hot{color:var(--red-text);font-weight:600}
-.risk-tbl td{vertical-align:middle;padding-top:9px;padding-bottom:9px}
-.risk-tbl .rk-row{cursor:pointer}
-.risk-tbl .rk-row:hover td{background:var(--bg2)}
-.risk-tbl .rk-row.open td{background:var(--bg2);border-bottom-color:transparent}
-.rk-caret{color:var(--text3,#999);font-size:15px;text-align:center;width:22px}
-.rk-caret span{display:inline-block;transition:transform .15s}
-.rk-row.open .rk-caret span{transform:rotate(90deg)}
-.rk-detail>td{background:var(--bg2);padding:4px 14px 14px!important;white-space:normal}
-.rk-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-.rk-grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:10px}
-@media(max-width:900px){.rk-grid,.rk-grid2{grid-template-columns:1fr}}
-.rk-box{background:var(--bg);border:.5px solid var(--border);border-radius:10px;padding:10px 12px;font-size:12.5px;line-height:1.45}
-.rk-badges{display:flex;flex-wrap:wrap;gap:3px}
-.rk-chip{display:inline-block;padding:1px 7px;border-radius:10px;font-size:11px;line-height:17px;margin:1px 2px 1px 0;white-space:nowrap;background:var(--bg3);color:var(--text)}
-.rk-chip.rk-r{background:var(--red-bg);color:var(--red-text)}
-.rk-chip.rk-a{background:var(--amber-bg);color:var(--amber-text)}
-.rk-chip.rk-b{background:var(--blue-bg);color:var(--blue-text)}
-.rk-yn{font:inherit;font-size:12px;font-weight:600;padding:3px 12px;border-radius:14px;border:.5px solid var(--border2);background:var(--bg);color:var(--text);cursor:pointer}
-.rk-yn.on-yes{background:var(--red-bg);color:var(--red-text);border-color:var(--red-text)}
-.rk-yn.on-no{background:var(--green-bg);color:var(--green-text);border-color:var(--green-text)}
-.rk-cat{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:12.5px;padding:4px 8px 4px 4px;border-radius:14px;border:.5px solid var(--border);background:var(--bg);cursor:pointer}
-.rk-cat.on{border-color:var(--text);box-shadow:inset 0 0 0 1px var(--text)}
-.rk-new{font-size:9.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--text3,#999)}
+/* At Risk view (Andrew's design 12/2). Light values from the design; dark values below. */
+#page-risk,.rx-drawer{--rx-bg:var(--canvas);--rx-card:var(--bg);--rx-ink:var(--text);--rx-ink2:#515154;--rx-ink3:#86868b;--rx-line:var(--border);--rx-soft:#f7f7f9;--rx-hover:#fafafc;--rx-head:#fbfbfd;--rx-seg:#e8e8ed;--rx-accent:#f0642d;--rx-hot:#d70015;--rx-ok:#1a7f37;--rx-link:#0066cc;--rx-barc:#d9dde3;--rx-barl:#8e8e93;--rx-zero:#f3c3c3;--rx-zb:#efb0b0;--rx-sh:0 1px 2px rgba(0,0,0,.04),0 8px 30px rgba(0,0,0,.04)}
+#page-risk .rxf-stopped,.rx-drawer .rxf-stopped{--fc:#d70015;--fb:#ffe9ec}
+#page-risk .rxf-hours,.rx-drawer .rxf-hours{--fc:#0066cc;--fb:#e8f2ff}
+#page-risk .rxf-dropped,.rx-drawer .rxf-dropped{--fc:#3a49d8;--fb:#eceefe}
+#page-risk .rxf-turning,.rx-drawer .rxf-turning{--fc:#0b7a6d;--fb:#e3f6f3}
+#page-risk .rxf-event,.rx-drawer .rxf-event{--fc:#5b6472;--fb:#eef0f3}
+#page-risk .rxf-quiet,.rx-drawer .rxf-quiet{--fc:#8e3fd1;--fb:#f4ebfd}
+#page-risk .rxf-performance,.rx-drawer .rxf-performance{--fc:#b25e00;--fb:#fff2dd}
+@media(prefers-color-scheme:dark){
+#page-risk,.rx-drawer{--rx-ink2:#c9c3b9;--rx-ink3:#8C857B;--rx-soft:#2a261f;--rx-hover:#26221B;--rx-head:#26221B;--rx-seg:#2E2921;--rx-hot:#ff7b72;--rx-ok:#7FD1B5;--rx-link:#8ab4ff;--rx-barc:#4a443a;--rx-barl:#b7b0a6;--rx-zero:#6b2a26;--rx-zb:#8a3a33;--rx-sh:0 1px 2px rgba(0,0,0,.3)}
+#page-risk .rxf-stopped,.rx-drawer .rxf-stopped{--fc:#ff7b72;--fb:#3a1512}
+#page-risk .rxf-hours,.rx-drawer .rxf-hours{--fc:#8ab4ff;--fb:#12233a}
+#page-risk .rxf-dropped,.rx-drawer .rxf-dropped{--fc:#a9b1ff;--fb:#1c1f3f}
+#page-risk .rxf-turning,.rx-drawer .rxf-turning{--fc:#5fd1c1;--fb:#0e2e2a}
+#page-risk .rxf-event,.rx-drawer .rxf-event{--fc:#b4bcc8;--fb:#2a2d33}
+#page-risk .rxf-quiet,.rx-drawer .rxf-quiet{--fc:#c79bf2;--fb:#2a1a3a}
+#page-risk .rxf-performance,.rx-drawer .rxf-performance{--fc:#E0B36A;--fb:#3A2A10}}
+#page-risk.rx-on .filter-bar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;background:var(--rx-card);border:1px solid var(--rx-line);border-radius:14px;padding:12px 16px;margin:8px 0 0!important;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+#page-risk.rx-on .filter-bar label.ct{font-size:11px;font-weight:600;letter-spacing:.02em;text-transform:none;color:var(--rx-ink3);margin:0 -6px 0 0}
+#page-risk.rx-on .filter-bar select{appearance:none;-webkit-appearance:none;border:1px solid var(--rx-line)!important;background:var(--rx-soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%2386868b' stroke-width='1.5' fill='none'/%3E%3C/svg%3E") no-repeat right 10px center!important;border-radius:999px!important;padding:6px 28px 6px 12px!important;font:500 13px Inter,system-ui;color:var(--rx-ink);height:32px}
+#rx{margin:22px 0 60px}
+#rx *,.rx-drawer *{box-sizing:border-box}
+.rx-hero{display:grid;grid-template-columns:1.25fr 1fr;gap:20px;align-items:stretch}
+.rx-hcard{background:var(--rx-card);border-radius:24px;padding:28px 30px;box-shadow:var(--rx-sh)}
+.rx-eyebrow{font-size:12px;font-weight:600;color:var(--rx-accent);letter-spacing:.04em;text-transform:uppercase}
+.rx-h1{font-size:40px;line-height:1.05;font-weight:800;letter-spacing:-.025em;margin:10px 0}
+.rx-h1 span{color:var(--rx-ink3);font-weight:700}
+.rx-lede{font-size:15px;line-height:1.5;color:var(--rx-ink2);max-width:560px;margin:0}
+.rx-split{display:flex;gap:26px;margin-top:22px;flex-wrap:wrap}
+.rx-split div{font-size:12px;color:var(--rx-ink3)}.rx-split b{display:block;font-size:22px;color:var(--rx-ink);font-weight:700;letter-spacing:-.01em}
+.rx-review{display:flex;gap:24px;align-items:center}
+.rx-ring{width:118px;height:118px;flex:none;position:relative}
+.rx-ring svg{transform:rotate(-90deg)}.rx-ring-bg{stroke:var(--rx-seg)}.rx-ring-fg{stroke:var(--rx-accent);transition:stroke-dashoffset .4s}
+.rx-ring .c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.rx-ring .c b{font-size:26px;font-weight:800;letter-spacing:-.02em}.rx-ring .c small{font-size:11px;color:var(--rx-ink3)}
+.rx-review h3{font-size:18px;margin:0 0 6px;font-weight:700;letter-spacing:-.01em}.rx-review p{margin:0;font-size:13.5px;line-height:1.5;color:var(--rx-ink2)}
+.rx-tiles{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px;margin-top:20px}
+.rx-tile{background:var(--rx-card);border:1.5px solid transparent;border-radius:16px;padding:14px 14px 12px;cursor:pointer;text-align:left;font:inherit;color:inherit;transition:transform .15s,box-shadow .15s,border-color .15s;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.rx-tile:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.07)}
+.rx-tile.on{border-color:var(--fc)}.rx-tile .dot{width:8px;height:8px;border-radius:50%;background:var(--fc);display:inline-block;margin-right:6px}
+.rx-tile .n{font-size:28px;font-weight:800;letter-spacing:-.02em;margin-top:6px;color:var(--fc)}
+.rx-tile .l{font-size:12.5px;font-weight:600;color:var(--rx-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rx-tile .s{font-size:11px;color:var(--rx-ink3);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rx-tile.zero .n{color:var(--rx-ink3);opacity:.5}
+.rx-bar{display:flex;align-items:center;gap:12px;margin:30px 0 12px;flex-wrap:wrap}
+.rx-bar h2{font-size:22px;font-weight:700;letter-spacing:-.015em;margin:0;flex:1}
+.rx-bar h2 small{font-size:14px;font-weight:500;color:var(--rx-ink3);margin-left:8px}
+.rx-search{border:1px solid var(--rx-line);border-radius:999px;height:36px;padding:0 14px 0 34px;font:14px Inter,system-ui;width:240px;color:var(--rx-ink);background:var(--rx-card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='none' stroke='%2386868b' stroke-width='1.6'%3E%3Ccircle cx='6' cy='6' r='4.8'/%3E%3Cpath d='M9.6 9.6L13 13'/%3E%3C/svg%3E") no-repeat 12px center}
+.rx-search:focus,.rx-seg button:focus-visible,.rx-row:focus-visible,.rx-tile:focus-visible{outline:3px solid rgba(240,100,45,.3);outline-offset:1px}
+.rx-seg{display:inline-flex;background:var(--rx-seg);border-radius:999px;padding:3px}
+.rx-seg button{border:0;background:transparent;font:500 13px Inter,system-ui;color:var(--rx-ink2);padding:6px 14px;border-radius:999px;cursor:pointer}
+.rx-seg button.on{background:var(--rx-card);color:var(--rx-ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.rx-list{background:var(--rx-card);border-radius:18px;box-shadow:var(--rx-sh);overflow:hidden}
+.rx-head,.rx-row{display:grid;grid-template-columns:minmax(220px,1.5fr) 150px minmax(170px,1fr) minmax(170px,1.15fr) 128px 22px;gap:18px;align-items:center;padding:14px 22px}
+.rx-head{font-size:11px;font-weight:600;color:var(--rx-ink3);text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid var(--rx-line);padding-top:12px;padding-bottom:10px;background:var(--rx-head)}
+.rx-row{border-bottom:1px solid var(--rx-line);cursor:pointer;transition:background .12s}
+.rx-row:hover{background:var(--rx-hover)}.rx-row:last-of-type{border-bottom:0}
+.rx-who{display:flex;gap:12px;align-items:center;min-width:0}
+.rx-av{width:38px;height:38px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;color:#fff}
+.rx-av.lg{width:52px;height:52px;font-size:17px}
+.rx-nm{font-weight:600;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rx-meta{font-size:12px;color:var(--rx-ink3);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rx-tag{display:inline-block;font-size:10.5px;font-weight:600;padding:2px 7px;border-radius:999px;margin-left:6px;vertical-align:1px;background:var(--orange-bg,#fff1ea);color:var(--orange-text,#c2410c)}
+.rx-tag.fresh{background:var(--blue-bg);color:var(--blue-text)}
+.rx-hrs{display:flex;align-items:flex-end;gap:4px;height:34px}
+.rx-hrs i{flex:1;background:var(--rx-barc);border-radius:3px 3px 1px 1px;min-height:3px}
+.rx-hrs i.z{background:repeating-linear-gradient(45deg,var(--rx-zero) 0 2px,transparent 2px 4px);border:1px solid var(--rx-zb);min-height:6px}
+.rx-hrs i.last{background:var(--rx-barl)}
+.rx-hrsw{display:flex;flex-direction:column;gap:4px}
+.rx-hrsl{font-size:11px;color:var(--rx-ink3)}.rx-hrsl b{color:var(--rx-ink);font-weight:600}
+.rx-pills{display:flex;flex-wrap:wrap;gap:5px}
+.rx-pill{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;padding:3px 9px 3px 8px;border-radius:999px;background:var(--fb);color:var(--fc);white-space:nowrap}
+.rx-pill::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--fc)}
+.rx-act{font-size:12.5px;line-height:1.4;color:var(--rx-ink2)}.rx-act b{color:var(--rx-ink);font-weight:600}
+.rx-ct{font-size:11.5px;color:var(--rx-ink3);margin-top:3px}.rx-ct.hot{color:var(--rx-hot);font-weight:600}
+.rx-st{font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:6px;color:var(--rx-ink3)}
+.rx-st::before{content:"";width:8px;height:8px;border-radius:50%;border:1.5px solid var(--rx-ink3)}
+.rx-st.yes{color:var(--rx-hot)}.rx-st.yes::before{background:var(--rx-hot);border-color:var(--rx-hot)}
+.rx-st.no{color:var(--rx-ok)}.rx-st.no::before{background:var(--rx-ok);border-color:var(--rx-ok)}
+.rx-chev{color:var(--rx-ink3);font-size:18px}
+.rx-empty{padding:60px;text-align:center;color:var(--rx-ink3)}
+.rx-more{display:block;padding:14px;border:0;background:none;color:var(--rx-accent);font:600 14px Inter,system-ui;cursor:pointer;width:100%}
+.rx-method{margin-top:18px;font-size:12.5px;color:var(--rx-ink2);background:var(--rx-card);border-radius:14px;padding:4px 20px}
+.rx-method summary{cursor:pointer;padding:12px 0;font-weight:600;color:var(--rx-ink)}.rx-method div{padding:0 0 10px;line-height:1.6;max-width:900px}.rx-method p{margin:0 0 8px}
+.rx-link{border:0;background:none;color:var(--rx-link);font:500 13px Inter,system-ui;cursor:pointer;padding:0}
+.rx-scrim{position:fixed;inset:0;background:rgba(0,0,0,.28);backdrop-filter:blur(2px);opacity:0;pointer-events:none;transition:opacity .2s;z-index:9998}
+.rx-scrim.open{opacity:1;pointer-events:auto}
+.rx-drawer{position:fixed;top:0;right:0;bottom:0;width:min(600px,100vw);background:var(--rx-bg);z-index:9999;transform:translateX(102%);transition:transform .28s cubic-bezier(.2,.8,.2,1);box-shadow:-20px 0 60px rgba(0,0,0,.18);display:flex;flex-direction:column;font-family:Inter,-apple-system,system-ui,sans-serif;color:var(--rx-ink)}
+.rx-drawer.open{transform:none}
+.rx-dh{padding:24px 28px 18px;background:var(--rx-card);border-bottom:1px solid var(--rx-line);position:relative}
+.rx-dh h2{margin:0;font-size:22px;letter-spacing:-.015em;font-weight:700}
+.rx-x{position:absolute;top:18px;right:18px;width:32px;height:32px;border-radius:50%;border:0;background:var(--rx-soft);cursor:pointer;font-size:16px;color:var(--rx-ink2)}
+.rx-db{overflow:auto;padding:18px 20px 40px;display:flex;flex-direction:column;gap:14px}
+.rx-sec{background:var(--rx-card);border-radius:16px;padding:18px 20px}
+.rx-sec h4{margin:0 0 12px;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--rx-ink3);font-weight:600;display:flex;justify-content:space-between}
+.rx-sec h4 span{text-transform:none;letter-spacing:0}
+.rx-sec p,.rx-eng div{font-size:13.5px;line-height:1.5;margin:0 0 6px;color:var(--rx-ink)}
+.rx-sec p.hot{color:var(--rx-hot);font-weight:600}
+.rx-sec .sub{color:var(--rx-ink3);font-size:12px}
+.rx-eng div{font-size:13.5px!important;margin-bottom:6px}
+.rx-eng .risk-hot{color:var(--rx-hot)}
+.rx-big{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;align-items:end;height:120px;margin:26px 0 12px;position:relative}
+.rx-big .col{display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-align:center}
+.rx-big .bar{background:var(--rx-barc);border-radius:6px 6px 2px 2px}.rx-big .bar.last{background:var(--rx-ink)}
+.rx-big .bar.z{background:repeating-linear-gradient(45deg,var(--rx-zero) 0 3px,transparent 3px 6px);border:1px solid var(--rx-zb);height:6px}
+.rx-big .v{font-size:12px;font-weight:600;margin-bottom:4px}.rx-big .w{font-size:11px;color:var(--rx-ink3);margin-top:6px}
+.rx-big .goal{position:absolute;left:0;right:0;border-top:1.5px dashed var(--rx-accent)}.rx-big .goal span{position:absolute;right:0;top:-18px;font-size:11px;color:var(--rx-accent);font-weight:600}
+.rx-kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.rx-kpis div{background:var(--rx-soft);border-radius:12px;padding:10px 8px;text-align:center}.rx-kpis b{display:block;font-size:20px;font-weight:700}.rx-kpis span{font-size:11px;color:var(--rx-ink3)}.rx-kpis .bad b{color:var(--rx-hot)}
+.rx-note{background:var(--amber-bg);border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.5;color:var(--amber-text);margin-top:8px}
+.rx-priv{display:flex;gap:10px;align-items:center;background:var(--rx-soft);border-radius:12px;padding:10px 12px;font-size:13px}
+.rx-priv button{border:0;background:none;color:var(--rx-link);font:500 13px Inter,system-ui;cursor:pointer;padding:0}
+.rx-step{border-left:3px solid var(--fc);padding:2px 0 2px 12px;margin-bottom:12px}.rx-step b{font-size:13px;color:var(--fc)}.rx-step p{margin:3px 0 0}
+.rx-mce{border:1.5px solid var(--rx-accent)}
+.rx-yn{border-radius:999px;padding:8px 22px;font:600 14px Inter,system-ui;border:1.5px solid var(--rx-line);background:var(--rx-card);color:var(--rx-ink);cursor:pointer}
+.rx-yn:hover{border-color:var(--rx-ink3)}
+.rx-yn.on-yes{border-color:var(--rx-hot);color:var(--rx-hot);background:var(--red-bg)}
+.rx-yn.on-no{border-color:var(--rx-ok);color:var(--rx-ok);background:var(--green-bg)}
+.rx-ta{width:100%;min-height:96px;border:1px solid var(--rx-line);border-radius:12px;padding:12px;font:14px/1.5 Inter,system-ui;margin:12px 0 10px;resize:vertical;background:var(--rx-soft);color:var(--rx-ink)}
+.rx-ta:focus{outline:3px solid rgba(240,100,45,.2);background:var(--rx-card)}
+.rx-save{border-radius:999px;padding:8px 22px;font:600 14px Inter,system-ui;border:0;background:var(--rx-accent);color:#fff;cursor:pointer}
+@media (max-width:1100px){.rx-tiles{grid-template-columns:repeat(4,1fr)}.rx-hero{grid-template-columns:1fr}.rx-head{display:none}
+ .rx-row{grid-template-columns:1fr auto;row-gap:10px}.rx-row>.rx-hrsw,.rx-row>div:nth-child(4),.rx-row>.rx-chev{display:none}.rx-row>.rx-pills{grid-column:1/-1}}
+@media (max-width:640px){.rx-tiles{grid-template-columns:repeat(2,1fr)}.rx-h1{font-size:30px}.rx-search{width:100%}.rx-kpis{grid-template-columns:repeat(3,1fr)}.rx-hcard{padding:22px}.rx-review{flex-direction:column;align-items:flex-start}}
 .page-intro{margin:2px 0 16px}
 .page-intro .title{font-family:'Space Grotesk','Inter',sans-serif;font-size:30px;font-weight:700;letter-spacing:-.025em;line-height:1.05}
 .page-intro .sub{font-size:13px;color:var(--text2);margin-top:5px}
@@ -2625,7 +2727,7 @@ function switchTab(tab,push){
 // ── GUIDE (Khadijah 12/1): the in-app User Guide, guide.html in this repo. The
 // "?" button opens it at the section for the tab you were on. guide.html must be
 // updated with every user-visible change (see CLAUDE.md, tools/check-guide.js).
-const GUIDE_V='2026-12-02c';
+const GUIDE_V='2026-12-02d';
 let _guideFor='tracker';
 function openGuide(section){
   // "?" opens the section for the tab you are on; the Guide tab opens at the top.
@@ -4139,53 +4241,6 @@ function _riskPerf(p){
   });
   return {ot:ck.checked?ck.onTime/ck.checked:null, otN:ck.checked, notes:nt.total?nt.success/nt.total:null, notesN:nt.total, complaints, callouts, ncns};
 }
-function _riskLine(label,val,bad,warn,title){
-  const col=bad?'var(--red-text)':(warn?'var(--amber-text)':'var(--text)');
-  return '<div style="display:flex;justify-content:space-between;gap:8px"'+(title?' title="'+escHtml(title)+'"':'')+'><span class="stat-foot">'+label+'</span><b style="color:'+col+';font-weight:'+(bad?700:500)+'">'+val+'</b></div>';
-}
-function _riskPerfHtml(p){
-  const x=_riskPerf(p), pct=v=>v==null?'–':Math.round(v*100)+'%';
-  return '<div style="font-size:12px;min-width:140px">'+
-    _riskLine('Visit notes',pct(x.notes),x.notes!=null&&x.notes<.9,x.notes!=null&&x.notes<1,'Visit notes completed, last 4 weeks'+(x.notesN?' ('+x.notesN+' visits)':''))+
-    _riskLine('On time',pct(x.ot),x.ot!=null&&x.ot<.8,x.ot!=null&&x.ot<.9,'Checked in on time, last 4 weeks'+(x.otN?' ('+x.otN+' check-ins)':''))+
-    _riskLine('Complaints',x.complaints,x.complaints>=2,x.complaints===1,'Client complaints filed as service exceptions, last 30 days')+
-    _riskLine('Call-outs',x.callouts,x.callouts>=2,x.callouts===1,'Call-outs, last 30 days')+
-    _riskLine('NCNS',x.ncns,x.ncns>=1,false,'No call, no shows, last 30 days')+
-  '</div>';
-}
-function _riskSchedHtml(r){
-  const p=r.p, c=_riskSig(p), out=[];
-  out.push('<div style="font-size:12px"><b>Hours:</b> '+(r.hoursLine?escHtml(r.hoursLine):'<span class="stat-foot">no hours data</span>')+' <span class="stat-foot">(last 4 weeks)</span></div>');
-  r.reasons.filter(x=>['stopped','hours','dropped'].includes(x.cat)).slice(0,3).forEach(x=>out.push('<div style="font-size:12px">'+escHtml(x.t)+'</div>'));
-  if(c&&c.hour_asks>0)out.push('<div style="font-size:12px">Asked for more hours '+c.hour_asks+'x in 30 days</div>');
-  if(c&&c.offers_expected!=null){
-    const t=_riskTurned(c);
-    if(c.offers_expected)out.push('<div style="font-size:12px"'+(t>=RISK_RULES.turnDownMin?' class="risk-hot"':'')+'><b>Expected work</b> <span class="stat-foot">(within '+RISK_RULES.miles+' mi, inside availability)</span>: offered '+c.offers_expected+', took '+(c.offers_expected_accepted||0)+(t?', turned down or no answer '+t:'')+'</div>');
-    if(c.offers_near_unknown)out.push('<div style="font-size:12px">Near home, availability unknown: '+c.offers_near_unknown+(c.offers_near_unknown_declined?' (declined '+c.offers_near_unknown_declined+')':'')+'</div>');
-    const nc=[];
-    if(c.offers_far)nc.push(c.offers_far+' over '+RISK_RULES.miles+' mi');
-    if(c.offers_direct_outside)nc.push(c.offers_direct_outside+' outside availability');
-    if(c.offers_last_minute)nc.push(c.offers_last_minute+' last-minute');
-    if(c.offers_mass)nc.push(c.offers_mass+' mass text'+(c.offers_mass===1?'':'s'));
-    if(nc.length)out.push('<div class="stat-foot" style="font-size:11.5px">Not counted: '+nc.join(', ')+'</div>');
-  } else if(c&&c.offers_direct>0){
-    out.push('<div style="font-size:12px">Offered '+c.offers_direct+' visits: took '+(c.offers_direct_accepted||0)+', declined '+(c.offers_direct_declined||0)+'</div>');
-  }
-  if(c&&c.travel_mentions)out.push('<div style="font-size:12px"><b>Location:</b> '+escHtml((c.travel_details||[]).join(', ')||'raised travel')+' <span class="stat-foot">('+_sigDay(c.travel_last)+')</span></div>');
-  const conn=perfExcWindow(p.viv||{},60).connection;
-  const cd=c?(c.client_details||[]).filter(d=>!/coworker/i.test(d)):[];
-  const cl=[]; if(cd.length)cl.push(escHtml(cd.join(', '))+' <span class="stat-foot">('+_sigDay(c.client_last)+')</span>');
-  if(conn)cl.push(conn+' connection complaint'+(conn===1?'':'s')+' or match fail'+(conn===1?'':'s')+' in 60 days');
-  if(cl.length)out.push('<div style="font-size:12px"><b>Client match:</b> '+cl.join('; ')+'</div>');
-  return out.join('')+_riskUnhappyHtml(p);
-}
-function _riskEventHtml(r){
-  const c=_riskSig(r.p), out=[], lv=r.leave;
-  if(lv)out.push('<div style="font-size:12px">'+(lv.kind==='back'?'Back from '+lv.days+' days off ('+formatDate(lv.from)+' to '+formatDate(lv.until)+')':'Time off coming up: '+formatDate(lv.from)+' to '+formatDate(lv.until)+' ('+lv.days+' days)')+'</div>');
-  const ser=_riskSerious(c);
-  if(ser.length)out.push('<div style="font-size:12px">Mentioned: '+escHtml(ser.join(', '))+' <span class="stat-foot">(last personal mention '+_sigDay(c.personal_last)+')</span></div>');
-  return out.length?out.join(''):'<span class="stat-foot">None seen</span>';
-}
 function _riskLastRise(p){
   const ds=[].concat(riseFormsFor(p),ninetyFormsFor(p)).map(f=>parseDate(f.meetingDate||f.submittedAt)).filter(d=>d&&d<=TODAY).sort((a,b)=>b-a);
   return ds[0]||null;
@@ -4222,6 +4277,10 @@ function _rvRecent(rec){ return !!(rec&&rec.a&&(TODAY-new Date(rec.at))/86400000
 const _riskRowById={};
 // Short next steps for the expanded row (the full wording lives in RISK_CATS[c].act,
 // shown under "How the flags work").
+// ── At Risk view (Andrew's design 12/2) ─────────────────────────────────────
+// Hero card + MCE review ring, one tile per reason (click to filter), a list with
+// search and sort, and a drawer per caregiver with the MCE check first. Built
+// from riskFor() rows, so wording changes elsewhere can't break it.
 const RISK_SHORT={
   stopped:'Call this week: on leave, unavailable, or gone? If gone, file the termination now.',
   hours:'Hours talk with Scheduling: offer visits inside their availability, or reset desired hours in Viv.',
@@ -4231,112 +4290,41 @@ const RISK_SHORT={
   quiet:'Try another channel or person (MCE call, then text); book a Rise meeting.',
   performance:'Coaching on the standard flagged; consider a CareAcademy course.'
 };
-const _riskOpen=new Set();
-function _rChip(txt,tone,title){ return '<span class="rk-chip rk-'+(tone||'n')+'"'+(title?' title="'+escHtml(title)+'"':'')+'>'+txt+'</span>'; }
-// Last 8 weeks of client hours as small bars, with their desired hours as a dashed line.
-function _riskSpark(p){
-  const v=p.viv||{}, care=(v.weeklyCareHours||v.weeklyHours||[]).map(x=>+x||0).slice(-8), want=+v.desiredHours||0;
-  if(!care.length)return '<span class="stat-foot">no hours data</span>';
-  const W=88,H=26,n=care.length,bw=W/n, mx=Math.max(want,...care,1);
-  const bars=care.map((h,i)=>{ const bh=h?Math.max(2,h/mx*(H-2)):0, low=want&&h<want*0.5; return '<rect x="'+(i*bw+1).toFixed(1)+'" y="'+(H-bh).toFixed(1)+'" width="'+(bw-2).toFixed(1)+'" height="'+bh.toFixed(1)+'" rx="1.5" fill="'+(h===0?'var(--red-text)':(low?'var(--amber-text)':'var(--blue-text)'))+'" opacity="'+(h===0?.35:.8)+'"/>'; }).join('');
-  const line=want?'<line x1="0" x2="'+W+'" y1="'+(H-want/mx*(H-2)).toFixed(1)+'" y2="'+(H-want/mx*(H-2)).toFixed(1)+'" stroke="var(--text3,#999)" stroke-dasharray="3 2" stroke-width="1"/>':'';
-  const last4=care.slice(-4).map(h=>Math.round(h)).join(' · ');
-  return '<div style="display:flex;align-items:center;gap:8px"><svg width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" aria-label="Weekly hours, last 8 weeks">'+bars+line+'</svg>'+
-    '<div style="font-size:11.5px;line-height:1.3"><b>'+last4+'</b><div class="stat-foot">'+(want?'of '+Math.round(want)+'h wanted':'hours, last 4 wks')+'</div></div></div>';
+const RISK_SUB={stopped:'No hours 2+ weeks (PRN 5)',hours:'Under half of desired, 3 wks',dropped:'Halved vs. own average',turning:'Near, in availability, not taken',event:'Time off or serious matter',quiet:'3+ tries, 3 weeks quiet',performance:'Short List triggers'};
+const RISK_W={stopped:5,hours:3,dropped:3,turning:3,quiet:3,event:1,performance:1};
+const RX={q:'',sort:'priority',limit:40,cur:null};
+const _rxAV=['#f0642d','#0a84ff','#30a46c','#8e3fd1','#d6409f','#0b7a6d','#b25e00','#3a49d8'];
+function _rxName(n){ return String(n||'').replace(/\s+/g,' ').replace(/ '([^']+?)\s*'(?=\s|$)/g," '$1'").trim(); }
+function _rxInit(n){ const p=_rxName(n).replace(/'[^']*'/g,'').trim().split(/\s+/); return (((p[0]||'')[0]||'')+((p[p.length-1]||'')[0]||'')).toUpperCase(); }
+function _rxCol(n){ return _rxAV[[...String(n||'')].reduce((a,c)=>a+c.charCodeAt(0),0)%_rxAV.length]; }
+function _rxAvatar(p,cls){ return '<div class="rx-av'+(cls?' '+cls:'')+'" style="background:'+_rxCol(p.name)+'">'+escHtml(_rxInit(p.name))+'</div>'; }
+function _rxPill(c){ return '<span class="rx-pill rxf-'+c+'">'+RISK_CATS[c].lbl+'</span>'; }
+function _rxScore(r){ return [...r.cats].reduce((a,c)=>a+(RISK_W[c]||1),0)+(r.isNew?2:0)+(r.since===1?1:0); }
+function _rxMeta(r){ const p=r.p; return [escHtml(p.manager||''),r.tenure!=null?(r.tenure<365?Math.round(r.tenure/30)+' mo':(r.tenure/365).toFixed(1)+' yr')+' at Tribute':'',escHtml(p.market||'')].filter(Boolean).join(' · '); }
+function _rxHours(p){ const v=p.viv||{}; return {h:(v.weeklyCareHours||v.weeklyHours||[]).map(x=>Math.round(+x||0)).slice(-4), want:Math.round(+v.desiredHours||0)}; }
+function _rxSpark(p){
+  const {h,want}=_rxHours(p); if(!h.length)return '<div class="rx-hrsw"><span class="rx-hrsl">No hours data</span></div>';
+  const mx=Math.max(want,...h,1), n=h.length;
+  return '<div class="rx-hrsw"><div class="rx-hrs">'+h.map((x,k)=>'<i class="'+(x===0?'z':'')+(k===n-1&&x>0?' last':'')+'" style="height:'+(x===0?6:Math.max(4,x/mx*34))+'px" title="'+(k===n-1?'This week':(n-1-k)+' wk ago')+': '+x+'h"></i>').join('')+'</div>'+
+    '<div class="rx-hrsl"><b>'+h[n-1]+'h</b> last wk'+(want?' · wants '+want+'h':'')+'</div></div>';
 }
-function _riskSchedSum(r){
-  const c=_riskSig(r.p), ch=[];
-  if(c&&c.hour_asks>0)ch.push(_rChip('Asked for hours '+c.hour_asks+'x','b'));
-  if(c&&c.unhappy_hours_60d>0)ch.push(_rChip('Unhappy about hours','a'));
-  const t=_riskTurned(c); if(t)ch.push(_rChip(t+' expected visit'+(t===1?'':'s')+' not taken',t>=RISK_RULES.turnDownMin?'r':'a'));
-  if(c&&c.travel_mentions)ch.push(_rChip('Travel concern','n'));
-  return _riskSpark(r.p)+(ch.length?'<div style="margin-top:4px">'+ch.join(' ')+'</div>':'');
-}
-function _riskPerfSum(p){
-  const x=_riskPerf(p), ch=[];
-  if(x.notes!=null&&x.notes<1)ch.push(_rChip('Notes '+Math.round(x.notes*100)+'%',x.notes<.9?'r':'a'));
-  if(x.ot!=null&&x.ot<.9)ch.push(_rChip('On time '+Math.round(x.ot*100)+'%',x.ot<.8?'r':'a'));
-  if(x.complaints)ch.push(_rChip(x.complaints+' complaint'+(x.complaints===1?'':'s'),x.complaints>=2?'r':'a'));
-  if(x.callouts)ch.push(_rChip(x.callouts+' call-out'+(x.callouts===1?'':'s'),x.callouts>=2?'r':'a'));
-  if(x.ncns)ch.push(_rChip(x.ncns+' NCNS','r'));
-  if(ch.length)return ch.join(' ');
-  return '<span class="stat-foot">'+(x.notes==null&&x.ot==null?'No recent visits':'Meets standards')+'</span>';
-}
-function _riskEventSum(r){
-  const c=_riskSig(r.p), lv=r.leave, ser=_riskSerious(c);
-  if(lv)return _rChip(lv.kind==='back'?'Back from '+lv.days+' days off':'Off from '+formatDate(lv.from),'n',formatDate(lv.from)+' to '+formatDate(lv.until));
-  if(ser.length)return _rChip(escHtml(ser[0]),'n','Raised '+_sigDay(c.personal_last)+(ser.length>1?'; also: '+ser.slice(1).join(', '):''));
-  return '<span class="stat-foot">—</span>';
-}
-function _riskEngageSum(r){
+function _rxContact(r){
   const c=_riskSig(r.p);
-  if(!c)return '<span class="stat-foot">'+(riskSignalsState==='ok'?'No calls or texts':'Loading...')+'</span>';
-  const un=c.unanswered_since_reach||0, quiet=_riskQuiet(c);
-  return '<div style="font-size:12px">'+(c.last_reached?'Reached '+_sigDay(c.last_reached):'Not reached in 90 days')+'</div>'+
-    (un?'<div style="margin-top:3px">'+_rChip(un+' unanswered',quiet?'r':(un>=2?'a':'n'))+'</div>':'');
+  if(!c)return {t:riskSignalsState==='ok'?'No calls or texts in 30 days':(riskSignalsState==='error'?'':'Calls and texts loading...'),hot:false};
+  const un=c.unanswered_since_reach||0;
+  return {t:(c.last_reached?'Last reached '+_sigDay(c.last_reached):'Not reached in 90 days')+(un?', '+un+' unanswered tr'+(un===1?'y':'ies')+' since':''),hot:_riskQuiet(c)};
 }
-function _rvCompact(r){
-  const id=r.p.viv&&r.p.viv.id; if(!id)return '';
-  const recs=_rvRecs(id), cur=recs.find(x=>x.wk===_rvWeek())||null, last=recs[0]||null;
-  const b=(val,lbl)=>'<button class="rk-yn'+(cur&&cur.a===val?' on-'+val:'')+'" onclick="event.stopPropagation();rvSave(\''+id+'\',\''+val+'\')">'+lbl+'</button>';
-  const st=last&&last.a?((last.a==='yes'?'At risk':'Not at risk')+' · '+formatDate(parseDate(String(last.at).slice(0,10)))):'Not reviewed';
-  return '<div style="display:flex;gap:4px">'+b('yes','Yes')+b('no','No')+'</div><div class="stat-foot" style="margin-top:3px;white-space:nowrap">'+st+(cur&&cur.plan?' · plan ✓':'')+'</div>';
-}
-function _rvPlanBlock(r){
-  const p=r.p, id=p.viv&&p.viv.id; if(!id)return '';
-  const k=_dom(String(id)), recs=_rvRecs(id), cur=recs.find(x=>x.wk===_rvWeek())||null, last=recs[0]||null;
-  let h='<div class="ct" style="margin-bottom:4px">Action plan</div>'+
-    '<textarea id="rvp_'+k+'" rows="3" onclick="event.stopPropagation()" style="width:100%;font-size:12.5px;font-family:inherit;padding:6px 8px;border:.5px solid var(--border2);border-radius:8px;background:var(--bg);color:var(--text)" placeholder="What we agreed, who does what, by when">'+escHtml(cur&&cur.plan||'')+'</textarea>'+
-    '<div style="display:flex;gap:8px;align-items:center;margin-top:5px"><button class="rm-btn o" style="padding:4px 12px;font-size:12px" onclick="event.stopPropagation();rvSave(\''+id+'\',null)">Save plan</button><span class="stat-foot" id="rvm_'+k+'">'+
-    (last?(last.a?(last.a==='yes'?'At risk':'Not at risk'):'Plan only')+' · '+formatDate(parseDate(String(last.at).slice(0,10)))+(last.by?' · '+escHtml(_firstName(last.by)):''):'Not reviewed yet')+'</span></div>';
-  const older=recs.filter(x=>x!==cur&&x.a).slice(0,4);
-  if(older.length)h+='<div class="stat-foot" style="margin-top:4px">Earlier: '+older.map(x=>(x.a==='yes'?'At risk':'Not at risk')+' '+formatDate(parseDate(String(x.at).slice(0,10)))+(x.plan?' ("'+escHtml(x.plan.slice(0,60))+(x.plan.length>60?'…':'')+'")':'')).join('; ')+'</div>';
-  const legacy=_fnRec('risk',p);
-  if(legacy)h+='<div class="stat-foot" style="margin-top:4px">Earlier note: '+escHtml(legacy.notes)+'</div>';
-  return h;
-}
-async function rvSave(id,answer){
-  const k=_dom(String(id)), ta=document.getElementById('rvp_'+k), msg=document.getElementById('rvm_'+k);
-  const ctx='rv'+_rvWeek(), cur=_rvRecs(id).find(x=>x.wk===_rvWeek())||null;
-  const a=answer||(cur&&cur.a)||null, plan=ta?ta.value.trim():(cur&&cur.plan||'');
-  const r=_riskRowById[id];
-  if(msg)msg.textContent='Saving...';
-  try{
-    const j=await _postJson('rise_flag_notes',{ctx,cgId:String(id),notes:JSON.stringify({a,plan,cats:r?[...r.cats]:[]})});
-    if(!flagNotes)flagNotes={}; if(j.rec)flagNotes[ctx+':'+id]=j.rec;
-    const cell=document.getElementById('rvc_'+k); if(cell&&r)cell.innerHTML=_rvCompact(r);
-    const pb=document.getElementById('rvb_'+k); if(pb&&r)pb.innerHTML=_rvPlanBlock(r);
-    _riskReviewSummary();
-  }catch(e){ if(msg)msg.textContent='Could not save: '+e.message; else alert('Could not save: '+e.message); }
-}
-function _riskReviewSummary(){
-  const el=document.getElementById('riskReviewSum'); if(!el)return;
-  const ids=Object.keys(_riskRowById); let n=0,y=0;
-  ids.forEach(id=>{ const l=_rvLatest(id); if(_rvRecent(l)){ n++; if(l.a==='yes')y++; } });
-  const pct=ids.length?Math.round(n/ids.length*100):0;
-  el.innerHTML='<div style="display:flex;align-items:center;gap:10px"><span class="ct" style="margin:0">MCE check</span><div style="flex:0 0 140px;height:6px;border-radius:3px;background:var(--bg3)"><div style="width:'+pct+'%;height:6px;border-radius:3px;background:var(--green-text)"></div></div><span style="font-size:12.5px">'+n+' of '+ids.length+' reviewed in the last 2 weeks'+(n?' · '+y+' confirmed at risk':'')+'</span></div>';
-}
-function riskToggle(id){ if(_riskOpen.has(id))_riskOpen.delete(id); else _riskOpen.add(id); const k=_dom(String(id)), d=document.getElementById('rkd_'+k), tr=document.getElementById('rkr_'+k);
-  if(d){ d.style.display=_riskOpen.has(id)?'':'none'; if(_riskOpen.has(id)&&!d.dataset.f){ const r=_riskRowById[id]; d.firstChild.innerHTML=_riskDetail(r); d.dataset.f=1; } }
-  if(tr)tr.classList.toggle('open',_riskOpen.has(id)); }
-function riskPickCat(c){ const s=document.getElementById('riskCat'); if(!s)return; s.value=(s.value===c?'':c); renderRisk(); }
-function _riskDetail(r){
-  const p=r.p, id=p.viv&&p.viv.id, k=_dom(String(id||'')), cl=RISK_ORDER.filter(c=>r.cats.has(c));
-  const box=(t,h)=>'<div class="rk-box"><div class="ct" style="margin-bottom:6px">'+t+'</div>'+h+'</div>';
-  const perfWhy=r.reasons.filter(x=>x.cat==='performance').slice(0,3).map(x=>'<div class="stat-foot" style="margin-top:4px">'+escHtml(x.t)+'</div>').join('');
-  return '<div class="rk-grid">'+
-    box('1 · Desired schedule',_riskSchedHtml(r))+
-    box('2 · Performance',_riskPerfHtml(p)+perfWhy)+
-    box('3 · Personal events',_riskEventHtml(r))+
-    box('4 · Engagement',_riskEngageHtml(r))+
-  '</div><div class="rk-grid2">'+
-    '<div class="rk-box"><div class="ct" style="margin-bottom:6px">Suggested next steps</div>'+cl.map(c=>'<div style="font-size:12.5px;margin-bottom:5px"><span class="bdg '+RISK_CATS[c].cls+'">'+RISK_CATS[c].lbl+'</span> '+escHtml(RISK_SHORT[c]||RISK_CATS[c].act)+'</div>').join('')+'</div>'+
-    '<div class="rk-box" id="rvb_'+k+'">'+_rvPlanBlock(r)+'</div>'+
-  '</div>';
-}
+function _rxStatus(id){ const l=_rvLatest(id), rec=_rvRecent(l); return rec?{cls:l.a,t:l.a==='yes'?'At risk':'Not at risk'}:{cls:'',t:'Not reviewed'}; }
+function _riskReviewSummary(){}   // the ring in the hero card replaces the old summary line
+function riskPickCat(c){ const s=document.getElementById('riskCat'); if(!s)return; s.value=(s.value===c?'':c); RX.limit=40; renderRisk(); }
+function riskTodo(){ const s=document.getElementById('riskReview'); if(!s)return; s.value=(s.value==='todo'?'':'todo'); renderRisk(); }
+function rxSort(k){ RX.sort=k; renderRisk(); }
+function rxMore(){ RX.limit+=40; renderRisk(); }
+function rxSearch(el){ RX.q=el.value; clearTimeout(RX.t); RX.t=setTimeout(()=>{ renderRisk(); const n=document.getElementById('rxSearch'); if(n){ n.focus(); n.setSelectionRange(n.value.length,n.value.length); } },180); }
 function renderRisk(){
   const body=document.getElementById('riskBody'); if(!body)return;
-  if(!spine.length||!viv){ body.innerHTML='<div class="empty-state"><div>Loading caregivers...</div></div>'; return; }
+  document.getElementById('page-risk').classList.add('rx-on');
+  if(!spine.length||!viv){ body.innerHTML='<div class="rx-empty">Loading caregivers...</div>'; return; }
   const sel=document.getElementById('riskMce');
   if(sel&&!sel.options.length){
     const mgrs=[...new Set(spine.map(p=>p.manager).filter(Boolean))].sort();
@@ -4353,47 +4341,146 @@ function renderRisk(){
   else if(sn==='recent')rows=rows.filter(r=>r.since==null||r.since<=4);
   else if(sn==='long')rows=rows.filter(r=>r.since!=null&&r.since>4);
   const perfOnly=r=>r.cats.size===1&&r.cats.has('performance');
-  const showPerf=(document.getElementById('riskPerfOnly')||{}).checked||cat==='performance';
-  const base=showPerf?rows:rows.filter(r=>!perfOnly(r));
-  const counts=RISK_ORDER.map(c=>[c,base.filter(r=>r.cats.has(c)).length]);
-  rows=base;
-  if(cat)rows=rows.filter(r=>r.cats.has(cat));
-  if(rv){ rows=rows.filter(r=>{ const l=_rvLatest(r.p.viv&&r.p.viv.id); const rec=_rvRecent(l); return rv==='todo'?!rec:(rec&&l.a===rv); }); }
-  const rank=r=>Math.min(...[...r.cats].map(c=>RISK_ORDER.indexOf(c)));
-  rows.sort((a,b)=>(rank(a)-rank(b))||(b.cats.size-a.cats.size)||String(a.p.name).localeCompare(String(b.p.name)));
-  const cnt=document.getElementById('riskCount'); if(cnt)cnt.textContent=rows.length+' caregiver'+(rows.length===1?'':'s');
+  if(!(document.getElementById('riskPerfOnly')||{}).checked&&cat!=='performance')rows=rows.filter(r=>!perfOnly(r));
+  const all=rows, tested=r=>RISK_TESTED.some(c=>r.cats.has(c));
   Object.keys(_riskRowById).forEach(k=>delete _riskRowById[k]);
-  rows.forEach(r=>{ if(r.p.viv&&r.p.viv.id)_riskRowById[r.p.viv.id]=r; });
-  let h='<div class="card" style="padding:12px 16px;margin-bottom:12px">'+
-    '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">'+
-      counts.map(([c,n])=>'<button class="rk-cat'+(cat===c?' on':'')+'" onclick="riskPickCat(\''+c+'\')" title="'+escHtml(RISK_CATS[c].act)+'"><span class="bdg '+RISK_CATS[c].cls+'">'+RISK_CATS[c].lbl+'</span><b>'+n+'</b>'+(RISK_TESTED.includes(c)||c==='performance'?'':'<span class="rk-new">new</span>')+'</button>').join('')+
-    '</div>'+
-    '<div id="riskReviewSum" style="margin-top:10px"></div>'+
-    '<details style="margin-top:8px"><summary class="stat-foot" style="cursor:pointer">How the flags work</summary><div class="stat-foot" style="margin-top:6px;line-height:1.55">'+
-    '<p style="margin:0 0 6px"><b>Tested on 499 past terminations:</b> Stopped working (no hours 2 weeks; PRN 5 weeks) came before "stopped communicating" exits, 5.8x as likely. Short of hours (under half of desired, 3 weeks) was the earliest warning, about 6 weeks ahead. Hours dropped (half their own recent average) came before involuntary exits. New hires are twice as likely to leave.</p>'+
-    '<p style="margin:0 0 6px"><b>New, not tested yet (the MCE check answers will test them):</b> Turning down work = '+RISK_RULES.turnDownMin+'+ visits in 30 days within '+RISK_RULES.miles+' miles, inside availability and not last-minute, turned down or not answered (farther, outside availability, last-minute and mass texts are never counted). Personal event = time off just ended or coming up, or a serious personal matter along with another sign. Not responding = '+RISK_RULES.quietTries+'+ unanswered calls or texts and no contact for '+RISK_RULES.quietDays+' days.</p>'+
-    '<p style="margin:0 0 6px"><b>Performance</b> chips show only what is below standard: notes under 100% (red under 90%), on time under 90% (red under 80%), complaints, call-outs and NCNS in 30 days. The Performance flag itself is the Short List triggers.</p>'+
-    '<p style="margin:0"><b>Hours chart:</b> last 8 weeks of client hours; the dashed line is desired hours; red is a week with no hours, amber is under half. Caregivers on leave now or hired in the last 3 weeks are left out. A flag is a reason to check in, not a verdict.'+(riskSignalsState==='error'?' Call Intelligence data is not available right now.':'')+'</p></div></details></div>';
-  if(!rows.length){ body.innerHTML=h+'<div class="empty-state"><div>No one on this list right now.</div></div>'; _riskReviewSummary(); return; }
-  h+='<div class="tbl-wrap"><table class="tbl risk-tbl"><thead><tr><th style="width:22px"></th><th>Caregiver</th><th>Why</th><th>1 · Hours</th><th>2 · Performance</th><th>3 · Personal</th><th>4 · Engagement</th><th>At risk?</th></tr></thead><tbody>';
-  rows.forEach(r=>{
-    const p=r.p, key=String(p.key).replace(/'/g,"\\'"), cl=RISK_ORDER.filter(c=>r.cats.has(c)), id=p.viv&&p.viv.id, k=_dom(String(id||p.key)), open=_riskOpen.has(id);
-    const badges=cl.map(c=>'<span class="bdg '+RISK_CATS[c].cls+'">'+RISK_CATS[c].lbl+'</span>').join(' ');
-    const since=r.since!=null?'<div class="stat-foot" style="margin-top:3px">'+(r.since===1?'New this week':'Flagged '+r.since+(r.since>=10?'+':'')+' wks')+'</div>':'';
-    h+='<tr id="rkr_'+k+'" class="rk-row'+(open?' open':'')+'" onclick="riskToggle(\''+id+'\')">'+
-      '<td class="rk-caret"><span>›</span></td>'+
-      '<td style="min-width:150px"><span class="cg-link" onclick="event.stopPropagation();openCaregiver(\''+key+'\')" style="cursor:pointer;color:var(--blue-text);font-weight:600">'+escHtml(p.name)+'</span>'+(r.isNew?' <span class="bdg bg-p" style="font-size:9px" title="Hired in the last 90 days: twice as likely to leave">New</span>':'')+
-        '<div class="stat-foot">'+escHtml(_firstName(p.manager||''))+(p.market?' · '+escHtml(p.market):'')+(r.tenure!=null?' · '+(r.tenure<365?Math.round(r.tenure/30)+' mo':(r.tenure/365).toFixed(1)+' yr'):'')+'</div></td>'+
-      '<td style="max-width:170px"><div class="rk-badges">'+badges+'</div>'+since+'</td>'+
-      '<td>'+_riskSchedSum(r)+'</td>'+
-      '<td style="max-width:180px">'+_riskPerfSum(p)+'</td>'+
-      '<td style="max-width:150px">'+_riskEventSum(r)+'</td>'+
-      '<td>'+_riskEngageSum(r)+'</td>'+
-      '<td onclick="event.stopPropagation()"><div id="rvc_'+k+'">'+_rvCompact(r)+'</div></td></tr>'+
-      '<tr id="rkd_'+k+'" class="rk-detail" style="'+(open?'':'display:none')+'"'+(open?' data-f="1"':'')+'><td colspan="8">'+(open?_riskDetail(r):'')+'</td></tr>';
-  });
-  body.innerHTML=h+'</tbody></table></div>';
-  _riskReviewSummary();
+  all.forEach(r=>{ if(r.p.viv&&r.p.viv.id)_riskRowById[r.p.viv.id]=r; });
+  const reviewed=all.filter(r=>_rvRecent(_rvLatest(r.p.viv&&r.p.viv.id)));
+  let list=all;
+  if(cat)list=list.filter(r=>r.cats.has(cat));
+  if(rv)list=list.filter(r=>{ const l=_rvLatest(r.p.viv&&r.p.viv.id), rec=_rvRecent(l); return rv==='todo'?!rec:(rec&&l.a===rv); });
+  if(RX.q){ const q=RX.q.toLowerCase(); list=list.filter(r=>(String(r.p.name)+' '+(r.p.manager||'')+' '+(r.p.market||'')).toLowerCase().includes(q)); }
+  const nm=(a,b)=>String(a.p.name).localeCompare(String(b.p.name));
+  list.sort(RX.sort==='name'?nm:RX.sort==='fresh'?((a,b)=>((a.since===1?0:1)-(b.since===1?0:1))||(_rxScore(b)-_rxScore(a))||nm(a,b)):((a,b)=>(_rxScore(b)-_rxScore(a))||nm(a,b)));
+  const cnt=document.getElementById('riskCount'); if(cnt)cnt.textContent='';
+  const total=all.length, rev=reviewed.length, pct=total?rev/total:0, C=2*Math.PI*50;
+  const tiles=RISK_ORDER.map(c=>{ const n=all.filter(r=>r.cats.has(c)).length;
+    const sub=(c==='turning'&&!n)?'None yet: data still thin':RISK_SUB[c];
+    return '<button class="rx-tile rxf-'+c+(cat===c?' on':'')+(n?'':' zero')+'" onclick="riskPickCat(\''+c+'\')" title="'+escHtml(RISK_CATS[c].act)+'"><div class="l"><span class="dot"></span>'+RISK_CATS[c].lbl+'</div><div class="n">'+n+'</div><div class="s">'+escHtml(sub)+(RISK_TESTED.includes(c)||c==='performance'?'':' · new')+'</div></button>'; }).join('');
+  const rowsH=list.slice(0,RX.limit).map(r=>{
+    const p=r.p, id=p.viv&&p.viv.id, cl=RISK_ORDER.filter(c=>r.cats.has(c)), top=cl[0], ct=_rxContact(r), s=_rxStatus(id);
+    return '<div class="rx-row" tabindex="0" role="button" aria-label="Open '+escHtml(p.name)+'" onclick="rxOpen(\''+id+'\')" onkeydown="if(event.key===\'Enter\')rxOpen(\''+id+'\')">'+
+      '<div class="rx-who">'+_rxAvatar(p)+'<div style="min-width:0"><div class="rx-nm">'+escHtml(_rxName(p.name))+(r.isNew?'<span class="rx-tag">New hire</span>':'')+(r.since===1?'<span class="rx-tag fresh">New this week</span>':'')+'</div><div class="rx-meta">'+_rxMeta(r)+'</div></div></div>'+
+      _rxSpark(p)+
+      '<div class="rx-pills">'+cl.map(_rxPill).join('')+'</div>'+
+      '<div><div class="rx-act"><b>'+RISK_CATS[top].lbl+':</b> '+escHtml(RISK_SHORT[top])+'</div>'+(ct.t?'<div class="rx-ct'+(ct.hot?' hot':'')+'">'+escHtml(ct.t)+'</div>':'')+'</div>'+
+      '<div><span class="rx-st '+s.cls+'" id="rxs_'+_dom(String(id))+'">'+s.t+'</span></div><div class="rx-chev">›</div></div>';
+  }).join('');
+  const nT=all.filter(tested).length;
+  body.innerHTML='<div id="rx">'+
+    '<div class="rx-hero"><div class="rx-hcard"><div class="rx-eyebrow">Retention early warning</div>'+
+      '<div class="rx-h1">'+total+' caregiver'+(total===1?'':'s')+' <span>need a check-in</span></div>'+
+      '<p class="rx-lede">Each person below shows a pattern that came before past departures. A flag is a reason to reach out, not a verdict: most flagged caregivers stay.</p>'+
+      '<div class="rx-split"><div><b>'+nT+'</b>Tested hours signals</div><div><b>'+(total-nT)+'</b>New signals only</div><div><b>'+all.filter(r=>r.isNew).length+'</b>New hires</div><div><b>'+all.filter(r=>r.since===1).length+'</b>New this week</div><div><b>'+all.filter(r=>r.cats.has('quiet')).length+'</b>Not responding</div></div></div>'+
+      '<div class="rx-hcard rx-review"><div class="rx-ring"><svg width="118" height="118" aria-hidden="true"><circle cx="59" cy="59" r="50" class="rx-ring-bg" stroke-width="12" fill="none"/><circle cx="59" cy="59" r="50" class="rx-ring-fg" stroke-width="12" fill="none" stroke-linecap="round" stroke-dasharray="'+C+'" stroke-dashoffset="'+(C*(1-pct))+'"/></svg><div class="c"><b>'+rev+'</b><small>of '+total+'</small></div></div>'+
+        '<div><h3>MCE reviews, last 2 weeks</h3><p>Open a caregiver, answer <b>"Is this caregiver at risk?"</b> and log the plan. Every answer is saved with the flags showing that day, so we learn which signals are right.</p>'+
+        '<p style="margin-top:10px"><button class="rx-link" onclick="riskTodo()">'+(rv==='todo'?'Show everyone':'Show only unreviewed →')+'</button></p></div></div></div>'+
+    '<div class="rx-tiles">'+tiles+'</div>'+
+    '<div class="rx-bar"><h2>'+(cat?RISK_CATS[cat].lbl:'Everyone flagged')+'<small>'+list.length+' caregiver'+(list.length===1?'':'s')+(cat?' · <button class="rx-link" onclick="riskPickCat(\''+cat+'\')">Clear</button>':'')+'</small></h2>'+
+      '<input id="rxSearch" class="rx-search" placeholder="Search caregiver or manager" value="'+escHtml(RX.q)+'" aria-label="Search" oninput="rxSearch(this)">'+
+      '<div class="rx-seg">'+[['priority','Priority'],['fresh','Newest'],['name','A–Z']].map(([k,l])=>'<button class="'+(RX.sort===k?'on':'')+'" onclick="rxSort(\''+k+'\')">'+l+'</button>').join('')+'</div></div>'+
+    '<div class="rx-list"><div class="rx-head"><div>Caregiver</div><div>Hours · last 4 wks</div><div>Signals</div><div>Next step · last contact</div><div>MCE check</div><div></div></div>'+
+      (rowsH||'<div class="rx-empty">No caregivers match these filters.</div>')+
+      (list.length>RX.limit?'<button class="rx-more" onclick="rxMore()">Show '+Math.min(40,list.length-RX.limit)+' more of '+(list.length-RX.limit)+' remaining</button>':'')+'</div>'+
+    '<details class="rx-method"><summary>How the flags work</summary><div>'+
+      '<p><b>Tested on 499 past terminations.</b> Stopped working (no hours for 2 weeks; PRN caregivers 5 weeks) came before "stopped communicating" exits, 5.8x as likely. Short of hours (under half of desired hours each of the last 3 weeks) was the earliest warning, about 6 weeks before the last visit. Hours dropped (last 4 weeks at half their own prior 8-week average) came before involuntary exits. New hires are twice as likely to leave.</p>'+
+      '<p><b>New, not tested yet; the MCE check answers will test them.</b> Turning down work: '+RISK_RULES.turnDownMin+' or more visits in 30 days within '+RISK_RULES.miles+' miles of home (straight line), inside their availability and not last-minute, turned down or not answered. Visits farther away, outside availability, last-minute (within 12 hours) and mass texts are never counted. Personal event: time off that ended in the last 6 weeks or starts in the next 30 days, or a serious personal matter (illness, a death or emergency in the family, a long trip) together with another sign. Not responding: '+RISK_RULES.quietTries+' or more calls or texts unanswered and no contact for '+RISK_RULES.quietDays+' days.</p>'+
+      '<p><b>Performance</b> is the Short List coaching triggers; the drawer shows visit notes and on time (last 4 weeks) and complaints, call-outs and NCNS (last 30 days), red when below standard.</p>'+
+      '<p><b>Priority</b> order puts Stopped working first, then the other hours and engagement reasons, new hires and caregivers new this week. Caregivers on leave now, or hired in the last 3 weeks, are left out.'+(riskSignalsState==='error'?' Call Intelligence data is not available right now, so the new signals are missing.':'')+'</p></div></details>'+
+  '</div>';
+  if(RX.cur&&_riskRowById[RX.cur])rxOpen(RX.cur,true);
+}
+// ── drawer ──
+function rxClose(){ const dr=document.getElementById('rx-drawer'); if(!dr)return; dr.classList.remove('open'); document.getElementById('rx-scrim').classList.remove('open'); RX.cur=null; }
+function _rxPerfSec(r){
+  const x=_riskPerf(r.p), pct=v=>v==null?'–':Math.round(v*100)+'%';
+  const k=(v,l,bad,t)=>'<div class="'+(bad?'bad':'')+'" title="'+escHtml(t)+'"><b>'+v+'</b><span>'+l+'</span></div>';
+  const why=r.reasons.filter(z=>z.cat==='performance').slice(0,4).map(z=>'<p class="sub" style="margin-top:8px">'+escHtml(z.t)+'</p>').join('');
+  if(x.notes==null&&x.ot==null&&!x.complaints&&!x.callouts&&!x.ncns)return '<p class="sub">No visits in the last 4 weeks to score.</p>'+why;
+  return '<div class="rx-kpis">'+k(pct(x.notes),'Visit notes',x.notes!=null&&x.notes<.9,'Visit notes completed, last 4 weeks')+k(pct(x.ot),'On time',x.ot!=null&&x.ot<.8,'Checked in on time, last 4 weeks')+
+    k(x.complaints,'Complaints',x.complaints>=2,'Client complaints, last 30 days')+k(x.callouts,'Call-outs',x.callouts>=2,'Call-outs, last 30 days')+k(x.ncns,'NCNS',x.ncns>=1,'No call, no shows, last 30 days')+'</div>'+why;
+}
+function _rxSchedSec(r){
+  const p=r.p, c=_riskSig(p), {h,want}=_rxHours(p), out=[];
+  if(h.length){ const mx=Math.max(want,...h,1), H=96, n=h.length;
+    out.push('<div class="rx-big">'+(want?'<div class="goal" style="bottom:'+(22+want/mx*H)+'px"><span>Wants '+want+'h</span></div>':'')+
+      h.map((x,k)=>'<div class="col"><div class="v">'+x+'h</div><div class="bar'+(x===0?' z':'')+(k===n-1&&x>0?' last':'')+'"'+(x>0?' style="height:'+(x/mx*H)+'px"':'')+'></div><div class="w">'+(k===n-1?'This wk':(n-1-k)+' wk ago')+'</div></div>').join('')+'</div>'); }
+  r.reasons.filter(x=>['stopped','hours','dropped'].includes(x.cat)).forEach(x=>out.push('<p>'+escHtml(x.t)+'</p>'));
+  if(c&&c.hour_asks>0)out.push('<p>Asked for more hours '+c.hour_asks+'x in 30 days</p>');
+  if(c&&c.offers_expected!=null){
+    const t=_riskTurned(c);
+    if(c.offers_expected)out.push('<p'+(t>=RISK_RULES.turnDownMin?' class="hot"':'')+'><b>Expected work</b> (within '+RISK_RULES.miles+' mi, inside availability): offered '+c.offers_expected+', took '+(c.offers_expected_accepted||0)+(t?', turned down or no answer '+t:'')+'</p>');
+    if(c.offers_near_unknown)out.push('<p>Near home, availability unknown: '+c.offers_near_unknown+(c.offers_near_unknown_declined?' (declined '+c.offers_near_unknown_declined+')':'')+'</p>');
+    const nc=[]; if(c.offers_far)nc.push(c.offers_far+' over '+RISK_RULES.miles+' mi'); if(c.offers_direct_outside)nc.push(c.offers_direct_outside+' outside availability'); if(c.offers_last_minute)nc.push(c.offers_last_minute+' last-minute'); if(c.offers_mass)nc.push(c.offers_mass+' mass text'+(c.offers_mass===1?'':'s'));
+    if(nc.length)out.push('<p class="sub">Not counted: '+nc.join(', ')+'</p>');
+  }
+  if(c&&c.travel_mentions)out.push('<p><b>Location:</b> '+escHtml((c.travel_details||[]).join(', ')||'raised travel')+' <span class="sub">('+_sigDay(c.travel_last)+')</span></p>');
+  const conn=perfExcWindow(p.viv||{},60).connection, cd=c?(c.client_details||[]).filter(d=>!/coworker/i.test(d)):[], cl=[];
+  if(cd.length)cl.push(escHtml(cd.join(', '))+' <span class="sub">('+_sigDay(c.client_last)+')</span>');
+  if(conn)cl.push(conn+' connection complaint'+(conn===1?'':'s')+' or match fail'+(conn===1?'':'s')+' in 60 days');
+  if(cl.length)out.push('<p><b>Client match:</b> '+cl.join('; ')+'</p>');
+  if(c&&c.unhappy_hours_60d>0)out.push('<div class="rx-note"><b>Unhappy about hours:</b> '+escHtml(c.unhappy_hours_quote||'said so in a conversation with Tribute')+' ('+_sigDay(c.unhappy_hours_last)+')</div>');
+  return out.join('')||'<p class="sub">Nothing on file.</p>';
+}
+function _rxPersonalSec(r){
+  const c=_riskSig(r.p), lv=r.leave, ser=_riskSerious(c), out=[];
+  if(lv)out.push('<p>'+(lv.kind==='back'?'Back from '+lv.days+' days off ('+formatDate(lv.from)+' to '+formatDate(lv.until)+')':'Time off coming up: '+formatDate(lv.from)+' to '+formatDate(lv.until)+' ('+lv.days+' days)')+'</p>');
+  // Health and family matters stay hidden until asked for (ADA, FMLA and PFML confidentiality).
+  if(ser.length)out.push('<div class="rx-priv"><span aria-hidden="true">🔒</span><div style="flex:1"><b>Personal matter raised</b> · '+_sigDay(c.personal_last)+'<div class="sub">Details are private. Use only to time a supportive check-in, never as a reason for a decision.</div><div id="rx-pd" style="display:none;margin-top:6px">'+escHtml(ser.join(', '))+'</div></div><button onclick="const x=document.getElementById(\'rx-pd\'),s=x.style.display===\'none\';x.style.display=s?\'block\':\'none\';this.textContent=s?\'Hide\':\'View\'">View</button></div>');
+  return out.join('')||'<p class="sub">Nothing on file.</p>';
+}
+function _rxMceSec(r){
+  const id=r.p.viv&&r.p.viv.id; if(!id)return '<p class="sub">Not matched in Viv, so answers can\'t be saved.</p>';
+  const k=_dom(String(id)), recs=_rvRecs(id), cur=recs.find(x=>x.wk===_rvWeek())||null, last=recs[0]||null;
+  const b=(v,l)=>'<button class="rx-yn'+(cur&&cur.a===v?' on-'+v:'')+'" onclick="rvSave(\''+id+'\',\''+v+'\')">'+l+'</button>';
+  const older=recs.filter(x=>x!==cur&&x.a).slice(0,4), legacy=_fnRec('risk',r.p);
+  return '<div style="display:flex;gap:8px">'+b('yes','Yes')+b('no','No')+'</div>'+
+    '<textarea id="rvp_'+k+'" class="rx-ta" placeholder="Action plan (what we agreed, who does what by when)">'+escHtml(cur&&cur.plan||'')+'</textarea>'+
+    '<div style="display:flex;gap:12px;align-items:center"><button class="rx-save" onclick="rvSave(\''+id+'\',null)">Save plan</button><span class="sub" id="rvm_'+k+'">'+
+    (last?(last.a?(last.a==='yes'?'At risk':'Not at risk'):'Plan only')+' · '+formatDate(parseDate(String(last.at).slice(0,10)))+(last.by?' · '+escHtml(_firstName(last.by)):''):'Not reviewed yet')+'</span></div>'+
+    (older.length?'<p class="sub" style="margin-top:10px">Earlier: '+older.map(x=>(x.a==='yes'?'At risk':'Not at risk')+' '+formatDate(parseDate(String(x.at).slice(0,10)))+(x.plan?' ("'+escHtml(x.plan.slice(0,60))+(x.plan.length>60?'…':'')+'")':'')).join('; ')+'</p>':'')+
+    (legacy?'<p class="sub" style="margin-top:6px">Earlier note: '+escHtml(legacy.notes)+'</p>':'');
+}
+function rxOpen(id,refresh){
+  const r=_riskRowById[id]; if(!r)return;
+  let dr=document.getElementById('rx-drawer'), sc=document.getElementById('rx-scrim');
+  if(!dr){
+    sc=document.createElement('div'); sc.id='rx-scrim'; sc.className='rx-scrim'; sc.onclick=rxClose;
+    dr=document.createElement('aside'); dr.id='rx-drawer'; dr.className='rx-drawer'; dr.setAttribute('role','dialog'); dr.setAttribute('aria-modal','true');
+    document.body.append(sc,dr); document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&RX.cur)rxClose(); });
+  }
+  if(refresh&&!dr.classList.contains('open'))return;
+  if(refresh){ const ta=dr.querySelector('.rx-ta'), cur=_rvRecs(id).find(x=>x.wk===_rvWeek());
+    if(ta&&(document.activeElement===ta||ta.value.trim()!==((cur&&cur.plan)||'')))return; }   // never wipe a plan being typed
+  const keep=refresh?(dr.querySelector('.rx-db')||{}).scrollTop:0;
+  RX.cur=id;
+  const p=r.p, key=String(p.key).replace(/'/g,"\\'"), cl=RISK_ORDER.filter(c=>r.cats.has(c));
+  dr.innerHTML='<div class="rx-dh"><button class="rx-x" aria-label="Close" onclick="rxClose()">✕</button>'+
+      '<div style="display:flex;gap:14px;align-items:center">'+_rxAvatar(p,'lg')+'<div><h2>'+escHtml(_rxName(p.name))+'</h2><div class="rx-meta" style="font-size:13px">'+_rxMeta(r)+(r.since!=null?' · '+(r.since===1?'New this week':'Flagged '+r.since+(r.since>=10?'+':'')+' weeks'):'')+'</div></div></div>'+
+      '<div class="rx-pills" style="margin-top:14px">'+(r.isNew?'<span class="rx-tag" style="margin:0">New hire · 2x as likely to leave</span>':'')+cl.map(_rxPill).join('')+'</div>'+
+      '<p style="margin:12px 0 0"><button class="rx-link" onclick="rxClose();openCaregiver(\''+key+'\')">Open full caregiver profile →</button></p></div>'+
+    '<div class="rx-db">'+
+      '<section class="rx-sec rx-mce"><h4>MCE check <span>Is this caregiver at risk?</span></h4>'+_rxMceSec(r)+'</section>'+
+      '<section class="rx-sec"><h4>What to do</h4>'+cl.map(c=>'<div class="rx-step rxf-'+c+'"><b>'+RISK_CATS[c].lbl+'</b><p>'+escHtml(RISK_CATS[c].act)+'</p></div>').join('')+'</section>'+
+      '<section class="rx-sec"><h4>1 · Desired schedule</h4>'+_rxSchedSec(r)+'</section>'+
+      '<section class="rx-sec"><h4>2 · Performance <span>4 wks / 30 days</span></h4>'+_rxPerfSec(r)+'</section>'+
+      '<section class="rx-sec"><h4>3 · Personal events</h4>'+_rxPersonalSec(r)+'</section>'+
+      '<section class="rx-sec rx-eng"><h4>4 · Engagement</h4>'+_riskEngageHtml(r)+'</section>'+
+    '</div>';
+  dr.querySelector('.rx-db').scrollTop=keep||0;
+  requestAnimationFrame(()=>{ sc.classList.add('open'); dr.classList.add('open'); });
+}
+async function rvSave(id,answer){
+  const k=_dom(String(id)), ta=document.getElementById('rvp_'+k), msg=document.getElementById('rvm_'+k);
+  const ctx='rv'+_rvWeek(), cur=_rvRecs(id).find(x=>x.wk===_rvWeek())||null;
+  const a=answer||(cur&&cur.a)||null, plan=ta?ta.value.trim():(cur&&cur.plan||'');
+  const r=_riskRowById[id];
+  if(msg)msg.textContent='Saving...';
+  try{
+    const j=await _postJson('rise_flag_notes',{ctx,cgId:String(id),notes:JSON.stringify({a,plan,cats:r?[...r.cats]:[]})});
+    if(!flagNotes)flagNotes={}; if(j.rec)flagNotes[ctx+':'+id]=j.rec;
+    renderRisk();   // updates the ring, the row status and (via RX.cur) the open drawer
+  }catch(e){ if(msg)msg.textContent='Could not save: '+e.message; }
 }
 
 // ── SHORT LIST — Charlotte's exact coaching criteria (Viv "Short List" tab) ──
