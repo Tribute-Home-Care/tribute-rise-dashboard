@@ -56,6 +56,7 @@ body{font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;backgroun
 #page-risk .rxf-event,.rx-drawer .rxf-event{--fc:#5b6472;--fb:#eef0f3}
 #page-risk .rxf-quiet,.rx-drawer .rxf-quiet{--fc:#8e3fd1;--fb:#f4ebfd}
 #page-risk .rxf-performance,.rx-drawer .rxf-performance{--fc:#b25e00;--fb:#fff2dd}
+#page-risk .rxf-manual,.rx-drawer .rxf-manual{--fc:#c2337f;--fb:#fdeaf4}
 @media(prefers-color-scheme:dark){
 #page-risk,.rx-drawer{--rx-ink2:#c9c3b9;--rx-ink3:#8C857B;--rx-soft:#2a261f;--rx-hover:#26221B;--rx-head:#26221B;--rx-seg:#2E2921;--rx-hot:#ff7b72;--rx-ok:#7FD1B5;--rx-link:#8ab4ff;--rx-barc:#4a443a;--rx-barl:#b7b0a6;--rx-zero:#6b2a26;--rx-zb:#8a3a33;--rx-sh:0 1px 2px rgba(0,0,0,.3)}
 #page-risk .rxf-stopped,.rx-drawer .rxf-stopped{--fc:#ff7b72;--fb:#3a1512}
@@ -64,7 +65,8 @@ body{font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;backgroun
 #page-risk .rxf-turning,.rx-drawer .rxf-turning{--fc:#5fd1c1;--fb:#0e2e2a}
 #page-risk .rxf-event,.rx-drawer .rxf-event{--fc:#b4bcc8;--fb:#2a2d33}
 #page-risk .rxf-quiet,.rx-drawer .rxf-quiet{--fc:#c79bf2;--fb:#2a1a3a}
-#page-risk .rxf-performance,.rx-drawer .rxf-performance{--fc:#E0B36A;--fb:#3A2A10}}
+#page-risk .rxf-performance,.rx-drawer .rxf-performance{--fc:#E0B36A;--fb:#3A2A10}
+#page-risk .rxf-manual,.rx-drawer .rxf-manual{--fc:#f29ac8;--fb:#331124}}
 #page-risk.rx-on .filter-bar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;background:var(--rx-card);border:1px solid var(--rx-line);border-radius:14px;padding:12px 16px;margin:8px 0 0!important;box-shadow:0 1px 2px rgba(0,0,0,.03)}
 #page-risk.rx-on .filter-bar label.ct{font-size:11px;font-weight:600;letter-spacing:.02em;text-transform:none;color:var(--rx-ink3);margin:0 -6px 0 0}
 #page-risk.rx-on .filter-bar select{appearance:none;-webkit-appearance:none;border:1px solid var(--rx-line)!important;background:var(--rx-soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%2386868b' stroke-width='1.5' fill='none'/%3E%3C/svg%3E") no-repeat right 10px center!important;border-radius:999px!important;padding:6px 28px 6px 12px!important;font:500 13px Inter,system-ui;color:var(--rx-ink);height:32px}
@@ -84,7 +86,7 @@ body{font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;backgroun
 .rx-ring .c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .rx-ring .c b{font-size:26px;font-weight:800;letter-spacing:-.02em}.rx-ring .c small{font-size:11px;color:var(--rx-ink3)}
 .rx-review h3{font-size:18px;margin:0 0 6px;font-weight:700;letter-spacing:-.01em}.rx-review p{margin:0;font-size:13.5px;line-height:1.5;color:var(--rx-ink2)}
-.rx-tiles{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px;margin-top:20px}
+.rx-tiles{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:12px;margin-top:20px}
 .rx-tile{background:var(--rx-card);border:1.5px solid transparent;border-radius:16px;padding:14px 14px 12px;cursor:pointer;text-align:left;font:inherit;color:inherit;transition:transform .15s,box-shadow .15s,border-color .15s;box-shadow:0 1px 2px rgba(0,0,0,.04)}
 .rx-tile:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.07)}
 .rx-tile.on{border-color:var(--fc)}.rx-tile .dot{width:8px;height:8px;border-radius:50%;background:var(--fc);display:inline-block;margin-right:6px}
@@ -112,6 +114,12 @@ body{font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;backgroun
 .rx-meta{font-size:12px;color:var(--rx-ink3);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rx-tag{display:inline-block;font-size:10.5px;font-weight:600;padding:2px 7px;border-radius:999px;margin-left:6px;vertical-align:1px;background:var(--orange-bg,#fff1ea);color:var(--orange-text,#c2410c)}
 .rx-tag.fresh{background:var(--blue-bg);color:var(--blue-text)}
+.rx-tag.quiet{background:var(--rx-soft);color:var(--rx-ink3)}
+.rx-addbtn{border:1px solid var(--rx-line);background:var(--rx-card);color:var(--rx-ink);border-radius:999px;height:36px;padding:0 14px;font:600 13px Inter,system-ui;cursor:pointer}
+.rx-addbtn:hover{border-color:var(--rx-accent);color:var(--rx-accent)}
+.rx-learn h5{font-size:13px;margin:16px 0 6px;color:var(--rx-ink)}
+.rx-lt{border-collapse:collapse;font-size:12.5px;margin:0 0 6px}.rx-lt td{padding:5px 14px 5px 0;border-top:1px solid var(--rx-line)}
+.rx-learn .sub{color:var(--rx-ink3);font-size:12px}
 .rx-hrs{display:flex;align-items:flex-end;gap:4px;height:34px}
 .rx-hrs i{flex:1;background:var(--rx-barc);border-radius:3px 3px 1px 1px;min-height:3px}
 .rx-hrs i.z{background:repeating-linear-gradient(45deg,var(--rx-zero) 0 2px,transparent 2px 4px);border:1px solid var(--rx-zb);min-height:6px}
@@ -169,7 +177,7 @@ body{font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;backgroun
 .rx-ta{width:100%;min-height:96px;border:1px solid var(--rx-line);border-radius:12px;padding:12px;font:14px/1.5 Inter,system-ui;margin:12px 0 10px;resize:vertical;background:var(--rx-soft);color:var(--rx-ink)}
 .rx-ta:focus{outline:3px solid rgba(240,100,45,.2);background:var(--rx-card)}
 .rx-save{border-radius:999px;padding:8px 22px;font:600 14px Inter,system-ui;border:0;background:var(--rx-accent);color:#fff;cursor:pointer}
-@media (max-width:1100px){.rx-tiles{grid-template-columns:repeat(4,1fr)}.rx-hero{grid-template-columns:1fr}.rx-head{display:none}
+@media (max-width:1100px){.rx-tiles{grid-template-columns:repeat(4,1fr)}.rx-addbtn{order:3}.rx-hero{grid-template-columns:1fr}.rx-head{display:none}
  .rx-row{grid-template-columns:1fr auto;row-gap:10px}.rx-row>.rx-hrsw,.rx-row>div:nth-child(4),.rx-row>.rx-chev{display:none}.rx-row>.rx-pills{grid-column:1/-1}}
 @media (max-width:640px){.rx-tiles{grid-template-columns:repeat(2,1fr)}.rx-h1{font-size:30px}.rx-search{width:100%}.rx-kpis{grid-template-columns:repeat(3,1fr)}.rx-hcard{padding:22px}.rx-review{flex-direction:column;align-items:flex-start}}
 .page-intro{margin:2px 0 16px}
@@ -2727,7 +2735,7 @@ function switchTab(tab,push){
 // ── GUIDE (Khadijah 12/1): the in-app User Guide, guide.html in this repo. The
 // "?" button opens it at the section for the tab you were on. guide.html must be
 // updated with every user-visible change (see CLAUDE.md, tools/check-guide.js).
-const GUIDE_V='2026-12-02e';
+const GUIDE_V='2026-12-02f';
 let _guideFor='tracker';
 function openGuide(section){
   // "?" opens the section for the tab you are on; the Guide tab opens at the top.
@@ -4111,7 +4119,9 @@ const RISK_RULES = {
   miles: 20, turnDownMin: 2,          // expected visits (within 20 mi, inside availability, not last-minute) not taken in 30 days
   leaveGraceDays: 14, leaveBackDays: 42, // personal event (Andrew 12/2): not back to work 2+ weeks after time off ended (looked at for 6 weeks), or on leave with no return date. Time off with a set return date is not flagged.
   quietTries: 3, quietDays: 21,       // not responding: 3+ unanswered tries and no contact for 3 weeks
-  reviewDays: 14                      // MCE check counts as current for 2 weeks (Tory's every-other-Thursday 1:1s)
+  reviewDays: 14,                     // MCE check counts as current for 2 weeks (Tory's every-other-Thursday 1:1s)
+  snoozeDays: 28,                     // a "No" quiets the caregiver for 4 weeks unless a new reason appears
+  manualDays: 42                      // a caregiver added by an MCE stays on the list 6 weeks, or until a "No"
 };
 const RISK_CATS = {
   stopped: {lbl:'Stopped working', cls:'bg-r', act:'Call them this week (then text, then a second try). Find out if they are on leave, temporarily unavailable, or gone. If gone, file the termination now rather than weeks later.'},
@@ -4120,9 +4130,10 @@ const RISK_CATS = {
   turning: {lbl:'Turning down work', cls:'bg-o', act:'Ask why they are passing on visits near home and inside their availability. Is their availability in Viv still right, or is it the client, travel or something personal? Update Viv so offers match.'},
   event: {lbl:'Personal event', cls:'bg-n', act:'Check in personally: how are they doing, and when will they be back to their usual schedule? If there is no return date, agree one and put it in Viv. Caregivers often go quiet after a long trip or an illness, so set the date of the next touchpoint now.'},
   quiet: {lbl:'Not responding', cls:'bg-g', act:'Try another channel or person (an MCE call, then a text). If they have been coasting without contact, set up a Rise meeting.'},
-  performance: {lbl:'Performance', cls:'bg-a', act:'Coaching conversation on the standard flagged; consider a CareAcademy course on it.'}
+  performance: {lbl:'Performance', cls:'bg-a', act:'Coaching conversation on the standard flagged; consider a CareAcademy course on it.'},
+  manual: {lbl:'Added by MCE', cls:'bg-p', act:'An MCE added this caregiver by hand. Follow the action plan and check in at the next 1:1.'}
 };
-const RISK_ORDER=['stopped','hours','dropped','turning','event','quiet','performance'];
+const RISK_ORDER=['stopped','hours','dropped','turning','event','quiet','performance','manual'];
 const RISK_TESTED=['stopped','hours','dropped'];
 function _riskIsPrn(p){
   const v=p&&p.viv||{};
@@ -4295,10 +4306,11 @@ const RISK_SHORT={
   turning:'Ask why they pass on nearby visits; fix their availability in Viv if it is out of date.',
   event:'Check in personally; agree a return date if there is none, and set the next touchpoint.',
   quiet:'Try another channel or person (MCE call, then text); book a Rise meeting.',
-  performance:'Coaching on the standard flagged; consider a CareAcademy course.'
+  performance:'Coaching on the standard flagged; consider a CareAcademy course.',
+  manual:'Follow the action plan; check in at the next 1:1.'
 };
-const RISK_SUB={stopped:'No hours 2+ weeks (PRN 5)',hours:'Under half of desired, 3 wks',dropped:'Halved vs. own average',turning:'Near, in availability, not taken',event:'Not back, no return date, or serious matter',quiet:'3+ tries, 3 weeks quiet',performance:'Short List triggers'};
-const RISK_W={stopped:5,hours:3,dropped:3,turning:3,quiet:3,event:1,performance:1};
+const RISK_SUB={stopped:'No hours 2+ weeks (PRN 5)',hours:'Under half of desired, 3 wks',dropped:'Halved vs. own average',turning:'Near, in availability, not taken',event:'Not back, no return date, or serious matter',quiet:'3+ tries, 3 weeks quiet',performance:'Short List triggers',manual:'Added by hand in a 1:1'};
+const RISK_W={stopped:5,hours:3,dropped:3,turning:3,quiet:3,event:1,performance:1,manual:3};
 const RX={q:'',sort:'priority',limit:40,cur:null};
 const _rxAV=['#f0642d','#0a84ff','#30a46c','#8e3fd1','#d6409f','#0b7a6d','#b25e00','#3a49d8'];
 function _rxName(n){ return String(n||'').replace(/\s+/g,' ').replace(/ '([^']+?)\s*'(?=\s|$)/g," '$1'").trim(); }
@@ -4349,9 +4361,15 @@ function renderRisk(){
   else if(sn==='long')rows=rows.filter(r=>r.since!=null&&r.since>4);
   const perfOnly=r=>r.cats.size===1&&r.cats.has('performance');
   if(!(document.getElementById('riskPerfOnly')||{}).checked&&cat!=='performance')rows=rows.filter(r=>!perfOnly(r));
-  const all=rows, tested=r=>RISK_TESTED.some(c=>r.cats.has(c));
+  // Learning loop: caregivers an MCE added by hand, then quiet anyone an MCE said No to.
+  spine.forEach(p=>{ if((mce&&p.manager!==mce)||(st&&cgStateAB(p)!==st))return; const id=p.viv&&p.viv.id, m=id&&_rvManual(id); if(!m)return;
+    let r=rows.find(x=>x.p===p); if(!r){ r=riskFor(p)||_riskManualRow(p); rows.push(r); }
+    r.cats.add('manual'); if(!r.reasons.some(x=>x.cat==='manual'))r.reasons.push({cat:'manual',t:'Added by '+(_firstName(m.by)||'an MCE')+(m.why?': '+m.why:'')}); });
   Object.keys(_riskRowById).forEach(k=>delete _riskRowById[k]);
-  all.forEach(r=>{ if(r.p.viv&&r.p.viv.id)_riskRowById[r.p.viv.id]=r; });
+  rows.forEach(r=>{ if(r.p.viv&&r.p.viv.id)_riskRowById[r.p.viv.id]=r; });
+  const nQuiet=rows.filter(_rvQuiet).length;
+  if(!RX.showQuiet&&rv!=='no')rows=rows.filter(r=>!_rvQuiet(r));
+  const all=rows, tested=r=>RISK_TESTED.some(c=>r.cats.has(c));
   const reviewed=all.filter(r=>_rvRecent(_rvLatest(r.p.viv&&r.p.viv.id)));
   let list=all;
   if(cat)list=list.filter(r=>r.cats.has(cat));
@@ -4367,7 +4385,7 @@ function renderRisk(){
   const rowsH=list.slice(0,RX.limit).map(r=>{
     const p=r.p, id=p.viv&&p.viv.id, cl=RISK_ORDER.filter(c=>r.cats.has(c)), top=cl[0], ct=_rxContact(r), s=_rxStatus(id);
     return '<div class="rx-row" tabindex="0" role="button" aria-label="Open '+escHtml(p.name)+'" onclick="rxOpen(\''+id+'\')" onkeydown="if(event.key===\'Enter\')rxOpen(\''+id+'\')">'+
-      '<div class="rx-who">'+_rxAvatar(p)+'<div style="min-width:0"><div class="rx-nm">'+escHtml(_rxName(p.name))+(r.isNew?'<span class="rx-tag">New hire</span>':'')+(r.since===1?'<span class="rx-tag fresh">New this week</span>':'')+'</div><div class="rx-meta">'+_rxMeta(r)+'</div></div></div>'+
+      '<div class="rx-who">'+_rxAvatar(p)+'<div style="min-width:0"><div class="rx-nm">'+escHtml(_rxName(p.name))+(r.isNew?'<span class="rx-tag">New hire</span>':'')+(r.since===1?'<span class="rx-tag fresh">New this week</span>':'')+(_rvNewSince(r)?'<span class="rx-tag" title="An MCE said not at risk on '+formatDate(new Date(_rvNewSince(r).l.at))+'; this reason appeared since">New reason since No</span>':'')+(_rvQuiet(r)?'<span class="rx-tag quiet">Quieted</span>':'')+'</div><div class="rx-meta">'+_rxMeta(r)+'</div></div></div>'+
       _rxSpark(p)+
       '<div class="rx-pills">'+cl.map(_rxPill).join('')+'</div>'+
       '<div><div class="rx-act"><b>'+RISK_CATS[top].lbl+':</b> '+escHtml(RISK_SHORT[top])+'</div>'+(ct.t?'<div class="rx-ct'+(ct.hot?' hot':'')+'">'+escHtml(ct.t)+'</div>':'')+'</div>'+
@@ -4381,9 +4399,10 @@ function renderRisk(){
       '<div class="rx-split"><div><b>'+nT+'</b>Tested hours signals</div><div><b>'+(total-nT)+'</b>New signals only</div><div><b>'+all.filter(r=>r.isNew).length+'</b>New hires</div><div><b>'+all.filter(r=>r.since===1).length+'</b>New this week</div><div><b>'+all.filter(r=>r.cats.has('quiet')).length+'</b>Not responding</div></div></div>'+
       '<div class="rx-hcard rx-review"><div class="rx-ring"><svg width="118" height="118" aria-hidden="true"><circle cx="59" cy="59" r="50" class="rx-ring-bg" stroke-width="12" fill="none"/><circle cx="59" cy="59" r="50" class="rx-ring-fg" stroke-width="12" fill="none" stroke-linecap="round" stroke-dasharray="'+C+'" stroke-dashoffset="'+(C*(1-pct))+'"/></svg><div class="c"><b>'+rev+'</b><small>of '+total+'</small></div></div>'+
         '<div><h3>MCE reviews, last 2 weeks</h3><p>Open a caregiver, answer <b>"Is this caregiver at risk?"</b> and log the plan. Every answer is saved with the flags showing that day, so we learn which signals are right.</p>'+
-        '<p style="margin-top:10px"><button class="rx-link" onclick="riskTodo()">'+(rv==='todo'?'Show everyone':'Show only unreviewed →')+'</button></p></div></div></div>'+
+        '<p style="margin-top:10px;display:flex;gap:16px;flex-wrap:wrap"><button class="rx-link" onclick="riskTodo()">'+(rv==='todo'?'Show everyone':'Show only unreviewed →')+'</button>'+(nQuiet?'<button class="rx-link" onclick="RX.showQuiet=!RX.showQuiet;renderRisk()" title="An MCE said not at risk in the last 4 weeks and no new reason has appeared">'+(RX.showQuiet?'Hide':'Show')+' '+nQuiet+' quieted after a No</button>':'')+'</p></div></div></div>'+
     '<div class="rx-tiles">'+tiles+'</div>'+
     '<div class="rx-bar"><h2>'+(cat?RISK_CATS[cat].lbl:'Everyone flagged')+'<small>'+list.length+' caregiver'+(list.length===1?'':'s')+(cat?' · <button class="rx-link" onclick="riskPickCat(\''+cat+'\')">Clear</button>':'')+'</small></h2>'+
+      '<button class="rx-addbtn" onclick="rxAddOpen()">+ Add a caregiver</button>'+
       '<input id="rxSearch" class="rx-search" placeholder="Search caregiver or manager" value="'+escHtml(RX.q)+'" aria-label="Search" oninput="rxSearch(this)">'+
       '<div class="rx-seg">'+[['priority','Priority'],['fresh','Newest'],['name','A–Z']].map(([k,l])=>'<button class="'+(RX.sort===k?'on':'')+'" onclick="rxSort(\''+k+'\')">'+l+'</button>').join('')+'</div></div>'+
     '<div class="rx-list"><div class="rx-head"><div>Caregiver</div><div>Hours · last 4 wks</div><div>Signals</div><div>Next step · last contact</div><div>MCE check</div><div></div></div>'+
@@ -4394,9 +4413,151 @@ function renderRisk(){
       '<p><b>New, not tested yet; the MCE check answers will test them.</b> Turning down work: '+RISK_RULES.turnDownMin+' or more visits in 30 days within '+RISK_RULES.miles+' miles of home (straight line), inside their availability and not last-minute, turned down or not answered. Visits farther away, outside availability, last-minute (within 12 hours) and mass texts are never counted. Personal event: not back at work 2 weeks after time off ended, on leave with no return date, or a serious personal matter (illness, a death or emergency in the family, a long trip) together with another sign. Time off with a set return date is not flagged. Not responding: '+RISK_RULES.quietTries+' or more calls or texts unanswered and no contact for '+RISK_RULES.quietDays+' days.</p>'+
       '<p><b>Performance</b> is the Short List coaching triggers; the drawer shows visit notes and on time (last 4 weeks) and complaints, call-outs and NCNS (last 30 days), red when below standard.</p>'+
       '<p><b>Priority</b> order puts Stopped working first, then the other hours and engagement reasons, new hires and caregivers new this week. Caregivers on leave now, or hired in the last 3 weeks, are left out.'+(riskSignalsState==='error'?' Call Intelligence data is not available right now, so the new signals are missing.':'')+'</p></div></details>'+
-  '</div>';
+  _riskLearnHtml()+'</div>';
+  _riskSnapshot();
   if(RX.cur&&_riskRowById[RX.cur])rxOpen(RX.cur,true);
 }
+// ── Learning loop (Andrew/Tory 12/2) ────────────────────────────────────────
+// 1. Memory per caregiver: an MCE "No" quiets that caregiver for RISK_RULES.snoozeDays
+//    unless a reason appears that wasn't showing when they answered.
+// 2. MCEs can add a caregiver the list missed (kept for manualDays or until a "No").
+// 3. Outcomes: once a week the first viewer saves a small snapshot of who was flagged
+//    and why (by member number), so exits on the Termination forms can be checked
+//    against the list: caught, confirmed by an MCE, or missed.
+// 4. Scorecard (Tory, Galip, Andrew): MCE answers by reason, and what happened next.
+// Everything lives in the shared flag-notes store: rv<week>:<vivId> answers,
+// rs<week>:c<n> snapshot chunks.
+const RISK_LEARN_VIEWERS=['tory.mcbride','galip.gencer','tuadmin','andrew.dobson'];
+const RISK_CODE={stopped:'s',hours:'h',dropped:'d',turning:'t',event:'e',quiet:'q',performance:'p',manual:'m'};
+const RISK_UNCODE=Object.fromEntries(Object.entries(RISK_CODE).map(([k,v])=>[v,k]));
+function _rvQuiet(r){
+  const id=r.p.viv&&r.p.viv.id, l=_rvLatest(id); if(!l||l.a!=='no')return null;
+  if((TODAY-new Date(l.at))/86400000>RISK_RULES.snoozeDays)return null;
+  const prev=new Set(l.cats||[]); return [...r.cats].some(c=>c!=='manual'&&!prev.has(c))?null:l;
+}
+function _rvNewSince(r){
+  const id=r.p.viv&&r.p.viv.id, l=_rvLatest(id); if(!l||l.a!=='no')return null;
+  if((TODAY-new Date(l.at))/86400000>RISK_RULES.snoozeDays)return null;
+  const prev=new Set(l.cats||[]), fresh=[...r.cats].filter(c=>c!=='manual'&&!prev.has(c));
+  return fresh.length?{l,fresh}:null;
+}
+function _rvManual(id){
+  const recs=_rvRecs(id); if(!recs.length||recs[0].a==='no')return null;
+  const m=recs.find(x=>x.manual); if(!m||(TODAY-new Date(m.at))/86400000>RISK_RULES.manualDays)return null;
+  return m;
+}
+function _riskManualRow(p){
+  const v=p.viv||{}, hd=parseDate(v.hireDate), tenure=hd?Math.round((TODAY-hd)/86400000):null;
+  return {p,cats:new Set(),reasons:[],hoursLine:null,tenure,since:null,prn:false,leave:null,isNew:tenure!=null&&tenure<RISK_RULES.newDays};
+}
+// Add a caregiver the list missed.
+function rxAddOpen(){
+  let dr=document.getElementById('rx-drawer'), sc=document.getElementById('rx-scrim');
+  if(!dr){ sc=document.createElement('div'); sc.id='rx-scrim'; sc.className='rx-scrim'; sc.onclick=rxClose;
+    dr=document.createElement('aside'); dr.id='rx-drawer'; dr.className='rx-drawer'; dr.setAttribute('role','dialog'); dr.setAttribute('aria-modal','true');
+    document.body.append(sc,dr); document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&RX.cur)rxClose(); }); }
+  RX.cur='__add__';
+  const opts=spine.filter(p=>p.viv&&p.viv.id).map(p=>_rxName(p.name)+' · '+(p.manager||'no manager')).sort();
+  dr.innerHTML='<div class="rx-dh"><button class="rx-x" aria-label="Close" onclick="rxClose()">✕</button><h2>Add a caregiver the list missed</h2>'+
+    '<div class="rx-meta" style="font-size:13px;margin-top:4px;white-space:normal">Someone you think is at risk who isn\'t on the list. They stay on it for 6 weeks, or until someone answers No. It also tells us what the list is missing.</div></div>'+
+    '<div class="rx-db"><section class="rx-sec rx-mce"><h4>Caregiver</h4>'+
+    '<input id="rxAddWho" class="rx-ta" style="min-height:0;height:40px;margin:0 0 12px" list="rxAddList" placeholder="Start typing a name" autocomplete="off"><datalist id="rxAddList">'+opts.map(o=>'<option value="'+escHtml(o)+'">').join('')+'</datalist>'+
+    '<h4>Why are they at risk?</h4><textarea id="rxAddWhy" class="rx-ta" placeholder="What you are seeing (for example: said she is looking for a job closer to home)"></textarea>'+
+    '<div style="display:flex;gap:12px;align-items:center"><button class="rx-save" onclick="rxAddSave()">Add to the list</button><span class="sub" id="rxAddMsg"></span></div></section></div>';
+  requestAnimationFrame(()=>{ sc.classList.add('open'); dr.classList.add('open'); const i=document.getElementById('rxAddWho'); if(i)i.focus(); });
+}
+async function rxAddSave(){
+  const who=(document.getElementById('rxAddWho')||{}).value||'', why=((document.getElementById('rxAddWhy')||{}).value||'').trim(), msg=document.getElementById('rxAddMsg');
+  const p=spine.find(x=>x.viv&&x.viv.id&&(_rxName(x.name)+' · '+(x.manager||'no manager'))===who.trim());
+  if(!p){ if(msg)msg.textContent='Pick a caregiver from the list.'; return; }
+  if(!why){ if(msg)msg.textContent='Add a short reason.'; return; }
+  const id=p.viv.id, ctx='rv'+_rvWeek(), cur=_rvRecs(id).find(x=>x.wk===_rvWeek())||null;
+  if(msg)msg.textContent='Saving...';
+  try{
+    const j=await _postJson('rise_flag_notes',{ctx,cgId:String(id),notes:JSON.stringify({a:'yes',plan:(cur&&cur.plan)||'',cats:['manual'],manual:true,why:why.slice(0,300),nm:p.name,mn:p.viv.mnum||null})});
+    if(!flagNotes)flagNotes={}; if(j.rec)flagNotes[ctx+':'+id]=j.rec;
+    RX.cur=null; renderRisk(); rxOpen(String(id));
+  }catch(e){ if(msg)msg.textContent='Could not save: '+e.message; }
+}
+// Weekly snapshot of who is flagged (all filters off), by member number.
+async function _riskSnapshot(){
+  if(RX.snapDone||riskSignalsState!=='ok'||!flagNotes||!leaveData)return;
+  RX.snapDone=true;
+  const wk=_rvWeek(); if(flagNotes['rs'+wk+':c0'])return;
+  const rows=spine.map(riskFor).filter(Boolean), byMn={};
+  rows.forEach(r=>{ const mn=r.p.viv&&r.p.viv.mnum; if(mn)byMn[mn]=[...r.cats].map(c=>RISK_CODE[c]||'').join(''); });
+  spine.forEach(p=>{ const mn=p.viv&&p.viv.mnum; if(mn&&_rvManual(p.viv.id))byMn[mn]=(byMn[mn]||'')+'m'; });
+  const parts=Object.entries(byMn).map(([m,c])=>m+':'+c), chunks=[]; let cur='N='+spine.length+'|';
+  parts.forEach(x=>{ if(cur.length+x.length+1>1900){ chunks.push(cur); cur=''; } cur+=(cur&&!cur.endsWith('|')?',':'')+x; });
+  chunks.push(cur);
+  try{ for(let i=0;i<chunks.length;i++){ const j=await _postJson('rise_flag_notes',{ctx:'rs'+wk,cgId:'c'+i,notes:chunks[i]}); if(j.rec)flagNotes['rs'+wk+':c'+i]=j.rec; } }catch(e){ RX.snapDone=false; }
+}
+function _riskSnapshots(){
+  const by={}; for(const k in (flagNotes||{})){ if(!k.startsWith('rs'))continue; const wk=k.slice(2,8); (by[wk]=by[wk]||[]).push([+k.split(':c')[1],flagNotes[k].notes]); }
+  return Object.entries(by).map(([wk,cs])=>{ const txt=cs.sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join(','); const m=txt.match(/^N=(\d+)\|/); const map={};
+    txt.replace(/^N=\d+\|/,'').split(',').filter(Boolean).forEach(x=>{ const [mn,c]=x.split(':'); map[mn]=c||''; });
+    const c0=flagNotes['rs'+wk+':c0'], at=c0&&c0.at?new Date(c0.at):new Date(2000+ +wk.slice(0,2),+wk.slice(2,4)-1,+wk.slice(4,6));
+    const day=new Date(at.getFullYear(),at.getMonth(),at.getDate());   // the day the snapshot was saved
+    return {wk,date:day,N:m?+m[1]:null,map}; }).sort((a,b)=>a.date-b.date);
+}
+function _riskAllAnswers(){
+  const out=[]; for(const k in (flagNotes||{})){ if(!k.startsWith('rv'))continue; try{ const r=flagNotes[k], j=JSON.parse(r.notes); out.push(Object.assign({wk:k.slice(2,8),id:k.split(':')[1],at:r.at,by:r.by},j)); }catch(e){} }
+  return out;
+}
+async function _riskLoadTerms(){
+  if(RX.terms||RX.termsLoading)return; RX.termsLoading=true;
+  try{ const r=await fetch(PROXY+'?endpoint=termination_forms',{headers:await authHeaders()}); const j=r.ok?await r.json():{forms:[]};
+    RX.terms=[].concat(...((j.forms||[]).map(f=>f.submissions||[]))).filter(x=>!x._test&&x.mnum).map(x=>({mn:String(x.mnum),date:parseDate(String(x.termDate&&x.termDate!=='null'?x.termDate:x.submittedAt).slice(0,10)),type:String(x.termType||'')})).filter(x=>x.date); }
+  catch(e){ RX.terms=[]; }
+  RX.termsLoading=false; renderRisk();
+}
+function _riskLearnOK(){ const e=String((CURRENT_USER&&CURRENT_USER.email)||'').toLowerCase(); return e.endsWith('@tributehomecare.com')&&RISK_LEARN_VIEWERS.includes(e.split('@')[0]); }
+function _riskLearnHtml(){
+  if(!_riskLearnOK())return '';
+  if(!RX.terms){ _riskLoadTerms(); }
+  const ans=_riskAllAnswers().filter(a=>a.a), snaps=_riskSnapshots(), cats=RISK_ORDER;
+  const pct=(a,b)=>b?Math.round(a/b*100)+'%':'–';
+  // A. MCE answers by reason
+  const rowsA=cats.map(c=>{ const xs=ans.filter(a=>(a.cats||[]).includes(c)), y=xs.filter(a=>a.a==='yes').length; return '<tr><td>'+_rxPill(c)+'</td><td>'+xs.length+'</td><td>'+y+'</td><td>'+(xs.length-y)+'</td><td><b>'+(xs.length>=10?pct(y,xs.length):(xs.length?pct(y,xs.length)+' <span class="sub">(few answers)</span>':'–'))+'</b></td></tr>'; }).join('');
+  const people=new Set(ans.map(a=>a.id)).size, manual=ans.filter(a=>a.manual).length;
+  // B. What happened next: exits since the first snapshot
+  const t0=snaps.length?snaps[0].date:null;
+  const exits=(RX.terms||[]).filter(x=>t0&&x.date>t0);
+  const win=90*86400000;
+  const ev=exits.map(x=>{ const before=snaps.filter(s=>s.date<x.date&&x.date-s.date<=win&&s.map[x.mn]!=null); const codes=new Set(before.map(s=>s.map[x.mn]).join('').split('').filter(Boolean));
+    const a=ans.filter(z=>String(z.mn||'')===x.mn&&new Date(z.at)<=x.date).sort((p,q)=>String(q.at).localeCompare(String(p.at)))[0]||null;
+    return {x,flagged:before.length>0,cats:[...codes].map(k=>RISK_UNCODE[k]).filter(Boolean),ans:a}; });
+  const caught=ev.filter(e=>e.flagged), yes=ev.filter(e=>e.ans&&e.ans.a==='yes'), no=ev.filter(e=>e.ans&&e.ans.a==='no'), missed=ev.filter(e=>!e.flagged&&!(e.ans&&e.ans.manual));
+  const byCat=cats.map(c=>[c,caught.filter(e=>e.cats.includes(c)).length]).filter(([,n])=>n);
+  // C. Flag to exit rate (snapshots at least 90 days old)
+  const ripe=snaps.filter(s=>TODAY-s.date>=win);
+  let rowsC='';
+  if(ripe.length){
+    const exitsBy=mn=>(RX.terms||[]).filter(x=>x.mn===mn);
+    rowsC=cats.map(c=>{ let n=0,left=0; ripe.forEach(s=>{ Object.entries(s.map).forEach(([mn,code])=>{ if(!code.includes(RISK_CODE[c]))return; n++; if(exitsBy(mn).some(x=>x.date>s.date&&x.date-s.date<=win))left++; }); }); return n?'<tr><td>'+_rxPill(c)+'</td><td>'+n+'</td><td>'+left+'</td><td><b>'+pct(left,n)+'</b></td></tr>':''; }).join('');
+    let n=0,left=0; ripe.forEach(s=>{ const flagged=new Set(Object.keys(s.map)); n+=(s.N||0)-flagged.size; left+=(RX.terms||[]).filter(x=>!flagged.has(x.mn)&&x.date>s.date&&x.date-s.date<=win).length; });
+    rowsC+='<tr><td><span class="sub">Not flagged</span></td><td>'+n+'</td><td>'+left+'</td><td><b>'+pct(left,n)+'</b></td></tr>';
+  }
+  const hoursExits=caught.filter(e=>e.cats.includes('hours')), hoursTurned=hoursExits.filter(e=>e.cats.includes('turning')).length;
+  const ripeOn=t0?new Date(t0.getTime()+win):null;
+  const th='style="text-align:left;font-weight:600;color:var(--rx-ink3);font-size:11px;text-transform:uppercase;letter-spacing:.04em;padding:6px 10px 6px 0"';
+  const tbl=(h,b)=>'<table class="rx-lt"><thead><tr>'+h.map(x=>'<th '+th+'>'+x+'</th>').join('')+'</tr></thead><tbody>'+b+'</tbody></table>';
+  return '<details class="rx-method rx-learn" open><summary>Learning loop <span class="sub" style="font-weight:500">· visible to Tory, Galip and Andrew</span></summary><div>'+
+    '<p><b>MCE answers so far:</b> '+ans.length+' answer'+(ans.length===1?'':'s')+' on '+people+' caregiver'+(people===1?'':'s')+(manual?', including '+manual+' added by hand':'')+'. A "No" quiets that caregiver for '+Math.round(RISK_RULES.snoozeDays/7)+' weeks unless a new reason appears.</p>'+
+    '<h5>1 · Do MCEs agree with each reason?</h5>'+tbl(['Reason','Answers','Yes','No','Agree'],rowsA)+
+    '<p class="sub">Reliable once a reason has 10 or more answers, about 2 rounds of 1:1s.</p>'+
+    '<h5>2 · Exits since tracking began'+(t0?' ('+formatDate(t0)+')':'')+'</h5>'+
+    (!t0?'<p class="sub">Tracking starts the first time someone opens At Risk with everything loaded.</p>':
+     !RX.terms?'<p class="sub">Loading termination forms...</p>':
+     (!exits.length?'<p class="sub">No one has left since tracking began. Exits show here as Termination forms come in.</p>':
+     '<p>'+exits.length+' caregiver'+(exits.length===1?'':'s')+' left (Termination forms). <b>'+caught.length+'</b> '+(caught.length===1?'was':'were')+' on the list in the 90 days before'+(byCat.length?' ('+byCat.map(([c,n])=>RISK_CATS[c].lbl+' '+n).join(', ')+')':'')+'; MCEs had said <b>at risk</b> for '+yes.length+' and <b>not at risk</b> for '+no.length+'. <b>'+missed.length+'</b> '+(missed.length===1?'was':'were')+' not on the list'+(missed.length?', so the list missed '+(missed.length===1?'that one':'those'):'')+'.</p>')+
+     (hoursExits.length?'<p><b>Galip\'s question:</b> of '+hoursExits.length+' who left while Short of hours, '+hoursTurned+' were also turning down expected work (we offered, they passed) and '+(hoursExits.length-hoursTurned)+' were not (not enough offered, or offers we can\'t place yet).</p>':''))+
+    '<h5>3 · How often each reason comes before an exit (90 days)</h5>'+
+    (rowsC?tbl(['Reason','Times flagged','Left within 90 days','Rate'],rowsC)+'<p class="sub">Compare each rate with "Not flagged": the bigger the gap, the more the reason means. This is how the thresholds (20 miles, 3 tries, 2 weeks) get tuned.</p>':
+      '<p class="sub">First results '+(ripeOn?'on '+formatDate(ripeOn):'90 days after tracking starts')+', when the first weekly snapshot is 90 days old.</p>')+
+  '</div></details>';
+}
+
 // ── drawer ──
 function rxClose(){ const dr=document.getElementById('rx-drawer'); if(!dr)return; dr.classList.remove('open'); document.getElementById('rx-scrim').classList.remove('open'); RX.cur=null; }
 function _rxPerfSec(r){
@@ -4441,7 +4602,11 @@ function _rxMceSec(r){
   const k=_dom(String(id)), recs=_rvRecs(id), cur=recs.find(x=>x.wk===_rvWeek())||null, last=recs[0]||null;
   const b=(v,l)=>'<button class="rx-yn'+(cur&&cur.a===v?' on-'+v:'')+'" onclick="rvSave(\''+id+'\',\''+v+'\')">'+l+'</button>';
   const older=recs.filter(x=>x!==cur&&x.a).slice(0,4), legacy=_fnRec('risk',r.p);
-  return '<div style="display:flex;gap:8px">'+b('yes','Yes')+b('no','No')+'</div>'+
+  const q=_rvQuiet(r), ns=_rvNewSince(r);
+  return (q?'<p class="sub" style="margin-bottom:10px">Quieted until '+formatDate(new Date(new Date(q.at).getTime()+RISK_RULES.snoozeDays*86400000))+': '+escHtml(_firstName(q.by)||'an MCE')+' said not at risk on '+formatDate(new Date(q.at))+'. It comes back sooner if a new reason appears.</p>':'')+
+    (ns?'<p class="sub" style="margin-bottom:10px;color:var(--rx-hot)">Said not at risk on '+formatDate(new Date(ns.l.at))+'; new since then: '+ns.fresh.map(c=>RISK_CATS[c].lbl).join(', ')+'.</p>':'')+
+    (r.cats.has('manual')?'<p class="sub" style="margin-bottom:10px">'+escHtml(r.reasons.find(x=>x.cat==='manual').t)+'</p>':'')+
+    '<div style="display:flex;gap:8px">'+b('yes','Yes')+b('no','No')+'</div>'+
     '<textarea id="rvp_'+k+'" class="rx-ta" placeholder="Action plan (what we agreed, who does what by when)">'+escHtml(cur&&cur.plan||'')+'</textarea>'+
     '<div style="display:flex;gap:12px;align-items:center"><button class="rx-save" onclick="rvSave(\''+id+'\',null)">Save plan</button><span class="sub" id="rvm_'+k+'">'+
     (last?(last.a?(last.a==='yes'?'At risk':'Not at risk'):'Plan only')+' · '+formatDate(parseDate(String(last.at).slice(0,10)))+(last.by?' · '+escHtml(_firstName(last.by)):''):'Not reviewed yet')+'</span></div>'+
@@ -4484,7 +4649,10 @@ async function rvSave(id,answer){
   const r=_riskRowById[id];
   if(msg)msg.textContent='Saving...';
   try{
-    const j=await _postJson('rise_flag_notes',{ctx,cgId:String(id),notes:JSON.stringify({a,plan,cats:r?[...r.cats]:[]})});
+    const p=r?r.p:spine.find(x=>x.viv&&String(x.viv.id)===String(id));
+    const rec={a,plan,cats:r?[...r.cats]:[],nm:p?p.name:null,mn:p&&p.viv?p.viv.mnum||null:null};
+    if(cur&&cur.manual){ rec.manual=true; rec.why=cur.why; }
+    const j=await _postJson('rise_flag_notes',{ctx,cgId:String(id),notes:JSON.stringify(rec)});
     if(!flagNotes)flagNotes={}; if(j.rec)flagNotes[ctx+':'+id]=j.rec;
     renderRisk();   // updates the ring, the row status and (via RX.cur) the open drawer
   }catch(e){ if(msg)msg.textContent='Could not save: '+e.message; }
