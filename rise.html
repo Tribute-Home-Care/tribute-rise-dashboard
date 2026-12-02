@@ -46,6 +46,8 @@ body{font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;backgroun
 .ntab:hover{color:var(--text)}
 .ntab.on{color:var(--orange-text);border-bottom-color:var(--orange);font-weight:600}
 .tab-test{display:inline-block;margin-left:5px;padding:0 5px;border-radius:6px;font-size:9.5px;font-weight:600;line-height:15px;vertical-align:1px;background:var(--amber-bg);color:var(--amber-text)}
+.risk-hot{color:var(--red-text);font-weight:600}
+.risk-tbl td{vertical-align:top}
 .page-intro{margin:2px 0 16px}
 .page-intro .title{font-family:'Space Grotesk','Inter',sans-serif;font-size:30px;font-weight:700;letter-spacing:-.025em;line-height:1.05}
 .page-intro .sub{font-size:13px;color:var(--text2);margin-top:5px}
@@ -636,6 +638,8 @@ table.sched-tbl tr:last-child td{border-bottom:none}
     </select>
     <label class="ct" for="riskSince">Flagged</label>
     <select id="riskSince" onchange="renderRisk()" title="How long the hours flag has been showing. Hours dropped and performance flags have no start week and show under any choice except New this week." style="font-size:13px;padding:6px 8px;border-radius:8px;border:.5px solid var(--border2);background:var(--bg)"><option value="">Any time</option><option value="new">New this week</option><option value="recent">Started in the last 4 weeks</option><option value="long">Ongoing 4+ weeks</option></select>
+    <label class="ct" for="riskReview">MCE check</label>
+    <select id="riskReview" onchange="renderRisk()" style="font-size:13px;padding:6px 8px;border-radius:8px;border:.5px solid var(--border2);background:var(--bg)"><option value="">Everyone</option><option value="todo">Not reviewed in the last 2 weeks</option><option value="yes">Confirmed at risk</option><option value="no">Said not at risk</option></select>
     <label style="font-size:12.5px;display:flex;gap:5px;align-items:center;cursor:pointer" title="Caregivers whose only flag is a Short List performance trigger. Those triggers have not been tested against past terminations yet."><input type="checkbox" id="riskPerfOnly" onchange="renderRisk()"> Include performance-only flags</label>
     <span id="riskCount" class="stat-foot" style="margin-left:auto"></span>
   </div>
@@ -2589,7 +2593,7 @@ function switchTab(tab,push){
   if(tab==='hours'){ loadHoursFrame(); try{ renderRamp(); }catch(e){ console.error('ramp',e); } }
   if(tab==='docs')renderDocs();
   if(tab==='f90d')loadF90D();
-  if(tab==='risk'){ loadFlagNotes(()=>renderRisk()); loadRiskSignals(); renderRisk(); }
+  if(tab==='risk'){ loadFlagNotes(()=>renderRisk()); loadRiskSignals(); if(!refData)loadReferrals(); renderRisk(); }
   if(tab==='teamuse')loadTeamUsage(false);
   if(tab==='guide')loadGuide();
   // Push a history entry so the browser Back button steps between tabs instead
@@ -2599,7 +2603,7 @@ function switchTab(tab,push){
 // ── GUIDE (Khadijah 12/1): the in-app User Guide, guide.html in this repo. The
 // "?" button opens it at the section for the tab you were on. guide.html must be
 // updated with every user-visible change (see CLAUDE.md, tools/check-guide.js).
-const GUIDE_V='2026-12-02a';
+const GUIDE_V='2026-12-02b';
 let _guideFor='tracker';
 function openGuide(section){
   // "?" opens the section for the tab you are on; the Guide tab opens at the top.
@@ -3978,15 +3982,24 @@ const RISK_RULES = {
   underPct: 0.50, underWeeks: 3, minDesired: 8,
   dropRecent: 4, dropPrior: 8, dropRatio: 0.5, dropMinPrior: 10,
   askDays: 60,              // "asked for more hours" (Desired Hours service exception), supporting evidence
-  minTenureDays: 21, newDays: 90
+  minTenureDays: 21, newDays: 90,
+  // Tory 12/2, new and untested (the MCE check will test them):
+  miles: 20, turnDownMin: 2,          // expected visits (within 20 mi, inside availability, not last-minute) not taken in 30 days
+  leaveBackDays: 42, leaveAheadDays: 30, // personal event: time off ended in the last 6 weeks or starts within 30 days
+  quietTries: 3, quietDays: 21,       // not responding: 3+ unanswered tries and no contact for 3 weeks
+  reviewDays: 14                      // MCE check counts as current for 2 weeks (Tory's every-other-Thursday 1:1s)
 };
 const RISK_CATS = {
   stopped: {lbl:'Stopped working', cls:'bg-r', act:'Call them this week (then text, then a second try). Find out if they are on leave, temporarily unavailable, or gone. If gone, file the termination now rather than weeks later.'},
   hours: {lbl:'Short of hours', cls:'bg-b', act:'Hours conversation with Scheduling: offer visits inside their availability, or reset desired hours in Viv to something realistic.'},
   dropped: {lbl:'Hours dropped', cls:'bg-p', act:'Ask what changed (lost a client, call-outs, a coaching issue). Check their service exceptions, then decide between coaching and finding replacement visits.'},
+  turning: {lbl:'Turning down work', cls:'bg-o', act:'Ask why they are passing on visits near home and inside their availability. Is their availability in Viv still right, or is it the client, travel or something personal? Update Viv so offers match.'},
+  event: {lbl:'Personal event', cls:'bg-n', act:'Check in personally: how are they doing, and when do they expect to be back to their usual schedule? Caregivers often go quiet after a long trip or an illness, so set the date of the next touchpoint now.'},
+  quiet: {lbl:'Not responding', cls:'bg-g', act:'Try another channel or person (an MCE call, then a text). If they have been coasting without contact, set up a Rise meeting.'},
   performance: {lbl:'Performance', cls:'bg-a', act:'Coaching conversation on the standard flagged; consider a CareAcademy course on it.'}
 };
-const RISK_ORDER=['stopped','hours','dropped','performance'];
+const RISK_ORDER=['stopped','hours','dropped','turning','event','quiet','performance'];
+const RISK_TESTED=['stopped','hours','dropped'];
 function _riskIsPrn(p){
   const v=p&&p.viv||{};
   return !!(v.prn||(v.availTypes||[]).includes('PRN')||normalizeSegment(p.segment)==='PRN'||/\bprn\b/i.test(String(v.jobTitle||p.title||'')));
@@ -4027,9 +4040,15 @@ function riskFor(p){
   trig.forEach(t=>{ cats.add('performance'); reasons.push({cat:'performance',t:t.t}); });
   const ca=activePipwwFor(p);
   if(ca.length&&!trig.some(t=>t.cat==='pipww')){ cats.add('performance'); reasons.push({cat:'performance',t:'Active '+(ca[0].isPip?'PIP':(ca[0].isWW?'written warning':'corrective action'))+(ca[0].endDate?' (ends '+formatDate(ca[0].endDate)+')':'')}); }
+  // Tory 12/2 signals (Call Intelligence + CAs on Leave), not yet tested against past exits.
+  const sig=_riskSig(p), turned=_riskTurned(sig);
+  if(turned>=RISK_RULES.turnDownMin){ cats.add('turning'); reasons.push({cat:'turning',t:turned+' expected visits not taken in 30 days'}); }
+  const leave=_riskLeave(p);
+  if(leave||(sig&&sig.personal_mentions>0)){ cats.add('event'); reasons.push({cat:'event',t:leave?(leave.kind==='back'?'Back from time off':'Time off coming up'):'Raised a personal matter'}); }
+  if(_riskQuiet(sig)){ cats.add('quiet'); reasons.push({cat:'quiet',t:(sig.unanswered_since_reach||0)+' unanswered tries'}); }
   if(!cats.size)return null;
   const hoursLine=care.length>=4?care.slice(-4).map(h=>Math.round(h)).join(' / ')+(desired?' of '+Math.round(desired)+'h wanted':'h'):null;
-  return {p,cats,reasons,hoursLine,tenure,since,prn,isNew:tenure!=null&&tenure<RISK_RULES.newDays};
+  return {p,cats,reasons,hoursLine,tenure,since,prn,leave,isNew:tenure!=null&&tenure<RISK_RULES.newDays};
 }
 // Call Intelligence context (Galip 11/25): calls, texts, asks for more hours and
 // offers from tribute-calls, via vivProxy?endpoint=caregiver_signals (3h cache).
@@ -4054,30 +4073,153 @@ async function loadRiskSignals(){
   renderRisk();
 }
 function _sigDay(s){ const d=s?new Date(String(s).slice(0,10)+'T12:00:00'):null; return d&&!isNaN(d)?d.toLocaleDateString('en-US',{month:'short',day:'numeric'}):''; }
-function _riskSignalsHtml(p){
-  if(riskSignalsState==='loading'||riskSignalsState==='idle')return '<div class="stat-foot" style="margin-top:4px">From calls and texts: loading...</div>';
-  if(riskSignalsState!=='ok')return '';
-  const c=(p.viv&&p.viv.id)?riskSignals.get(String(p.viv.id)):null;
-  const parts=[];
-  if(c){
-    if(c.hour_asks>0)parts.push('Asked for more hours '+c.hour_asks+'x'+(c.hour_asks_complaint>0&&c.hour_asks_complaint===c.hour_asks?' (said not enough hours)':''));
-    if(c.offers_direct>0){
-      const nr=c.offers_direct-(c.offers_direct_accepted||0)-(c.offers_direct_declined||0);
-      const fit=(c.offers_direct_inside!=null)?' ('+(c.offers_direct_inside||0)+' inside availability, '+(c.offers_direct_outside||0)+' outside'+((c.offers_direct-(c.offers_direct_inside||0)-(c.offers_direct_outside||0))>0?', rest unknown':'')+')':'';
-      parts.push('offered '+c.offers_direct+' visit'+(c.offers_direct===1?'':'s')+fit+': took '+(c.offers_direct_accepted||0)+', declined '+(c.offers_direct_declined||0)+(nr>0?', no answer or undecided '+nr:''));
-    }
-    if(c.offers_last_minute>0)parts.push(c.offers_last_minute+' last-minute ask'+(c.offers_last_minute===1?'':'s')+' (visit within 12 hours, not counted as offers)'+(c.offers_last_minute_accepted?', took '+c.offers_last_minute_accepted:''));
-    const un=c.unanswered_since_reach||0, tries=un+' unanswered tr'+(un===1?'y':'ies');
-    if(c.last_reached){ parts.push('last reached '+_sigDay(c.last_reached)); if(un>0)parts.push(tries+' since'); }
-    else if(un>0)parts.push(tries+', not reached in 90 days');
-    if(!parts.length&&(c.calls_in||c.calls_out))parts.push('Scheduling calls: '+(c.calls_in||0)+' in, '+(c.calls_out||0)+' out');
-    if(c.ce_calls>0)parts.push('last MCE call '+_sigDay(c.last_ce_call));
+// ── At Risk columns (Tory 12/2) ─────────────────────────────────────────────
+// Tory's four groups, in her order: desired schedule (hours, location, client
+// match), performance standards, personal events, engagement. Plus the MCE check
+// ("Is this caregiver at risk?" + action plan) used in her every-other-Thursday
+// 1:1s. Every answer is kept with the flags showing that day, so we can learn
+// which flags MCEs confirm.
+function _riskSig(p){ return (riskSignalsState==='ok'&&p.viv&&p.viv.id)?riskSignals.get(String(p.viv.id))||null:null; }
+function _riskLeave(p){
+  if(!leaveData||!leaveData.rows||!p)return null;
+  const r=leaveData.rows.find(x=>(p.viv&&String(p.viv.id)===String(x.id))||_normNm(x.name||'')===_normNm(p.name||''));
+  if(!r||!r.leave||!r.leave.from||!r.leave.until)return null;
+  const f=parseDate(r.leave.from), u=parseDate(r.leave.until); if(!f||!u)return null;
+  const days=Math.round((u-f)/86400000)+1;
+  if(u<TODAY&&(TODAY-u)/86400000<=RISK_RULES.leaveBackDays)return {kind:'back',from:f,until:u,days};
+  if(f>TODAY&&(f-TODAY)/86400000<=RISK_RULES.leaveAheadDays)return {kind:'ahead',from:f,until:u,days};
+  return null;
+}
+function _riskTurned(c){ if(!c||c.offers_expected==null)return 0; return Math.max(0,(c.offers_expected||0)-(c.offers_expected_accepted||0)); }
+function _riskQuiet(c){
+  if(!c)return false;
+  const un=c.unanswered_since_reach||0; if(un<RISK_RULES.quietTries)return false;
+  if(!c.last_reached)return true;
+  const d=parseDate(String(c.last_reached).slice(0,10)); return !!(d&&(TODAY-d)/86400000>=RISK_RULES.quietDays);
+}
+function _riskPerf(p){
+  const v=p.viv||{}, wk=perfWeeksBack(4), ck=perfWindowCk(v,wk), nt=perfWindowNotes(v,wk);
+  let complaints=0, callouts=0, ncns=0;
+  (v.exceptions||[]).forEach(inc=>{
+    if(!_withinDays(inc.date,30))return;
+    const t=String(inc.type||'').toLowerCase();
+    const isNcns=/ncns|no.?call|no.?show/.test(t);
+    if(isNcns)ncns++; else if(/call\s?out/.test(t))callouts++;
+    if((/complaint|match fail/.test(t))&&!/^no complaint/.test(t))complaints++;
+  });
+  return {ot:ck.checked?ck.onTime/ck.checked:null, otN:ck.checked, notes:nt.total?nt.success/nt.total:null, notesN:nt.total, complaints, callouts, ncns};
+}
+function _riskLine(label,val,bad,warn,title){
+  const col=bad?'var(--red-text)':(warn?'var(--amber-text)':'var(--text)');
+  return '<div style="display:flex;justify-content:space-between;gap:8px"'+(title?' title="'+escHtml(title)+'"':'')+'><span class="stat-foot">'+label+'</span><b style="color:'+col+';font-weight:'+(bad?700:500)+'">'+val+'</b></div>';
+}
+function _riskPerfHtml(p){
+  const x=_riskPerf(p), pct=v=>v==null?'–':Math.round(v*100)+'%';
+  return '<div style="font-size:12px;min-width:140px">'+
+    _riskLine('Visit notes',pct(x.notes),x.notes!=null&&x.notes<.9,x.notes!=null&&x.notes<1,'Visit notes completed, last 4 weeks'+(x.notesN?' ('+x.notesN+' visits)':''))+
+    _riskLine('On time',pct(x.ot),x.ot!=null&&x.ot<.8,x.ot!=null&&x.ot<.9,'Checked in on time, last 4 weeks'+(x.otN?' ('+x.otN+' check-ins)':''))+
+    _riskLine('Complaints',x.complaints,x.complaints>=2,x.complaints===1,'Client complaints filed as service exceptions, last 30 days')+
+    _riskLine('Call-outs',x.callouts,x.callouts>=2,x.callouts===1,'Call-outs, last 30 days')+
+    _riskLine('NCNS',x.ncns,x.ncns>=1,false,'No call, no shows, last 30 days')+
+  '</div>';
+}
+function _riskSchedHtml(r){
+  const p=r.p, c=_riskSig(p), out=[];
+  out.push('<div style="font-size:12px"><b>Hours:</b> '+(r.hoursLine?escHtml(r.hoursLine):'<span class="stat-foot">no hours data</span>')+' <span class="stat-foot">(last 4 weeks)</span></div>');
+  r.reasons.filter(x=>['stopped','hours','dropped'].includes(x.cat)).slice(0,3).forEach(x=>out.push('<div style="font-size:12px">'+escHtml(x.t)+'</div>'));
+  if(c&&c.hour_asks>0)out.push('<div style="font-size:12px">Asked for more hours '+c.hour_asks+'x in 30 days</div>');
+  if(c&&c.offers_expected!=null){
+    const t=_riskTurned(c);
+    if(c.offers_expected)out.push('<div style="font-size:12px"'+(t>=RISK_RULES.turnDownMin?' class="risk-hot"':'')+'><b>Expected work</b> <span class="stat-foot">(within '+RISK_RULES.miles+' mi, inside availability)</span>: offered '+c.offers_expected+', took '+(c.offers_expected_accepted||0)+(t?', turned down or no answer '+t:'')+'</div>');
+    if(c.offers_near_unknown)out.push('<div style="font-size:12px">Near home, availability unknown: '+c.offers_near_unknown+(c.offers_near_unknown_declined?' (declined '+c.offers_near_unknown_declined+')':'')+'</div>');
+    const nc=[];
+    if(c.offers_far)nc.push(c.offers_far+' over '+RISK_RULES.miles+' mi');
+    if(c.offers_direct_outside)nc.push(c.offers_direct_outside+' outside availability');
+    if(c.offers_last_minute)nc.push(c.offers_last_minute+' last-minute');
+    if(c.offers_mass)nc.push(c.offers_mass+' mass text'+(c.offers_mass===1?'':'s'));
+    if(nc.length)out.push('<div class="stat-foot" style="font-size:11.5px">Not counted: '+nc.join(', ')+'</div>');
+  } else if(c&&c.offers_direct>0){
+    out.push('<div style="font-size:12px">Offered '+c.offers_direct+' visits: took '+(c.offers_direct_accepted||0)+', declined '+(c.offers_direct_declined||0)+'</div>');
   }
-  let txt=parts.length?parts.join(' · '):'No matched calls or texts';
-  txt=txt.charAt(0).toUpperCase()+txt.slice(1);
-  const link=c&&c.ci_id?' <a href="'+CI_BASE+'/caregivers/'+encodeURIComponent(c.ci_id)+'" target="_blank" rel="noopener" style="color:var(--blue-text)">Call Intelligence &#8599;</a>':'';
-  return '<div style="font-size:11.5px;margin-top:4px;padding-top:4px;border-top:.5px dashed var(--border2);white-space:normal" title="Context from Call Intelligence. Not yet tested against past exits, so it does not change who is flagged.">'+
-    '<span class="stat-foot">From calls and texts (last 30 days, context only):</span> '+escHtml(txt)+link+'</div>';
+  if(c&&c.travel_mentions)out.push('<div style="font-size:12px"><b>Location:</b> '+escHtml((c.travel_details||[]).join(', ')||'raised travel')+' <span class="stat-foot">('+_sigDay(c.travel_last)+')</span></div>');
+  const conn=perfExcWindow(p.viv||{},60).connection;
+  const cl=[]; if(c&&c.client_mentions)cl.push(escHtml((c.client_details||[]).join(', ')||'raised a client concern')+' <span class="stat-foot">('+_sigDay(c.client_last)+')</span>');
+  if(conn)cl.push(conn+' connection complaint'+(conn===1?'':'s')+' or match fail'+(conn===1?'':'s')+' in 60 days');
+  if(cl.length)out.push('<div style="font-size:12px"><b>Client match:</b> '+cl.join('; ')+'</div>');
+  return out.join('')+_riskUnhappyHtml(p);
+}
+function _riskEventHtml(r){
+  const c=_riskSig(r.p), out=[], lv=r.leave;
+  if(lv)out.push('<div style="font-size:12px">'+(lv.kind==='back'?'Back from '+lv.days+' days off ('+formatDate(lv.from)+' to '+formatDate(lv.until)+')':'Time off coming up: '+formatDate(lv.from)+' to '+formatDate(lv.until)+' ('+lv.days+' days)')+'</div>');
+  if(c&&c.personal_mentions)out.push('<div style="font-size:12px">Mentioned: '+escHtml((c.personal_details||[]).join(', ')||'a personal matter')+' <span class="stat-foot">('+_sigDay(c.personal_last)+(c.personal_mentions>1?', '+c.personal_mentions+'x in 60 days':'')+')</span></div>');
+  return out.length?out.join(''):'<span class="stat-foot">None seen</span>';
+}
+function _riskLastRise(p){
+  const ds=[].concat(riseFormsFor(p),ninetyFormsFor(p)).map(f=>parseDate(f.meetingDate||f.submittedAt)).filter(d=>d&&d<=TODAY).sort((a,b)=>b-a);
+  return ds[0]||null;
+}
+function _riskEngageHtml(r){
+  const p=r.p, c=_riskSig(p), out=[];
+  if(riskSignalsState==='loading'||riskSignalsState==='idle')out.push('<div class="stat-foot">Calls and texts loading...</div>');
+  else if(c){
+    const un=c.unanswered_since_reach||0;
+    out.push('<div style="font-size:12px"'+(_riskQuiet(c)?' class="risk-hot"':'')+'>'+(c.last_reached?'Last reached '+_sigDay(c.last_reached):'Not reached in 90 days')+(un?', '+un+' unanswered tr'+(un===1?'y':'ies')+' since':'')+'</div>');
+    const inb=(c.calls_in||0)+(c.texts_in||0);
+    out.push('<div style="font-size:12px">'+(inb?inb+' call'+(inb===1?'':'s')+' or texts from them in 30 days':'No calls or texts from them in 30 days')+'</div>');
+    if(c.ce_calls>0)out.push('<div style="font-size:12px">Last MCE call '+_sigDay(c.last_ce_call)+'</div>');
+  } else if(riskSignalsState==='ok')out.push('<div class="stat-foot">No matched calls or texts in 30 days</div>');
+  const lr=_riskLastRise(p);
+  out.push('<div style="font-size:12px">'+(lr?'Last Rise meeting '+formatDate(lr)+' ('+Math.round((TODAY-lr)/604800000)+' wk ago)':'No Rise meeting on file')+'</div>');
+  if(refData){ const cut=new Date(TODAY); cut.setFullYear(cut.getFullYear()-1); const cs=cut.toLocaleDateString('en-CA');
+    const n=(refData.referrals||[]).filter(x=>namesMatch(x.caregiver,p.name)&&String(x.date||'')>=cs).length;
+    out.push('<div style="font-size:12px">'+(n?n+' referral'+(n===1?'':'s')+' in the last year':'No referrals in the last year')+'</div>'); }
+  if(c&&c.ci_id)out.push('<a href="'+CI_BASE+'/caregivers/'+encodeURIComponent(c.ci_id)+'" target="_blank" rel="noopener" style="font-size:11.5px;color:var(--blue-text)">Call Intelligence &#8599;</a>');
+  return out.join('');
+}
+// MCE check, stored in the shared flag-notes store: one record per caregiver per
+// week (ctx 'rv'+Monday yymmdd), notes = JSON {a:'yes'|'no'|null, plan, cats}.
+function _rvWeek(d){ const m=new Date(d||TODAY); m.setDate(m.getDate()-((m.getDay()+6)%7)); return m.toLocaleDateString('en-CA').slice(2).replace(/-/g,''); }
+function _rvRecs(id){
+  const out=[]; if(!flagNotes||!id)return out;
+  for(const k in flagNotes){ if(!k.startsWith('rv')||!k.endsWith(':'+id))continue;
+    try{ const r=flagNotes[k], j=JSON.parse(r.notes); out.push(Object.assign({wk:k.slice(2,8),at:r.at,by:r.by},j)); }catch(e){} }
+  return out.sort((a,b)=>String(b.at).localeCompare(String(a.at)));
+}
+function _rvLatest(id){ return _rvRecs(id)[0]||null; }
+function _rvRecent(rec){ return !!(rec&&rec.a&&(TODAY-new Date(rec.at))/86400000<=RISK_RULES.reviewDays); }
+const _riskRowById={};
+function _rvCellInner(r){
+  const p=r.p, id=p.viv&&p.viv.id; if(!id)return '';
+  const k=_dom(String(id)), recs=_rvRecs(id), cur=recs.find(x=>x.wk===_rvWeek())||null, last=recs[0]||null;
+  const btn=(val,lbl,col)=>'<button class="rm-btn o" style="padding:3px 11px;font-size:12px'+(cur&&cur.a===val?';background:var(--'+col+'-bg);color:var(--'+col+'-text);box-shadow:inset 0 0 0 1px var(--'+col+'-text)':'')+'" onclick="rvSave(\''+id+'\',\''+val+'\')">'+lbl+'</button>';
+  let h='<div class="ct" style="margin-bottom:4px">Is this caregiver at risk?</div><div style="display:flex;gap:6px;margin-bottom:6px">'+btn('yes','Yes','red')+btn('no','No','green')+'</div>'+
+    '<textarea id="rvp_'+k+'" rows="2" style="width:100%;min-width:170px;font-size:12px;font-family:inherit;padding:5px 7px;border:.5px solid var(--border2);border-radius:6px;background:var(--bg);color:var(--text)" placeholder="Action plan (what we agreed, who does what by when)">'+escHtml(cur&&cur.plan||'')+'</textarea>'+
+    '<div style="display:flex;gap:8px;align-items:center;margin-top:4px"><button class="rm-btn o" style="padding:3px 9px;font-size:11.5px" onclick="rvSave(\''+id+'\',null)">Save plan</button><span class="stat-foot" id="rvm_'+k+'">'+
+    (last?(last.a?(last.a==='yes'?'At risk':'Not at risk'):'Plan only')+' · '+formatDate(parseDate(String(last.at).slice(0,10)))+(last.by?' · '+escHtml(_firstName(last.by)):''):'Not reviewed yet')+'</span></div>';
+  const older=recs.filter(x=>x!==cur&&x.a).slice(cur?0:1,4);
+  if(older.length)h+='<div class="stat-foot" style="margin-top:3px">Earlier: '+older.map(x=>(x.a==='yes'?'Yes':'No')+' '+formatDate(parseDate(String(x.at).slice(0,10)))).join(', ')+'</div>';
+  const legacy=_fnRec('risk',p);
+  if(legacy)h+='<div class="stat-foot" style="margin-top:4px;white-space:normal" title="Note saved before the at-risk check existed">Note: '+escHtml(legacy.notes)+'</div>';
+  return h;
+}
+async function rvSave(id,answer){
+  const k=_dom(String(id)), ta=document.getElementById('rvp_'+k), msg=document.getElementById('rvm_'+k);
+  const ctx='rv'+_rvWeek(), cur=_rvRecs(id).find(x=>x.wk===_rvWeek())||null;
+  const a=answer||(cur&&cur.a)||null, plan=ta?ta.value.trim():(cur&&cur.plan||'');
+  const r=_riskRowById[id];
+  if(msg)msg.textContent='Saving...';
+  try{
+    const j=await _postJson('rise_flag_notes',{ctx,cgId:String(id),notes:JSON.stringify({a,plan,cats:r?[...r.cats]:[]})});
+    if(!flagNotes)flagNotes={}; if(j.rec)flagNotes[ctx+':'+id]=j.rec;
+    const cell=document.getElementById('rvc_'+k); if(cell&&r)cell.innerHTML=_rvCellInner(r);
+    _riskReviewSummary();
+  }catch(e){ if(msg)msg.textContent='Could not save: '+e.message; }
+}
+function _riskReviewSummary(){
+  const el=document.getElementById('riskReviewSum'); if(!el)return;
+  const ids=Object.keys(_riskRowById); let n=0,y=0;
+  ids.forEach(id=>{ const l=_rvLatest(id); if(_rvRecent(l)){ n++; if(l.a==='yes')y++; } });
+  el.innerHTML='<b>MCE check:</b> '+n+' of '+ids.length+' reviewed in the last 2 weeks'+(n?', '+y+' confirmed at risk':'')+'.';
 }
 function _riskUnhappyHtml(p){
   if(riskSignalsState!=='ok')return '';
@@ -4101,40 +4243,58 @@ function renderRisk(){
   if(cs&&cs.options.length!==RISK_ORDER.length+1) cs.innerHTML='<option value="">All reasons</option>'+RISK_ORDER.map(c=>'<option value="'+c+'">'+RISK_CATS[c].lbl+'</option>').join('');
   const mce=sel?sel.value:'', cat=(cs||{}).value||'';
   const st=(document.getElementById('riskState')||{}).value||'', sn=(document.getElementById('riskSince')||{}).value||'';
+  const rv=(document.getElementById('riskReview')||{}).value||'';
   let rows=spine.filter(p=>(!mce||p.manager===mce)&&(!st||cgStateAB(p)===st)).map(riskFor).filter(Boolean);
   if(sn==='new')rows=rows.filter(r=>r.since===1);
   else if(sn==='recent')rows=rows.filter(r=>r.since==null||r.since<=4);
   else if(sn==='long')rows=rows.filter(r=>r.since!=null&&r.since>4);
   const counts=RISK_ORDER.map(c=>[c,rows.filter(r=>r.cats.has(c)).length]);
-  const total=rows.length;
+  const tested=r=>RISK_TESTED.some(c=>r.cats.has(c));
   const perfOnly=r=>r.cats.size===1&&r.cats.has('performance');
-  const nPerfOnly=rows.filter(perfOnly).length;
+  const nTested=rows.filter(tested).length, nPerfOnly=rows.filter(perfOnly).length, nNew=rows.filter(r=>!tested(r)&&!perfOnly(r)).length;
   if(!(document.getElementById('riskPerfOnly')||{}).checked&&cat!=='performance')rows=rows.filter(r=>!perfOnly(r));
   if(cat)rows=rows.filter(r=>r.cats.has(cat));
+  if(rv){ rows=rows.filter(r=>{ const l=_rvLatest(r.p.viv&&r.p.viv.id); const rec=_rvRecent(l);
+    return rv==='todo'?!rec:(rec&&l.a===rv); }); }
   const rank=r=>Math.min(...[...r.cats].map(c=>RISK_ORDER.indexOf(c)));
   rows.sort((a,b)=>(rank(a)-rank(b))||(b.cats.size-a.cats.size)||String(a.p.name).localeCompare(String(b.p.name)));
   const cnt=document.getElementById('riskCount'); if(cnt)cnt.textContent=rows.length+' caregiver'+(rows.length===1?'':'s');
+  Object.keys(_riskRowById).forEach(k=>delete _riskRowById[k]);
+  rows.forEach(r=>{ if(r.p.viv&&r.p.viv.id)_riskRowById[r.p.viv.id]=r; });
   let h='<div class="card" style="padding:14px 16px;margin-bottom:12px;font-size:13px;line-height:1.55">'+
-    '<b>Caregivers showing the signs that came before past terminations.</b> '+(total-nPerfOnly)+' flagged on the tested hours signals'+(nPerfOnly?' (plus '+nPerfOnly+' with only a performance flag, behind the checkbox above)':'')+': '+
+    '<b>Caregivers showing the signs that come before a caregiver leaves.</b> '+nTested+' flagged on the tested hours signals, '+nNew+' more on the new signals only'+(nPerfOnly?' (plus '+nPerfOnly+' with only a performance flag, behind the checkbox above)':'')+': '+
     counts.map(([c,n])=>'<span class="bdg '+RISK_CATS[c].cls+'">'+RISK_CATS[c].lbl+' '+n+'</span>').join(' ')+
-    '<div class="stat-foot" style="margin-top:6px">Tested on 499 past terminations: no hours for 2 weeks came before "stopped communicating" exits (5.8x as likely); under half of desired hours for 3 weeks was the earliest warning, about 6 weeks before the last visit (about 3x); hours halving against their own recent average came before involuntary exits (about 2.5x). New hires (under 90 days) are twice as likely to leave. A flag is a reason to check in, not a verdict: most flagged caregivers stay. Performance flags are the Short List triggers and have not been tested against past exits yet. Caregivers on leave, or hired in the last 3 weeks, are left out. PRN caregivers are expected to pick up about once a month, so they show as Stopped working only after 5 weeks with no hours. In the calls and texts line, a last-minute ask (a visit starting within 12 hours of the ask) is counted on its own and not as an offer of work. An amber "Unhappy about hours" line under Why is from Caregiver Insights, and the "From calls and texts" line is from Call Intelligence for the last 30 days (asks for more hours are read from every recorded call and caregiver text). Both are context for the conversation and a chance for Scheduling to add hours. In our retest on past exits, neither predicted who left, so they never add anyone to the list or change who is flagged.'+(riskSignalsState==='error'?' Call Intelligence context is not available right now.':'')+'</div></div>';
-  if(!rows.length){ body.innerHTML=h+'<div class="empty-state"><div>No one on this list right now.</div></div>'; return; }
-  h+='<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Caregiver</th><th>Market</th><th>Why</th><th>Last 4 weeks</th><th>Suggested next step</th><th>Notes</th></tr></thead><tbody>';
+    '<div id="riskReviewSum" style="margin-top:6px"></div>'+
+    '<div class="stat-foot" style="margin-top:6px">Columns follow what matters most: <b>desired schedule</b> (hours, location, client match), <b>performance</b>, <b>personal events</b>, <b>engagement</b>. Use the MCE check in the last column in your 1:1s: answer "Is this caregiver at risk?" and write the action plan. Every answer is kept with the flags showing that day, so over time we learn which flags are right.</div>'+
+    '<details style="margin-top:6px"><summary class="stat-foot" style="cursor:pointer">How the flags work</summary><div class="stat-foot" style="margin-top:4px">'+
+    '<b>Tested on 499 past terminations:</b> no hours for 2 weeks came before "stopped communicating" exits (5.8x as likely); under half of desired hours for 3 weeks was the earliest warning, about 6 weeks before the last visit (about 3x); hours halving against their own recent average came before involuntary exits (about 2.5x). New hires (under 90 days) are twice as likely to leave. PRN caregivers show as Stopped working only after 5 weeks with no hours. '+
+    '<b>New signals (not tested yet, your answers will test them):</b> <i>Turning down work</i> is '+RISK_RULES.turnDownMin+' or more visits in 30 days they were expected to take, meaning within '+RISK_RULES.miles+' miles of home (straight line), inside their stated availability, and not last-minute, that they declined or did not answer. Visits farther away, outside availability, last-minute (starting within 12 hours of the ask) and mass texts are shown but never counted. Many texts do not say the visit time, so "availability unknown" is shown apart. '+
+    '<i>Personal event</i> is time off that ended in the last 6 weeks or starts in the next 30 days, or a personal or family matter they raised in a call, text or Rise form in the last 60 days. '+
+    '<i>Not responding</i> is '+RISK_RULES.quietTries+' or more calls or texts to them with no answer and no contact for '+RISK_RULES.quietDays+' days. '+
+    '<b>Performance</b> numbers are the last 4 weeks (notes, on time) and 30 days (complaints, call-outs, NCNS); red is below standard. The Performance flag itself is the Short List coaching triggers. '+
+    'Caregivers on leave now, or hired in the last 3 weeks, are left out. A flag is a reason to check in, not a verdict: most flagged caregivers stay.'+
+    (riskSignalsState==='error'?' Call Intelligence data is not available right now, so the new signals are missing.':'')+'</div></details></div>';
+  if(!rows.length){ body.innerHTML=h+'<div class="empty-state"><div>No one on this list right now.</div></div>'; _riskReviewSummary(); return; }
+  h+='<div class="tbl-wrap"><table class="tbl risk-tbl"><thead><tr><th>Caregiver</th><th>1. Desired schedule</th><th>2. Performance</th><th>3. Personal events</th><th>4. Engagement</th><th>Suggested next step</th><th>MCE check</th></tr></thead><tbody>';
   rows.forEach(r=>{
-    const p=r.p, key=String(p.key).replace(/'/g,"\\'"), cl=RISK_ORDER.filter(c=>r.cats.has(c));
-    const sinceTxt=r.since!=null?'<div class="stat-foot" style="margin-bottom:4px">'+(r.since===1?'New this week':'Flagged '+r.since+(r.since>=10?'+':'')+' weeks')+'</div>':'';
-    const why=sinceTxt+cl.map(c=>'<div style="margin-bottom:6px"><span class="bdg '+RISK_CATS[c].cls+'">'+RISK_CATS[c].lbl+'</span><div style="font-size:12px;margin-top:3px;white-space:normal">'+r.reasons.filter(x=>x.cat===c).slice(0,3).map(x=>escHtml(x.t)).join('<br>')+'</div></div>').join('');
+    const p=r.p, key=String(p.key).replace(/'/g,"\\'"), cl=RISK_ORDER.filter(c=>r.cats.has(c)), id=p.viv&&p.viv.id;
+    const sinceTxt=r.since!=null?'<div class="stat-foot">'+(r.since===1?'New this week':'Flagged '+r.since+(r.since>=10?'+':'')+' weeks')+'</div>':'';
+    const badges=cl.map(c=>'<span class="bdg '+RISK_CATS[c].cls+'" style="margin:2px 2px 0 0">'+RISK_CATS[c].lbl+'</span>').join('');
+    const perfWhy=r.reasons.filter(x=>x.cat==='performance').slice(0,3).map(x=>'<div class="stat-foot" style="margin-top:4px;white-space:normal">'+escHtml(x.t)+'</div>').join('');
     const next=cl.map(c=>'<div style="font-size:12px;white-space:normal;margin-bottom:6px"><b>'+RISK_CATS[c].lbl+':</b> '+escHtml(RISK_CATS[c].act)+'</div>').join('');
-    h+='<tr><td style="white-space:normal;max-width:190px"><span class="cg-link clickable" onclick="openCaregiver(\''+key+'\')" style="cursor:pointer;color:var(--blue-text);font-weight:600">'+escHtml(p.name)+'</span>'+
+    h+='<tr><td style="white-space:normal;min-width:150px;max-width:200px"><span class="cg-link clickable" onclick="openCaregiver(\''+key+'\')" style="cursor:pointer;color:var(--blue-text);font-weight:600">'+escHtml(p.name)+'</span>'+
       (r.isNew?' <span class="bdg bg-p" style="font-size:9px" title="Hired in the last 90 days: twice as likely to leave">New</span>':'')+
-      '<div class="stat-foot">'+escHtml(p.manager||'')+(r.tenure!=null?' · '+(r.tenure<365?Math.round(r.tenure/30)+' mo':(r.tenure/365).toFixed(1)+' yr')+' at Tribute':'')+'</div>'+_fnChip('risk',p)+'</td>'+
-      '<td>'+escHtml(p.market||'')+'</td>'+
-      '<td style="min-width:220px;max-width:320px">'+why+_riskUnhappyHtml(p)+_riskSignalsHtml(p)+'</td>'+
-      '<td style="font-size:12px;white-space:normal;max-width:130px">'+(r.hoursLine?escHtml(r.hoursLine):'<span class="stat-foot">no hours data</span>')+'</td>'+
-      '<td style="min-width:220px;max-width:320px">'+next+'</td>'+
-      _fnCell('risk',p)+'</tr>';
+      '<div class="stat-foot">'+escHtml(p.manager||'')+(r.tenure!=null?' · '+(r.tenure<365?Math.round(r.tenure/30)+' mo':(r.tenure/365).toFixed(1)+' yr')+' at Tribute':'')+(p.market?' · '+escHtml(p.market):'')+'</div>'+sinceTxt+
+      '<div style="margin-top:4px">'+badges+'</div></td>'+
+      '<td style="min-width:230px;max-width:330px;white-space:normal">'+_riskSchedHtml(r)+'</td>'+
+      '<td style="vertical-align:top">'+_riskPerfHtml(p)+perfWhy+'</td>'+
+      '<td style="min-width:130px;max-width:200px;white-space:normal">'+_riskEventHtml(r)+'</td>'+
+      '<td style="min-width:160px;max-width:220px;white-space:normal">'+_riskEngageHtml(r)+'</td>'+
+      '<td style="min-width:180px;max-width:240px">'+next+'</td>'+
+      '<td onclick="event.stopPropagation()" style="vertical-align:top;min-width:190px"><div id="rvc_'+_dom(String(id||''))+'">'+_rvCellInner(r)+'</div></td></tr>';
   });
   body.innerHTML=h+'</tbody></table></div>';
+  _riskReviewSummary();
 }
 
 // ── SHORT LIST — Charlotte's exact coaching criteria (Viv "Short List" tab) ──
@@ -5053,6 +5213,7 @@ async function loadReferrals(){
     refLoading=false; return;
   }
   refLoading=false; renderReferrals();
+  { const pr=document.getElementById('page-risk'); if(pr&&pr.style.display!=='none')renderRisk(); }   // At Risk engagement column shows referrals
   // If a caregiver profile is open, re-render it so its referrals box fills in.
   if(selectedKey && document.getElementById('page-dashboard') && document.getElementById('page-dashboard').style.display!=='none') renderCaregiver();
 }

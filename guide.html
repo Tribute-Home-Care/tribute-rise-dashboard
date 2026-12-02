@@ -119,6 +119,7 @@ mark{background:var(--orange-bg);color:inherit;border-radius:3px}
   <h2>What's new</h2>
   <p class="where">The latest changes to the dashboard, newest first.</p>
   <ol id="whatsnew">
+    <li><time>Dec 2, 2026</time><div><b>At Risk, rebuilt around Tory's list:</b> columns for desired schedule, performance (notes, on time, complaints, call-outs, NCNS), personal events and engagement; three new reasons (Turning down work within 20 miles and inside availability, Personal event, Not responding); and the <b>MCE check</b>, "Is this caregiver at risk?" with an action plan, for the every-other-Thursday 1:1s (Tory). <a class="open-tab" data-tab="risk">Go there →</a></div></li>
     <li><time>Dec 2, 2026</time><div><b>At Risk:</b> State and Flagged filters (new this week, last 4 weeks, ongoing), how long each flag has been showing, PRN caregivers flagged only after 5 weeks without hours, and offers split into inside or outside availability with last-minute asks counted separately (Khadijah, Tory, Jen). <a class="open-tab" data-tab="risk">Go there →</a></div></li>
     <li><time>Dec 2, 2026</time><div><b>Live or testing:</b> tabs still being tried out carry a small <b>Testing</b> tag (At Risk, Team usage, Caregiver Insights). Everything else is live and part of the daily work (Tory).</div></li>
     <li><time>Dec 2, 2026</time><div><b>This guide:</b> each What's new line has a <span class="ui">Go there</span> link that opens the tab it's about (Khadijah).</div></li>
@@ -562,37 +563,45 @@ mark{background:var(--orange-bg);color:inherit;border-radius:3px}
 </section>
 
 <!-- ═════════════════ AT RISK ═════════════════ -->
-<section id="g-risk" data-title="At Risk early warning stopped working short of hours">
+<section id="g-risk" data-title="At Risk early warning stopped working short of hours turning down work personal event not responding MCE check">
   <h2>At Risk <a class="open-tab" data-tab="risk">Open this tab →</a></h2>
-  <p class="where">Caregivers showing the signs that came before past terminations, with a suggested next step.</p>
-  <figure><img width="1400" height="1197" src="guide/img/risk.jpg" alt="At Risk" loading="lazy"><figcaption>Each caregiver's reasons, the last 4 weeks of hours, and the suggested next step.</figcaption></figure>
-  <p>The rules were tested on 499 past terminations. A flag is a reason to check in, not a verdict: most flagged caregivers stay.</p>
+  <p class="where">Caregivers showing the signs that come before a caregiver leaves, laid out the way Tory reviews them in MCE 1:1s, with a suggested next step and the MCE check.</p>
+  <figure><img width="1400" height="1197" src="guide/img/risk.jpg" alt="At Risk" loading="lazy"><figcaption>Each caregiver's reasons and the suggested next step. (Picture from before the Dec 2 column update.)</figcaption></figure>
+  <p>A flag is a reason to check in, not a verdict: most flagged caregivers stay.</p>
+  <h3>The columns, in order of what matters most</h3>
+  <ul>
+    <li><b>1. Desired schedule:</b> weekly hours against what they want, asks for more hours, and the visits they were offered. <b>Expected work</b> means visits within 20 miles of home (straight line), inside their stated availability, and not last-minute; the row shows how many they took and how many they turned down or never answered. Visits over 20 miles, outside availability, last-minute (starting within 12 hours of the ask) and mass texts are listed as <i>not counted</i>. Many texts don't say the visit time, so "near home, availability unknown" is shown on its own line. <b>Location</b> shows travel concerns they raised, and <b>Client match</b> shows client concerns they raised plus connection complaints or match fails in the last 60 days.</li>
+    <li><b>2. Performance:</b> visit notes and on time (last 4 weeks), complaints, call-outs and NCNS (last 30 days). Red is below standard: notes under 90%, on time under 80%, 2+ complaints or call-outs, any NCNS.</li>
+    <li><b>3. Personal events:</b> time off that ended in the last 6 weeks or starts in the next 30 days (from CAs on Leave), and personal or family matters they raised in a call, text or Rise form in the last 60 days. Only a short label is shown (for example "trip abroad", "own health"), never details.</li>
+    <li><b>4. Engagement:</b> when we last reached them and how many calls or texts have gone unanswered since, whether they've called or texted us in 30 days, the last MCE call, the last Rise meeting, and referrals in the last year.</li>
+    <li><b>MCE check:</b> answer <b>Is this caregiver at risk? Yes / No</b> and write the action plan, then <b>Save plan</b>. Answers are shared, show who answered and when, and keep the earlier answers. Each answer also saves which flags were showing that day, so over time we learn which flags MCEs confirm.</li>
+  </ul>
+  <h3>Reasons</h3>
   <table class="rules">
     <tr><th>Reason</th><th>Rule</th><th>Suggested next step</th></tr>
-    <tr><td><span class="chip c-red">Stopped working</span></td><td>0 hours (no visits, no PTO) the last 2 weeks, after having hours. PRN caregivers: 5 weeks, since they're expected to pick up about once a month</td><td>Call this week, then text, then a second try. Find out if they're on leave, unavailable or gone. If gone, file the termination now.</td></tr>
+    <tr><td><span class="chip c-red">Stopped working</span></td><td>0 hours (no visits, no PTO) the last 2 weeks, after having hours. PRN caregivers: 5 weeks, since they're expected to pick up about once a month</td><td>Call this week, then text, then a second try. Find out if they're on leave, temporarily unavailable, or gone.</td></tr>
     <tr><td><span class="chip c-blu">Short of hours</span></td><td>Under 50% of desired hours each of the last 3 weeks (client visits only; desired 8+ hours; never PRN)</td><td>Hours conversation with Scheduling: offer visits inside their availability, or reset desired hours in Viv.</td></tr>
     <tr><td><span class="chip c-pur">Hours dropped</span></td><td>Last 4 weeks at half or less of their own prior 8-week average (prior 10+ hours)</td><td>Ask what changed, check their SEs, then coach or find replacement visits.</td></tr>
+    <tr><td><span class="chip c-amb">Turning down work</span> <i>new</i></td><td>2 or more expected visits (within 20 miles, inside availability, not last-minute) turned down or not answered in 30 days</td><td>Ask why. Is their availability in Viv still right, or is it the client, travel or something personal? Update Viv so offers match.</td></tr>
+    <tr><td><span class="chip c-gry">Personal event</span> <i>new</i></td><td>Time off ended in the last 6 weeks or starts in the next 30 days, or a personal or family matter raised in the last 60 days</td><td>Check in personally and set the date of the next touchpoint. Caregivers often go quiet after a long trip or an illness.</td></tr>
+    <tr><td><span class="chip c-grn">Not responding</span> <i>new</i></td><td>3 or more calls or texts to them unanswered, and no contact for 3 weeks</td><td>Try another channel or person (an MCE call, then a text). If they've been coasting, set up a Rise meeting.</td></tr>
     <tr><td><span class="chip c-amb">Performance</span></td><td>Any Short List flag, or an active PIP or written warning</td><td>Coaching conversation on the standard flagged; consider a CareAcademy course.</td></tr>
   </table>
+  <p>The first three were tested on 499 past terminations. The three marked <i>new</i> come from Tory's list (Dec 2) and haven't been tested yet: the MCE check answers are how we'll test them. Performance flags are the Short List triggers.</p>
   <h3>Filters</h3>
   <ul>
     <li><b>Manager</b> and <b>State</b> (Massachusetts, Maryland, Illinois).</li>
     <li><b>Why</b>: one reason at a time.</li>
-    <li><b>Flagged</b>: <b>New this week</b>, <b>Started in the last 4 weeks</b>, or <b>Ongoing 4+ weeks</b>. Each row shows how long the Stopped working or Short of hours flag has been showing ("Flagged 3 weeks"). Hours dropped and performance flags have no start week, so they show under every choice except New this week.</li>
+    <li><b>Flagged</b>: <b>New this week</b>, <b>Started in the last 4 weeks</b>, or <b>Ongoing 4+ weeks</b>, based on how long the Stopped working or Short of hours flag has been showing.</li>
+    <li><b>MCE check</b>: <b>Not reviewed in the last 2 weeks</b> (your list for the next 1:1), <b>Confirmed at risk</b>, or <b>Said not at risk</b>.</li>
+    <li><b>Include performance-only flags</b> is off by default. Pick Performance under Why to see them anyway.</li>
   </ul>
   <ul>
     <li>A <b>Desired Hours SE</b> in the last 60 days adds "Asked for more hours" and can put someone on the list by itself.</li>
     <li>Left out: anyone currently on leave, and anyone hired in the last 3 weeks. The purple <span class="chip c-pur">New</span> tag marks the first 90 days.</li>
-    <li><b>Include performance-only flags</b> is off by default, because performance flags haven't been tested against past exits yet. Pick Performance under Why to see them anyway.</li>
-    <li><b>Last 4 weeks</b> shows weekly client hours against what they want, for example "10 / 8 / 4 / 3 of 20h wanted".</li>
-    <li><b>Notes:</b> click <b>add a note</b> to record when you addressed it. Notes are shared and show as "addressed [date] by [name]". A note doesn't remove anyone from the list.</li>
+    <li><b>Unhappy about hours</b> (amber, under Desired schedule): Caregiver Insights found them unhappy about their hours in the last 60 days. Context only; it never adds anyone to the list.</li>
+    <li>Notes saved before Dec 2 still show under the MCE check.</li>
   </ul>
-  <h3>Context lines (they never change who is flagged)</h3>
-  <ul>
-    <li><b>From calls and texts:</b> from Call Intelligence for the last 30 days: asks for more hours (read from every recorded call and text), visits offered (split into inside and outside their availability) and how many they took, declined or never answered, when we last reached them, unanswered tries. <b>Last-minute asks</b> (a visit starting within 12 hours of the ask, such as a same-day 7 AM fill) are counted on their own, not as offers of work, so a caregiver isn't shown as turning down work they were never really offered. <b>Call Intelligence ↗</b> opens their page there.</li>
-    <li><b>Unhappy about hours</b> (amber): Caregiver Insights found them unhappy about their hours in the last 60 days.</li>
-  </ul>
-  <p>Both are context for the conversation and a chance for Scheduling to add hours. In our retest neither predicted who left, so they never add anyone to the list.</p>
 </section>
 
 <!-- ═════════════════ DOCUSIGN ═════════════════ -->
