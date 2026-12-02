@@ -4044,7 +4044,10 @@ function riskFor(p){
   const sig=_riskSig(p), turned=_riskTurned(sig);
   if(turned>=RISK_RULES.turnDownMin){ cats.add('turning'); reasons.push({cat:'turning',t:turned+' expected visits not taken in 30 days'}); }
   const leave=_riskLeave(p);
-  if(leave||(sig&&sig.personal_mentions>0)){ cats.add('event'); reasons.push({cat:'event',t:leave?(leave.kind==='back'?'Back from time off':'Time off coming up'):'Raised a personal matter'}); }
+  // A serious personal matter flags only alongside another hours or engagement sign
+  // (or 2+ unanswered tries): on its own it is too common to act on (144 caregivers on 12/2).
+  const serious=_riskSerious(sig), otherSign=[...cats].some(c=>c!=='performance')||_riskQuiet(sig)||((sig&&sig.unanswered_since_reach)||0)>=2;
+  if(leave||(serious.length&&otherSign)){ cats.add('event'); reasons.push({cat:'event',t:leave?(leave.kind==='back'?'Back from time off':'Time off coming up'):'Raised a serious personal matter'}); }
   if(_riskQuiet(sig)){ cats.add('quiet'); reasons.push({cat:'quiet',t:(sig.unanswered_since_reach||0)+' unanswered tries'}); }
   if(!cats.size)return null;
   const hoursLine=care.length>=4?care.slice(-4).map(h=>Math.round(h)).join(' / ')+(desired?' of '+Math.round(desired)+'h wanted':'h'):null;
@@ -4090,6 +4093,11 @@ function _riskLeave(p){
   if(f>TODAY&&(f-TODAY)/86400000<=RISK_RULES.leaveAheadDays)return {kind:'ahead',from:f,until:u,days};
   return null;
 }
+// Serious personal matters only (Tory 12/2: a long trip abroad, a family member
+// sick, or getting sick themselves). Childcare, school, housing and the like are
+// left out: on the 12/2 data 175 caregivers had some personal mention in 60 days.
+const RISK_EVENT_RE=/health|\bill\b|illness|sick|surgery|hospital|injur|medical|death|died|loss|passed|passing|funeral|emergenc|bereave|grie|travel|trip|vacation|abroad|out of (the )?country|overseas|pregnan|maternity|baby|recover|caring for/i;
+function _riskSerious(c){ return c?(c.personal_details||[]).filter(d=>RISK_EVENT_RE.test(d)):[]; }
 function _riskTurned(c){ if(!c||c.offers_expected==null)return 0; return Math.max(0,(c.offers_expected||0)-(c.offers_expected_accepted||0)); }
 function _riskQuiet(c){
   if(!c)return false;
@@ -4143,7 +4151,8 @@ function _riskSchedHtml(r){
   }
   if(c&&c.travel_mentions)out.push('<div style="font-size:12px"><b>Location:</b> '+escHtml((c.travel_details||[]).join(', ')||'raised travel')+' <span class="stat-foot">('+_sigDay(c.travel_last)+')</span></div>');
   const conn=perfExcWindow(p.viv||{},60).connection;
-  const cl=[]; if(c&&c.client_mentions)cl.push(escHtml((c.client_details||[]).join(', ')||'raised a client concern')+' <span class="stat-foot">('+_sigDay(c.client_last)+')</span>');
+  const cd=c?(c.client_details||[]).filter(d=>!/coworker/i.test(d)):[];
+  const cl=[]; if(cd.length)cl.push(escHtml(cd.join(', '))+' <span class="stat-foot">('+_sigDay(c.client_last)+')</span>');
   if(conn)cl.push(conn+' connection complaint'+(conn===1?'':'s')+' or match fail'+(conn===1?'':'s')+' in 60 days');
   if(cl.length)out.push('<div style="font-size:12px"><b>Client match:</b> '+cl.join('; ')+'</div>');
   return out.join('')+_riskUnhappyHtml(p);
@@ -4151,7 +4160,8 @@ function _riskSchedHtml(r){
 function _riskEventHtml(r){
   const c=_riskSig(r.p), out=[], lv=r.leave;
   if(lv)out.push('<div style="font-size:12px">'+(lv.kind==='back'?'Back from '+lv.days+' days off ('+formatDate(lv.from)+' to '+formatDate(lv.until)+')':'Time off coming up: '+formatDate(lv.from)+' to '+formatDate(lv.until)+' ('+lv.days+' days)')+'</div>');
-  if(c&&c.personal_mentions)out.push('<div style="font-size:12px">Mentioned: '+escHtml((c.personal_details||[]).join(', ')||'a personal matter')+' <span class="stat-foot">('+_sigDay(c.personal_last)+(c.personal_mentions>1?', '+c.personal_mentions+'x in 60 days':'')+')</span></div>');
+  const ser=_riskSerious(c);
+  if(ser.length)out.push('<div style="font-size:12px">Mentioned: '+escHtml(ser.join(', '))+' <span class="stat-foot">(last personal mention '+_sigDay(c.personal_last)+')</span></div>');
   return out.length?out.join(''):'<span class="stat-foot">None seen</span>';
 }
 function _riskLastRise(p){
@@ -4269,7 +4279,7 @@ function renderRisk(){
     '<details style="margin-top:6px"><summary class="stat-foot" style="cursor:pointer">How the flags work</summary><div class="stat-foot" style="margin-top:4px">'+
     '<b>Tested on 499 past terminations:</b> no hours for 2 weeks came before "stopped communicating" exits (5.8x as likely); under half of desired hours for 3 weeks was the earliest warning, about 6 weeks before the last visit (about 3x); hours halving against their own recent average came before involuntary exits (about 2.5x). New hires (under 90 days) are twice as likely to leave. PRN caregivers show as Stopped working only after 5 weeks with no hours. '+
     '<b>New signals (not tested yet, your answers will test them):</b> <i>Turning down work</i> is '+RISK_RULES.turnDownMin+' or more visits in 30 days they were expected to take, meaning within '+RISK_RULES.miles+' miles of home (straight line), inside their stated availability, and not last-minute, that they declined or did not answer. Visits farther away, outside availability, last-minute (starting within 12 hours of the ask) and mass texts are shown but never counted. Many texts do not say the visit time, so "availability unknown" is shown apart. '+
-    '<i>Personal event</i> is time off that ended in the last 6 weeks or starts in the next 30 days, or a personal or family matter they raised in a call, text or Rise form in the last 60 days. '+
+    '<i>Personal event</i> is time off that ended in the last 6 weeks or starts in the next 30 days, or a serious personal matter (illness, a death or emergency in the family, a long trip) they raised in a call, text or Rise form in the last 60 days together with another sign (an hours flag, or 2+ unanswered tries). '+
     '<i>Not responding</i> is '+RISK_RULES.quietTries+' or more calls or texts to them with no answer and no contact for '+RISK_RULES.quietDays+' days. '+
     '<b>Performance</b> numbers are the last 4 weeks (notes, on time) and 30 days (complaints, call-outs, NCNS); red is below standard. The Performance flag itself is the Short List coaching triggers. '+
     'Caregivers on leave now, or hired in the last 3 weeks, are left out. A flag is a reason to check in, not a verdict: most flagged caregivers stay.'+
