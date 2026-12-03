@@ -2735,7 +2735,7 @@ function switchTab(tab,push){
 // ── GUIDE (Khadijah 12/1): the in-app User Guide, guide.html in this repo. The
 // "?" button opens it at the section for the tab you were on. guide.html must be
 // updated with every user-visible change (see CLAUDE.md, tools/check-guide.js).
-const GUIDE_V='2026-12-02f';
+const GUIDE_V='2026-12-03a';
 let _guideFor='tracker';
 function openGuide(section){
   // "?" opens the section for the tab you are on; the Guide tab opens at the top.
@@ -4183,7 +4183,7 @@ function riskFor(p){
   // (or 2+ unanswered tries): on its own it is too common to act on (144 caregivers on 12/2).
   const serious=_riskSerious(sig), otherSign=[...cats].some(c=>c!=='performance')||_riskQuiet(sig)||((sig&&sig.unanswered_since_reach)||0)>=2;
   if(leave||(serious.length&&otherSign)){ cats.add('event'); reasons.push({cat:'event',t:leave?(leave.kind==='noreturn'?'On leave with no return date':'Not back after time off'):'Raised a serious personal matter'}); }
-  if(_riskQuiet(sig)){ cats.add('quiet'); reasons.push({cat:'quiet',t:(sig.unanswered_since_reach||0)+' unanswered tries'}); }
+  if(_riskQuiet(sig)){ cats.add('quiet'); reasons.push({cat:'quiet',t:_riskTries(sig)+' to them unanswered'}); }
   if(!cats.size)return null;
   const hoursLine=care.length>=4?care.slice(-4).map(h=>Math.round(h)).join(' / ')+(desired?' of '+Math.round(desired)+'h wanted':'h'):null;
   return {p,cats,reasons,hoursLine,tenure,since,prn,leave,isNew:tenure!=null&&tenure<RISK_RULES.newDays};
@@ -4241,6 +4241,12 @@ function _riskLeave(p){
 const RISK_EVENT_RE=/health|\bill\b|illness|sick|surgery|hospital|injur|medical|death|died|loss|passed|passing|funeral|emergenc|bereave|grie|travel|trip|vacation|abroad|out of (the )?country|overseas|pregnan|maternity|baby|recover|caring for/i;
 function _riskSerious(c){ return c?(c.personal_details||[]).filter(d=>RISK_EVENT_RE.test(d)):[]; }
 function _riskTurned(c){ if(!c||c.offers_expected==null)return 0; return Math.max(0,(c.offers_expected||0)-(c.offers_expected_accepted||0)); }
+// "3 calls and 5 texts to them unanswered": calls that didn't connect and one-to-one texts
+// (mass texts, even ones Viv doesn't flag as bulk, are left out; Tory 12/3).
+function _riskTries(c){ const n=c.unanswered_calls_since_reach||0, t=c.unanswered_texts_since_reach||0, parts=[];
+  if(n)parts.push(n+' call'+(n===1?'':'s')); if(t)parts.push(t+' text'+(t===1?'':'s'));
+  if(!parts.length&&(c.unanswered_since_reach||0))parts.push(c.unanswered_since_reach+' tr'+(c.unanswered_since_reach===1?'y':'ies'));
+  return parts.join(' and '); }
 function _riskQuiet(c){
   if(!c)return false;
   const un=c.unanswered_since_reach||0; if(un<RISK_RULES.quietTries)return false;
@@ -4268,7 +4274,7 @@ function _riskEngageHtml(r){
   if(riskSignalsState==='loading'||riskSignalsState==='idle')out.push('<div class="stat-foot">Calls and texts loading...</div>');
   else if(c){
     const un=c.unanswered_since_reach||0;
-    out.push('<div style="font-size:12px"'+(_riskQuiet(c)?' class="risk-hot"':'')+'>'+(c.last_reached?'Last reached '+_sigDay(c.last_reached):'Not reached in 90 days')+(un?', '+un+' unanswered tr'+(un===1?'y':'ies')+' since':'')+'</div>');
+    out.push('<div style="font-size:12px"'+(_riskQuiet(c)?' class="risk-hot"':'')+'>'+(c.last_reached?'Last reached '+_sigDay(c.last_reached):'Not reached in 90 days')+(un?'; '+_riskTries(c)+' to them unanswered'+' since':'')+'</div>');
     const inb=(c.calls_in||0)+(c.texts_in||0);
     out.push('<div style="font-size:12px">'+(inb?inb+' call'+(inb===1?'':'s')+' or texts from them in 30 days':'No calls or texts from them in 30 days')+'</div>');
     if(c.ce_calls>0)out.push('<div style="font-size:12px">Last MCE call '+_sigDay(c.last_ce_call)+'</div>');
@@ -4331,7 +4337,7 @@ function _rxContact(r){
   const c=_riskSig(r.p);
   if(!c)return {t:riskSignalsState==='ok'?'No calls or texts in 30 days':(riskSignalsState==='error'?'':'Calls and texts loading...'),hot:false};
   const un=c.unanswered_since_reach||0;
-  return {t:(c.last_reached?'Last reached '+_sigDay(c.last_reached):'Not reached in 90 days')+(un?', '+un+' unanswered tr'+(un===1?'y':'ies')+' since':''),hot:_riskQuiet(c)};
+  return {t:(c.last_reached?'Last reached '+_sigDay(c.last_reached):'Not reached in 90 days')+(un?'; '+_riskTries(c)+' to them unanswered since':''),hot:_riskQuiet(c)};
 }
 function _rxStatus(id){ const l=_rvLatest(id), rec=_rvRecent(l); return rec?{cls:l.a,t:l.a==='yes'?'At risk':'Not at risk'}:{cls:'',t:'Not reviewed'}; }
 function _riskReviewSummary(){}   // the ring in the hero card replaces the old summary line
