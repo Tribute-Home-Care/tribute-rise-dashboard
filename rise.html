@@ -2735,7 +2735,7 @@ function switchTab(tab,push){
 // ── GUIDE (Khadijah 12/1): the in-app User Guide, guide.html in this repo. The
 // "?" button opens it at the section for the tab you were on. guide.html must be
 // updated with every user-visible change (see CLAUDE.md, tools/check-guide.js).
-const GUIDE_V='2026-12-03a';
+const GUIDE_V='2026-12-03b';
 let _guideFor='tracker';
 function openGuide(section){
   // "?" opens the section for the tab you are on; the Guide tab opens at the top.
@@ -4416,7 +4416,7 @@ function renderRisk(){
       (list.length>RX.limit?'<button class="rx-more" onclick="rxMore()">Show '+Math.min(40,list.length-RX.limit)+' more of '+(list.length-RX.limit)+' remaining</button>':'')+'</div>'+
     '<details class="rx-method"><summary>How the flags work</summary><div>'+
       '<p><b>Tested on 499 past terminations.</b> Stopped working (no hours for 2 weeks; PRN caregivers 5 weeks) came before "stopped communicating" exits, 5.8x as likely. Short of hours (under half of desired hours each of the last 3 weeks) was the earliest warning, about 6 weeks before the last visit. Hours dropped (last 4 weeks at half their own prior 8-week average) came before involuntary exits. New hires are twice as likely to leave.</p>'+
-      '<p><b>New, not tested yet; the MCE check answers will test them.</b> Turning down work: '+RISK_RULES.turnDownMin+' or more visits in 30 days within '+RISK_RULES.miles+' miles of home (straight line), inside their availability and not last-minute, turned down or not answered. Visits farther away, outside availability, last-minute (within 12 hours) and mass texts are never counted. Personal event: not back at work 2 weeks after time off ended, on leave with no return date, or a serious personal matter (illness, a death or emergency in the family, a long trip) together with another sign. Time off with a set return date is not flagged. Not responding: '+RISK_RULES.quietTries+' or more calls or texts unanswered and no contact for '+RISK_RULES.quietDays+' days.</p>'+
+      '<p><b>New, not tested yet; the MCE check answers will test them.</b> Turning down work: '+RISK_RULES.turnDownMin+' or more visits in 30 days within the travel limit they gave at hire (or '+RISK_RULES.miles+' miles straight line if they never gave one), inside their availability and not last-minute, turned down or not answered. Visits farther away, outside availability, last-minute (within 12 hours) and mass texts are never counted. Personal event: not back at work 2 weeks after time off ended, on leave with no return date, or a serious personal matter (illness, a death or emergency in the family, a long trip) together with another sign. Time off with a set return date is not flagged. Not responding: '+RISK_RULES.quietTries+' or more calls or texts unanswered and no contact for '+RISK_RULES.quietDays+' days.</p>'+
       '<p><b>Performance</b> is the Short List coaching triggers; the drawer shows visit notes and on time (last 4 weeks) and complaints, call-outs and NCNS (last 30 days), red when below standard.</p>'+
       '<p><b>Priority</b> order puts Stopped working first, then the other hours and engagement reasons, new hires and caregivers new this week. Caregivers on leave now, or hired in the last 3 weeks, are left out.'+(riskSignalsState==='error'?' Call Intelligence data is not available right now, so the new signals are missing.':'')+'</p></div></details>'+
   _riskLearnHtml()+'</div>';
@@ -4574,6 +4574,9 @@ function _rxPerfSec(r){
   return '<div class="rx-kpis">'+k(pct(x.notes),'Visit notes',x.notes!=null&&x.notes<.9,'Visit notes completed, last 4 weeks')+k(pct(x.ot),'On time',x.ot!=null&&x.ot<.8,'Checked in on time, last 4 weeks')+
     k(x.complaints,'Complaints',x.complaints>=2,'Client complaints, last 30 days')+k(x.callouts,'Call-outs',x.callouts>=2,'Call-outs, last 30 days')+k(x.ncns,'NCNS',x.ncns>=1,'No call, no shows, last 30 days')+'</div>'+why;
 }
+// Their own travel limit from the hiring form (Tory 12/3), else the flat 20 miles.
+function _rxReach(c){ if(c&&c.travel_limit_minutes)return 'within their '+c.travel_limit_minutes+' min'; if(c&&c.travel_limit_miles)return 'within their '+c.travel_limit_miles+' mi'; return 'within '+RISK_RULES.miles+' mi'; }
+function _rxBeyond(c){ if(c&&c.travel_limit_minutes)return 'beyond their '+c.travel_limit_minutes+' min'; if(c&&c.travel_limit_miles)return 'beyond their '+c.travel_limit_miles+' mi'; return 'over '+RISK_RULES.miles+' mi'; }
 function _rxSchedSec(r){
   const p=r.p, c=_riskSig(p), {h,want}=_rxHours(p), out=[];
   if(h.length){ const mx=Math.max(want,...h,1), H=96, n=h.length;
@@ -4583,11 +4586,12 @@ function _rxSchedSec(r){
   if(c&&c.hour_asks>0)out.push('<p>Asked for more hours '+c.hour_asks+'x in 30 days</p>');
   if(c&&c.offers_expected!=null){
     const t=_riskTurned(c);
-    if(c.offers_expected)out.push('<p'+(t>=RISK_RULES.turnDownMin?' class="hot"':'')+'><b>Expected work</b> (within '+RISK_RULES.miles+' mi, inside availability): offered '+c.offers_expected+', took '+(c.offers_expected_accepted||0)+(t?', turned down or no answer '+t:'')+'</p>');
+    if(c.offers_expected)out.push('<p'+(t>=RISK_RULES.turnDownMin?' class="hot"':'')+'><b>Expected work</b> ('+_rxReach(c)+', inside availability): offered '+c.offers_expected+', took '+(c.offers_expected_accepted||0)+(t?', turned down or no answer '+t:'')+'</p>');
     if(c.offers_near_unknown)out.push('<p>Near home, availability unknown: '+c.offers_near_unknown+(c.offers_near_unknown_declined?' (declined '+c.offers_near_unknown_declined+')':'')+'</p>');
-    const nc=[]; if(c.offers_far)nc.push(c.offers_far+' over '+RISK_RULES.miles+' mi'); if(c.offers_direct_outside)nc.push(c.offers_direct_outside+' outside availability'); if(c.offers_last_minute)nc.push(c.offers_last_minute+' last-minute'); if(c.offers_mass)nc.push(c.offers_mass+' mass text'+(c.offers_mass===1?'':'s'));
+    const nc=[]; if(c.offers_far)nc.push(c.offers_far+' '+_rxBeyond(c)); if(c.offers_direct_outside)nc.push(c.offers_direct_outside+' outside availability'); if(c.offers_last_minute)nc.push(c.offers_last_minute+' last-minute'); if(c.offers_mass)nc.push(c.offers_mass+' mass text'+(c.offers_mass===1?'':'s'));
     if(nc.length)out.push('<p class="sub">Not counted: '+nc.join(', ')+'</p>');
   }
+  if(c&&(c.travel_limit_minutes||c.travel_limit_miles))out.push('<p><b>Will travel:</b> up to '+(c.travel_limit_minutes?c.travel_limit_minutes+' minutes':c.travel_limit_miles+' miles')+(c.travel_mode?' ('+({drive:'drives',transit:'public transit',rideshare:'Uber or Lyft'}[c.travel_mode]||c.travel_mode)+')':'')+' <span class="sub">(said at hire)</span></p>');
   if(c&&c.travel_mentions)out.push('<p><b>Location:</b> '+escHtml((c.travel_details||[]).join(', ')||'raised travel')+' <span class="sub">('+_sigDay(c.travel_last)+')</span></p>');
   const conn=perfExcWindow(p.viv||{},60).connection, cd=c?(c.client_details||[]).filter(d=>!/coworker/i.test(d)):[], cl=[];
   if(cd.length)cl.push(escHtml(cd.join(', '))+' <span class="sub">('+_sigDay(c.client_last)+')</span>');
