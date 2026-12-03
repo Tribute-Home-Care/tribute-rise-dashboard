@@ -157,12 +157,15 @@ body{font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;backgroun
 .rx-sec .sub{color:var(--rx-ink3);font-size:12px}
 .rx-eng div{font-size:13.5px!important;margin-bottom:6px}
 .rx-eng .risk-hot{color:var(--rx-hot)}
-.rx-big{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;align-items:end;height:120px;margin:26px 0 12px;position:relative}
+.rx-big{margin:22px 0 14px}
+.rx-big .rx-plot{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;align-items:end;position:relative}
 .rx-big .col{display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-align:center}
 .rx-big .bar{background:var(--rx-barc);border-radius:6px 6px 2px 2px}.rx-big .bar.last{background:var(--rx-ink)}
 .rx-big .bar.z{background:repeating-linear-gradient(45deg,var(--rx-zero) 0 3px,transparent 3px 6px);border:1px solid var(--rx-zb);height:6px}
-.rx-big .v{font-size:12px;font-weight:600;margin-bottom:4px}.rx-big .w{font-size:11px;color:var(--rx-ink3);margin-top:6px}
-.rx-big .goal{position:absolute;left:0;right:0;border-top:1.5px dashed var(--rx-accent)}.rx-big .goal span{position:absolute;right:0;top:-18px;font-size:11px;color:var(--rx-accent);font-weight:600}
+.rx-big .v{font-size:12px;font-weight:600;margin-bottom:4px;line-height:14px;position:relative;z-index:3;align-self:center;padding:0 4px;border-radius:4px;background:var(--rx-card)}
+.rx-big .rx-legend{display:flex;justify-content:flex-end;align-items:center;gap:6px;font-size:11px;font-weight:600;color:var(--rx-accent);margin:-6px 0 6px}.rx-big .rx-legend .dash{width:18px;border-top:1.5px dashed var(--rx-accent)}
+.rx-big .rx-wks{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:6px;text-align:center;font-size:11px;color:var(--rx-ink3)}
+.rx-big .goal{position:absolute;left:0;right:0;border-top:1.5px dashed var(--rx-accent);z-index:2;pointer-events:none}.rx-big .goal span{position:absolute;right:0;top:-18px;font-size:11px;color:var(--rx-accent);font-weight:600}
 .rx-kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
 .rx-kpis div{background:var(--rx-soft);border-radius:12px;padding:10px 8px;text-align:center}.rx-kpis b{display:block;font-size:20px;font-weight:700}.rx-kpis span{font-size:11px;color:var(--rx-ink3)}.rx-kpis .bad b{color:var(--rx-hot)}
 .rx-note{background:var(--amber-bg);border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.5;color:var(--amber-text);margin-top:8px}
@@ -4587,8 +4590,13 @@ function _rxBeyond(c){ if(c&&c.travel_limit_minutes)return 'beyond their '+c.tra
 function _rxSchedSec(r){
   const p=r.p, c=_riskSig(p), {h,want}=_rxHours(p), out=[];
   if(h.length){ const mx=Math.max(want,...h,1), H=96, n=h.length;
-    out.push('<div class="rx-big">'+(want?'<div class="goal" style="bottom:'+(22+want/mx*H)+'px"><span>Wants '+want+'h</span></div>':'')+
-      h.map((x,k)=>'<div class="col"><div class="v">'+x+'h</div><div class="bar'+(x===0?' z':'')+(k===n-1&&x>0?' last':'')+'"'+(x>0?' style="height:'+(x/mx*H)+'px"':'')+'></div><div class="w">'+(k===n-1?'This wk':(n-1-k)+' wk ago')+'</div></div>').join('')+'</div>'); }
+    // Bars live in a fixed plot area (value labels fit above the tallest bar), the
+    // week labels in their own row below, and the "wants" line is measured inside the
+    // plot area, so nothing overflows into the text underneath (12/3).
+    out.push('<div class="rx-big">'+(want?'<div class="rx-legend"><span class="dash"></span>Wants '+want+'h a week</div>':'')+'<div class="rx-plot" style="height:'+(H+20)+'px">'+
+      (want?'<div class="goal" style="bottom:'+(want/mx*H)+'px"></div>':'')+
+      h.map((x,k)=>'<div class="col"><div class="v">'+x+'h</div><div class="bar'+(x===0?' z':'')+(k===n-1&&x>0?' last':'')+'"'+(x>0?' style="height:'+Math.max(2,x/mx*H)+'px"':'')+'></div></div>').join('')+
+      '</div><div class="rx-wks">'+h.map((x,k)=>'<div>'+(k===n-1?'This wk':(n-1-k)+' wk ago')+'</div>').join('')+'</div></div>'); }
   r.reasons.filter(x=>['stopped','hours','dropped'].includes(x.cat)).forEach(x=>out.push('<p>'+escHtml(x.t)+'</p>'));
   if(c&&c.hour_asks>0)out.push('<p>Asked for more hours '+c.hour_asks+'x in 30 days</p>');
   if(c&&c.offers_expected!=null){
