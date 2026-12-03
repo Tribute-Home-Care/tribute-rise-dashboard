@@ -930,6 +930,9 @@ const FORTY_FIVE_DAY_FORMS=new Set([10136,10138,10140]); // MA / MD / CHI 45-day
 const NINETY_RULE_HIRE_CUTOFF=new Date('2025-07-01T12:00:00');
 
 const TODAY=new Date(); TODAY.setHours(0,0,0,0);
+// End of today: a meeting dated today has happened (parseDate puts dates at noon, so
+// comparing with TODAY itself left same-day meetings "overdue" until tomorrow; 12/3).
+const TODAY_END=new Date(TODAY.getTime()+86400000-1);
 const in30=new Date(TODAY); in30.setDate(in30.getDate()+30);
 const in6m=new Date(TODAY); in6m.setMonth(in6m.getMonth()+6);
 
@@ -1108,7 +1111,11 @@ async function _applyViv(){
   // A Rise / 90-day form submitted 120+ days after its own Meeting Date carries a
   // stale prefilled date (Shaina 10/22: Remy Muyanja's August meeting was filed
   // with February's date). Treat the submission date as the meeting date.
-  try{ ['rise','early'].forEach(k=>((viv.forms||{})[k]||[]).forEach(f=>{ const md=parseDate(f.meetingDate), sd=parseDate(f.submittedAt); if(md&&sd&&(sd-md)>120*86400000){ f.meetingDateRaw=f.meetingDate; f.meetingDate=sd.toLocaleDateString('en-CA'); f.dateCorrected=true; } })); }catch(e){}
+  // A submitted form can't describe a meeting after it was submitted either (Shanaye
+  // 12/3: Shenise Williams' 45-day form, submitted 12/1, says 12/21, most likely the
+  // next meeting's date). Use the submission date for that too.
+  try{ ['rise','early'].forEach(k=>((viv.forms||{})[k]||[]).forEach(f=>{ const md=parseDate(f.meetingDate), sd=parseDate(f.submittedAt);
+    if(md&&sd&&((sd-md)>120*86400000||(f.submitted&&(md-sd)>86400000))){ f.meetingDateRaw=f.meetingDate; f.meetingDate=sd.toLocaleDateString('en-CA'); f.dateCorrected=true; } })); }catch(e){}
   buildSpine(); await ensureCurrentUser(); updateMyTeamBanner(); setupPreviewMce(); buildManagerFilter(); buildSearchIndex(); renderTracker(); renderLiveChips();
   if(selectedKey)renderCaregiver();
 }
@@ -1477,7 +1484,7 @@ function generateDueDates(hireDate){
 function getActiveDueDate(hireDate,riseRows){
   const dueDates=generateDueDates(hireDate);
   if(!dueDates.length)return null;
-  const meetings=riseRows.map(r=>parseDate(r.meetingDate)).filter(d=>d&&d<=TODAY).sort((a,b)=>b-a);
+  const meetings=riseRows.map(r=>parseDate(r.meetingDate)).filter(d=>d&&d<=TODAY_END).sort((a,b)=>b-a);
   const latestMeeting=meetings.length?meetings[0]:null;
   if(!latestMeeting){
     const pastDues=dueDates.filter(d=>d<=TODAY);
@@ -1650,9 +1657,9 @@ function renderTracker(){
     if(!hireDate)return;
     // First meeting for recent hires is the 90-day: due at hire+90 (overdue
     // until the 90-day form is submitted), then the 6-month cycle takes over.
-    const ninetyDone=ninetyRows.some(r=>{const d=parseDate(r.meetingDate||r.submittedAt);return d&&d<=TODAY;});
-    const riseDone=riseRows.some(r=>{const d=parseDate(r.meetingDate);return d&&d<=TODAY;});
-    const fortyFiveDone=fortyFiveRows.some(r=>{const d=parseDate(r.meetingDate||r.submittedAt);return d&&d<=TODAY;});
+    const ninetyDone=ninetyRows.some(r=>{const d=parseDate(r.meetingDate||r.submittedAt);return d&&d<=TODAY_END;});
+    const riseDone=riseRows.some(r=>{const d=parseDate(r.meetingDate);return d&&d<=TODAY_END;});
+    const fortyFiveDone=fortyFiveRows.some(r=>{const d=parseDate(r.meetingDate||r.submittedAt);return d&&d<=TODAY_END;});
     const tenure=Math.round((TODAY-hireDate)/86400000);
     // Meeting cadence (Dova): 45-day -> 90-day -> recurring 6-month "Rise". The
     // active due date AND the cycle tag reflect the NEXT meeting owed, from what's
@@ -1703,7 +1710,7 @@ function renderTracker(){
 
     // Completed Rise meeting dates (YYYY-MM-DD) — used to auto-clear a typed
     // "next meeting" once the form for that date is entered in Viv.
-    const riseMeetingDates=riseRows.map(r=>{const d=parseDate(r.meetingDate);return d&&d<=TODAY?d.toLocaleDateString('en-CA'):null;}).filter(Boolean);
+    const riseMeetingDates=riseRows.map(r=>{const d=parseDate(r.meetingDate);return d&&d<=TODAY_END?d.toLocaleDateString('en-CA'):null;}).filter(Boolean);
     rows.push({p,hireDate,activeDueDate,daysUntil,dueKind,segment,notes,nextMeeting,riseMeetingDates,cycleTag,cycleCls,skipCgId,skippedTo});
   });
   // Effective "next meeting" per row = the MCE-typed value (durable trackerNotes)
@@ -2735,7 +2742,7 @@ function switchTab(tab,push){
 // ── GUIDE (Khadijah 12/1): the in-app User Guide, guide.html in this repo. The
 // "?" button opens it at the section for the tab you were on. guide.html must be
 // updated with every user-visible change (see CLAUDE.md, tools/check-guide.js).
-const GUIDE_V='2026-12-03b';
+const GUIDE_V='2026-12-03c';
 let _guideFor='tracker';
 function openGuide(section){
   // "?" opens the section for the tab you are on; the Guide tab opens at the top.
@@ -4266,7 +4273,7 @@ function _riskPerf(p){
   return {ot:ck.checked?ck.onTime/ck.checked:null, otN:ck.checked, notes:nt.total?nt.success/nt.total:null, notesN:nt.total, complaints, callouts, ncns};
 }
 function _riskLastRise(p){
-  const ds=[].concat(riseFormsFor(p),ninetyFormsFor(p)).map(f=>parseDate(f.meetingDate||f.submittedAt)).filter(d=>d&&d<=TODAY).sort((a,b)=>b-a);
+  const ds=[].concat(riseFormsFor(p),ninetyFormsFor(p)).map(f=>parseDate(f.meetingDate||f.submittedAt)).filter(d=>d&&d<=TODAY_END).sort((a,b)=>b-a);
   return ds[0]||null;
 }
 function _riskEngageHtml(r){
@@ -5638,9 +5645,9 @@ function meetingDueFor(p){
   const riseRows=riseFormsFor(p), ninetyRows=ninetyFormsFor(p);
   const hireDate=p.hireDate||firstFormHireDate(riseRows,ninetyRows);
   if(!hireDate)return null;
-  const ninetyDone=ninetyRows.some(r=>{const d=parseDate(r.meetingDate||r.submittedAt);return d&&d<=TODAY;});
-  const riseDone=riseRows.some(r=>{const d=parseDate(r.meetingDate);return d&&d<=TODAY;});
-  const fortyFiveDone=fortyFiveFormsFor(p).some(r=>{const d=parseDate(r.meetingDate||r.submittedAt);return d&&d<=TODAY;});
+  const ninetyDone=ninetyRows.some(r=>{const d=parseDate(r.meetingDate||r.submittedAt);return d&&d<=TODAY_END;});
+  const riseDone=riseRows.some(r=>{const d=parseDate(r.meetingDate);return d&&d<=TODAY_END;});
+  const fortyFiveDone=fortyFiveFormsFor(p).some(r=>{const d=parseDate(r.meetingDate||r.submittedAt);return d&&d<=TODAY_END;});
   const tenure=Math.round((TODAY-hireDate)/86400000);
   // 45-day -> 90-day -> 6-month "Rise" cadence (matches the tracker).
   let activeDueDate,dueKind='rise';
