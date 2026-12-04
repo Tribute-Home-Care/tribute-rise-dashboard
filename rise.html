@@ -2745,7 +2745,7 @@ function switchTab(tab,push){
 // ── GUIDE (Khadijah 12/1): the in-app User Guide, guide.html in this repo. The
 // "?" button opens it at the section for the tab you were on. guide.html must be
 // updated with every user-visible change (see CLAUDE.md, tools/check-guide.js).
-const GUIDE_V='2026-12-03c';
+const GUIDE_V='2026-12-04a';
 let _guideFor='tracker';
 function openGuide(section){
   // "?" opens the section for the tab you are on; the Guide tab opens at the top.
@@ -4189,10 +4189,14 @@ function riskFor(p){
   const sig=_riskSig(p), turned=_riskTurned(sig);
   if(turned>=RISK_RULES.turnDownMin){ cats.add('turning'); reasons.push({cat:'turning',t:turned+' expected visits not taken in 30 days'}); }
   const leave=_riskLeave(p);
+  if(leave&&leave.kind==='current')return null;          // on leave now: not on this list
   // A serious personal matter flags only alongside another hours or engagement sign
   // (or 2+ unanswered tries): on its own it is too common to act on (144 caregivers on 12/2).
   const serious=_riskSerious(sig), otherSign=[...cats].some(c=>c!=='performance')||_riskQuiet(sig)||((sig&&sig.unanswered_since_reach)||0)>=2;
-  if(leave||(serious.length&&otherSign)){ cats.add('event'); reasons.push({cat:'event',t:leave?(leave.kind==='noreturn'?'On leave with no return date':'Not back after time off'):'Raised a serious personal matter'}); }
+  // On leave with no return date (Brianna 12/3): no hours is expected, so the hours
+  // flags don't apply; the conversation is about a return date (Personal event).
+  if(leave&&leave.kind==='noreturn'){ ['stopped','hours','dropped'].forEach(c=>cats.delete(c)); for(let i=reasons.length-1;i>=0;i--)if(['stopped','hours','dropped'].includes(reasons[i].cat))reasons.splice(i,1); since=null; }
+  if(leave||(serious.length&&otherSign)){ cats.add('event'); reasons.push({cat:'event',t:leave?(leave.kind==='noreturn'?'On leave or not back since the leave form, no return date':'Not back after time off'):'Raised a serious personal matter'}); }
   if(_riskQuiet(sig)){ cats.add('quiet'); reasons.push({cat:'quiet',t:_riskTries(sig)+' to them unanswered'}); }
   if(!cats.size)return null;
   const hoursLine=care.length>=4?care.slice(-4).map(h=>Math.round(h)).join(' / ')+(desired?' of '+Math.round(desired)+'h wanted':'h'):null;
@@ -4232,16 +4236,24 @@ function _riskLeave(p){
   if(!leaveData||!leaveData.rows||!p)return null;
   const r=leaveData.rows.find(x=>(p.viv&&String(p.viv.id)===String(x.id))||_normNm(x.name||'')===_normNm(p.name||''));
   if(!r)return null;
-  // On leave with no return date: an open HR leave/injury form on the CAs on Leave list, no dates.
+  // Hours decide, not the Open/Closed toggle (Brianna 12/3: leaves closed by hand while
+  // the caregiver had worked no hours since, so they showed as Stopped working).
+  const h=((p.viv&&(p.viv.weeklyHours||p.viv.weeklyCareHours))||[]).map(x=>+x||0);
+  // Out = no hours the last 4 weeks (or since the form, if sooner). Forms are often filed
+  // before the leave starts, so weeks just after the form can still have hours.
+  const noHoursSince=d=>{ if(!d||!h.length)return false; const k=Math.min(h.length,4,Math.max(1,Math.floor((TODAY-d)/604800000))); return h.slice(-k).every(x=>x===0); };
   if(!(r.leave&&r.leave.from&&r.leave.until)){
-    if(_leaveStatusOf(r.id)==='closed')return null;
+    // A leave form with no dates: on leave (or not back) while no hours since it was filed.
     const f=(r.forms&&r.forms[0])||null, since=f?parseDate(f.submittedAt||f.updatedAt):null;
-    return {kind:'noreturn',since};
+    return noHoursSince(since)?{kind:'noreturn',since}:null;
   }
-  const f=parseDate(r.leave.from), u=parseDate(r.leave.until); if(!f||!u||u>=TODAY)return null;
+  const f=parseDate(r.leave.from), u=parseDate(r.leave.until); if(!f||!u)return null;
+  // Leave dates cover today and no hours the last 2 weeks: on leave now, whatever the toggle.
+  if(f<=TODAY_END&&u>=TODAY)return h.slice(-2).every(x=>x===0)?{kind:'current',from:f,until:u}:null;
+  if(u>=TODAY)return null;
   const ago=(TODAY-u)/86400000; if(ago<RISK_RULES.leaveGraceDays||ago>RISK_RULES.leaveBackDays)return null;
   // Not back: no hours in any week since the return date.
-  const h=((p.viv&&(p.viv.weeklyHours||p.viv.weeklyCareHours))||[]).map(x=>+x||0), k=Math.min(h.length,Math.max(1,Math.floor(ago/7)));
+  const k=Math.min(h.length,Math.max(1,Math.floor(ago/7)));
   if(!h.length||h.slice(-k).some(x=>x>0))return null;
   return {kind:'notback',from:f,until:u,days:Math.round((u-f)/86400000)+1};
 }
@@ -4617,7 +4629,7 @@ function _rxSchedSec(r){
 }
 function _rxPersonalSec(r){
   const c=_riskSig(r.p), lv=r.leave, ser=_riskSerious(c), out=[];
-  if(lv)out.push('<p>'+(lv.kind==='noreturn'?'On leave with <b>no return date</b>'+(lv.since?' (leave form '+formatDate(lv.since)+')':'')+'. Agree a return date and put it in Viv.':'<b>Not back after time off:</b> '+lv.days+' days off ended '+formatDate(lv.until)+', no hours since')+'</p>');
+  if(lv)out.push('<p>'+(lv.kind==='noreturn'?'<b>On leave or not back:</b> no hours since the leave form'+(lv.since?' ('+formatDate(lv.since)+')':'')+' and no return date. Find out which, and put a return date in Viv.':'<b>Not back after time off:</b> '+lv.days+' days off ended '+formatDate(lv.until)+', no hours since')+'</p>');
   // Health and family matters stay hidden until asked for (ADA, FMLA and PFML confidentiality).
   if(ser.length)out.push('<div class="rx-priv"><span aria-hidden="true">🔒</span><div style="flex:1"><b>Personal matter raised</b> · '+_sigDay(c.personal_last)+'<div class="sub">Details are private. Use only to time a supportive check-in, never as a reason for a decision.</div><div id="rx-pd" style="display:none;margin-top:6px">'+escHtml(ser.join(', '))+'</div></div><button onclick="const x=document.getElementById(\'rx-pd\'),s=x.style.display===\'none\';x.style.display=s?\'block\':\'none\';this.textContent=s?\'Hide\':\'View\'">View</button></div>');
   return out.join('')||'<p class="sub">Nothing on file.</p>';
