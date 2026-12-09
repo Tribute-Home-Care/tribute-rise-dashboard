@@ -1477,7 +1477,7 @@ function fortyFiveFormsFor(person){ return viv?formsFor(person,_earlyOf('fortyFi
 function activePipwwFor(p){
   if(!pipww)return[];
   return pipww.filter(r=>{
-    const match=(p.empNum&&r.empNum&&p.empNum===r.empNum)||(r.name&&namesMatch(p.name,r.name));
+    const match=(r.vivId&&p.viv&&String(p.viv.id)===String(r.vivId))||(p.empNum&&r.empNum&&p.empNum===r.empNum)||(r.name&&namesMatch(p.name,r.name));
     return match&&(!r.endDate||r.endDate>=TODAY);
   });
 }
@@ -5147,10 +5147,10 @@ async function sendSchedText(key){
 // terminated, or extended to a new date. Outcomes save to the shared flag-notes store
 // (ctx 'ca', keyed employee number + action date) so every MCE sees the same answer.
 let caFilter='', caShowAll=false;
-function _caKind(r){ return r.isPip?'PIP':r.isWW?'Written warning':/verbal/i.test(r.action)?'Verbal warning':(r.action||'Other'); }
+function _caKind(r){ return r.isPip?'PIP':/final/i.test(r.action)?'Final warning':r.isWW?'Written warning':/verbal/i.test(r.action)?'Verbal warning':(r.action||'Other'); }
 function _caId(r){ return String(r.empNum||'x')+'_'+(r.date?r.date.toLocaleDateString('en-CA').replace(/-/g,''):'nodate'); }
 function _caRec(r){ const x=flagNotes&&flagNotes['ca:'+_caId(r)]; if(!x)return null; try{ return Object.assign(JSON.parse(x.notes),{at:x.at,by:x.by}); }catch(e){ return null; } }
-function _caPerson(r){ return spine.find(p=>(p.empNum&&r.empNum&&p.empNum===r.empNum))||spine.find(p=>r.name&&namesMatch(p.name,r.name))||null; }
+function _caPerson(r){ return spine.find(p=>(r.vivId&&p.viv&&String(p.viv.id)===String(r.vivId))||(p.empNum&&r.empNum&&p.empNum===r.empNum))||spine.find(p=>r.name&&namesMatch(p.name,r.name))||null; }
 function _caOutcome(r,p){
   const rec=_caRec(r);
   if(rec&&rec.o)return {o:rec.o,until:rec.until||null,rec,auto:false};
@@ -5172,7 +5172,7 @@ function renderCorrective(){
   if(!spine.length){ el.innerHTML='<div class="empty-state"><div class="spin"></div>Loading…</div>'; return; }
   perfPopulateFilters();
   if(!pipww||!pipww.length){
-    el.innerHTML='<div class="empty-state"><div class="big">📄</div><div>No corrective-action report on file yet. Upload the iSolved Corrective Action report on the MCE KSF tab (PIPs &amp; Written Warnings), or ask Andrew to load it.</div></div>';
+    el.innerHTML='<div class="empty-state"><div class="big">📄</div><div>No corrective-action data yet. It comes from iSolved automatically every Thursday once that feed is running. Until then, upload the iSolved Corrective Action report on MCE KSF (PIPs &amp; Written Warnings).</div></div>';
     document.getElementById('sbCount').textContent=''; return;
   }
   const mce=document.getElementById('sbMce').value, market=document.getElementById('sbMarket').value, st=(document.getElementById('sbState')||{}).value||'';
@@ -5184,7 +5184,8 @@ function renderCorrective(){
     .sort((a,b)=>(b.r.date||0)-(a.r.date||0));
   document.getElementById('sbCount').textContent=vis.length+' shown';
   const chip=(k,l,c)=>'<button class="bdg '+c+'" style="cursor:pointer;border:'+(caFilter===k?'2px solid var(--text)':'1px solid transparent')+';padding:5px 10px;font-size:12px" onclick="caFilter=\''+k+'\';renderCorrective()">'+l+' · '+(k===''?rows.length:cnt(k))+'</button>';
-  let h='<div class="sb-note">Every verbal warning, written warning and PIP from the iSolved Corrective Action report, with the standard it was for and what happened. Pick an outcome for each one. Caregivers no longer active in Viv show as terminated automatically.</div>';
+  const srcTxt=pipwwSource?(pipwwSource.kind==='feed'?' Pulled automatically from iSolved each Thursday'+(pipwwSource.at?' (last '+formatDate(parseDate(String(pipwwSource.at).slice(0,10)))+')':'')+'.':' From the report uploaded '+(pipwwSource.at?formatDate(parseDate(String(pipwwSource.at).slice(0,10))):'')+'.'):'';
+  let h='<div class="sb-note">Every verbal warning, written warning and PIP from the iSolved Corrective Action report, with the standard it was for and what happened. Pick an outcome for each one. Caregivers no longer active in Viv show as terminated automatically.'+srcTxt+'</div>';
   h+='<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 12px">'+chip('','All','bg-n')+chip('open','No outcome yet','bg-a')+chip('retained','Retained','bg-g')+chip('extended','Extended','bg-b')+chip('terminated','Terminated','bg-r')+
     '<label style="margin-left:auto;font-size:12px;color:var(--text2);display:flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" '+(caShowAll?'checked':'')+' onchange="caShowAll=this.checked;renderCorrective()"> Include older than a year</label></div>';
   if(!vis.length){ el.innerHTML=h+'<div class="no-data">Nothing matches this filter.</div>'; return; }
@@ -6282,19 +6283,43 @@ function pipwwUpload(input){
   };
   if(f.name.toLowerCase().endsWith('.csv'))rd.readAsText(f); else rd.readAsBinaryString(f);
 }
+// The weekly isolved SFTP feed (vivProxy rise_corrective) replaces the hand upload
+// (Shaina 12/8). Rows carry employee number and Viv id but no name or notes; the name
+// comes from the roster. A hand upload newer than the feed still wins.
+let pipwwSource=null;   // {kind:'feed'|'upload', at}
+function _pipwwFromFeed(recs){
+  return (recs||[]).map(r=>{
+    const p=spine.find(x=>(r.vivId&&x.viv&&String(x.viv.id)===String(r.vivId))||(r.empNum&&x.empNum===r.empNum));
+    const action=String(r.action||'');
+    return { name:p?p.name:('Employee '+r.empNum), empNum:String(r.empNum||''), vivId:r.vivId||null, type:String(r.type||''), action,
+      isPip:/pip|performance improvement/i.test(action), isWW:/written warning|final warning/i.test(action),
+      date:parseDate(r.actionDate||r.occurred), endDate:parseDate(r.endDate), notes:'' };
+  });
+}
+async function loadCorrectiveFeed(uploadAt){
+  try{
+    const r=await fetch(PROXY+'?endpoint=rise_corrective',{headers:await authHeaders()}); if(!r.ok)return;
+    const j=await r.json(); if(!j.available||!j.records||!j.records.length)return;
+    if(uploadAt&&String(uploadAt)>String(j.uploadedAt||''))return;   // a newer hand upload wins
+    const go=()=>{ pipww=_pipwwFromFeed(j.records); pipwwSource={kind:'feed',at:j.uploadedAt,range:j.reportRange};
+      if(_curTab==='summary')renderSummary(); if(_curTab==='scoreboard')renderPerf(); };
+    if(spine.length)go(); else { const t=setInterval(()=>{ if(spine.length){ clearInterval(t); go(); } },1000); }
+  }catch(e){}
+}
 function restorePipww(){
   let localAt='';
-  try{ const raw=localStorage.getItem(PIPWW_LS); if(raw){ const j=JSON.parse(raw); if(j&&j.rows){ pipww=parsePipww(j.rows); localAt=j.at||''; } } }catch(_){}
+  try{ const raw=localStorage.getItem(PIPWW_LS); if(raw){ const j=JSON.parse(raw); if(j&&j.rows){ pipww=parsePipww(j.rows); localAt=j.at||''; pipwwSource={kind:'upload',at:localAt}; } } }catch(_){}
   // Then the shared server copy (newer wins) so every MCE sees the same report.
   (async()=>{ try{
-    const r=await fetch(PROXY+'?endpoint=rise_uploads',{headers:await authHeaders()}); if(!r.ok)return;
+    const r=await fetch(PROXY+'?endpoint=rise_uploads',{headers:await authHeaders()}); if(!r.ok){ await loadCorrectiveFeed(localAt); return; }
     const j=await r.json(); const u=j.uploads&&j.uploads.pipww;
     if(u&&u.rows&&u.rows.length&&(!localAt||String(u.savedAt||'')>localAt)){
-      pipww=parsePipww(u.rows);
+      pipww=parsePipww(u.rows); pipwwSource={kind:'upload',at:u.savedAt};
       try{ localStorage.setItem(PIPWW_LS,JSON.stringify({rows:u.rows,at:u.savedAt||new Date().toISOString()})); }catch(_){}
       const pg=document.getElementById('page-summary'); if(pg&&pg.style.display!=='none')renderSummary();
     }
-  }catch(_){} })();
+    await loadCorrectiveFeed((u&&u.savedAt)||localAt);
+  }catch(_){ loadCorrectiveFeed(localAt); } })();
 }
 function fillSummaryFilters(){
   const mceSel=document.getElementById('sumMce'), mSel=document.getElementById('sumMarket');
