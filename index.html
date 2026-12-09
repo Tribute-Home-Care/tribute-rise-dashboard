@@ -5,7 +5,7 @@
 <script src="./entra-auth.js?v=2026-07-07c"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Tribute — Caregiver Intelligence Suite</title>
+<title>Tribute Rise Dashboard</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%23FF671F'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -57,7 +57,7 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:3px;backgroun
   <div class="gate-box">
     <div class="logo"><span class="wordmark">Tribute</span><span class="wordmark-sub">Home Care</span></div>
     <div class="gt">Welcome to the Caregiver Intelligence Suite</div>
-    <div class="gs">The Rise Dashboard and Caregiver Retention Tracker, in one place.<br>Enter the shared team password to continue.</div>
+    <div class="gs">Rise Dashboard.<br>Enter the shared team password to continue.</div>
     <div class="pw-wrap">
       <input type="password" id="gateInput" placeholder="Team password" autocomplete="current-password" onkeydown="if(event.key==='Enter')submitGate()">
       <button type="button" class="pw-eye" id="pwEye" onclick="togglePw()" title="Show password" aria-label="Show password">
@@ -71,13 +71,6 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:3px;backgroun
 </div>
 
 <!-- SUITE -->
-<div class="suite-hdr" style="display:none" id="suiteHdr">
-  <div class="logo"><span class="wordmark">Tribute</span><span class="wordmark-sub">Caregiver Intelligence Suite</span></div>
-  <div class="suite-tabs">
-    <div class="stab on" id="stab-rise" onclick="showApp('rise')">Rise Dashboard</div>
-    <div class="stab" id="stab-retention" onclick="showApp('retention')">Retention Tracker</div>
-  </div>
-</div>
 <div class="frames" id="frames" style="display:none">
   <iframe id="frame-rise" class="on" title="Rise Dashboard"></iframe>
   <iframe id="frame-hours" title="Caregiver Hours & Happiness"></iframe>
@@ -122,7 +115,6 @@ async function submitGate(){
 
 function enter(key){
   document.getElementById('gate').style.display='none';
-  document.getElementById('suiteHdr').style.display='';
   document.getElementById('frames').style.display='';
   showApp('rise',key);
 }
@@ -131,8 +123,6 @@ function enter(key){
 // the apps store it themselves and strip it from their address bar.
 function showApp(which,key){
   key=key||getKey();
-  document.querySelectorAll('.stab').forEach(t=>t.classList.remove('on'));
-  document.getElementById('stab-'+which).classList.add('on');
   document.querySelectorAll('.frames iframe').forEach(f=>f.classList.remove('on'));
   const f=document.getElementById('frame-'+which);
   f.classList.add('on');
