@@ -45,6 +45,10 @@ body{font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;backgroun
 .ntab{font-size:13px;font-weight:500;color:var(--text2);padding:9px 15px;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap;user-select:none;transition:color .15s,border-color .15s}
 .ntab:hover{color:var(--text)}
 .ntab.on{color:var(--orange-text);border-bottom-color:var(--orange);font-weight:600}
+.mce-menu{position:fixed;z-index:500;background:var(--bg);border:1px solid var(--border);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.12);padding:6px;min-width:190px}
+.mce-menu div{padding:8px 12px;border-radius:7px;font-size:13px;cursor:pointer;white-space:nowrap}
+.mce-menu div:hover{background:var(--bg2)}
+.mce-menu div.on{color:var(--orange-text);font-weight:600}
 .tab-test{display:inline-block;margin-left:5px;padding:0 5px;border-radius:6px;font-size:9.5px;font-weight:600;line-height:15px;vertical-align:1px;background:var(--amber-bg);color:var(--amber-text)}
 .risk-hot{color:var(--red-text);font-weight:600}
 /* At Risk view (Andrew's design 12/2). Light values from the design; dark values below. */
@@ -548,8 +552,10 @@ table.sched-tbl tr:last-child td{border-bottom:none}
 <div class="nav-tabs">
   <div class="ntab on" id="tab-tracker" onclick="switchTab('tracker')">Rise Meeting Tracker</div>
   <div class="ntab" id="tab-scoreboard" onclick="switchTab('scoreboard')">Performance</div>
+  <div class="ntab" id="tab-celebrations" onclick="switchTab('celebrations')">Celebrations</div>
   <div class="ntab" id="tab-dashboard" onclick="switchTab('dashboard')">Caregiver Dashboard</div>
-  <div class="ntab" id="tab-summary" onclick="switchTab('summary')">MCE KSF</div>
+  <div class="ntab" id="tab-mceksf" style="display:none" title="MCE KSF and Team usage (Tory, Charlotte and admins)" onclick="mceMenuOpen(event)">MCE KSF &#9662;</div>
+  <div class="ntab" id="tab-summary" style="display:none">MCE KSF</div>
   <div class="ntab" id="tab-leave" onclick="switchTab('leave')">CAs on Leave</div>
   <div class="ntab" id="tab-certs" onclick="switchTab('certs')">Certifications</div>
   <div class="ntab" id="tab-referrals" onclick="switchTab('referrals')">Referrals</div>
@@ -557,7 +563,7 @@ table.sched-tbl tr:last-child td{border-bottom:none}
   <div class="ntab" id="tab-f90d" onclick="switchTab('f90d')">First 90 Days</div>
   <div class="ntab" id="tab-risk" onclick="switchTab('risk')">At Risk<span class="tab-test" title="Still in testing: try it and send feedback, but it is not part of the expected daily work yet">Testing</span></div>
   <div class="ntab" id="tab-docs" onclick="switchTab('docs')">DocuSign Assist</div>
-  <div class="ntab" id="tab-teamuse" style="display:none" onclick="switchTab('teamuse')">Team usage<span class="tab-test" title="Still in testing: try it and send feedback, but it is not part of the expected daily work yet">Testing</span></div>
+  <div class="ntab" id="tab-teamuse" style="display:none">Team usage</div>
   <div class="ntab" id="tab-insights" title="Opens Caregiver Insights in Call Intelligence in a new browser tab" onclick="window.open('https://tribute-call-intel-app.agreeablefield-f3120a94.centralus.azurecontainerapps.io/ce/insights','_blank','noopener')">Caregiver Insights &#8599;<span class="tab-test" title="Still in testing: try it and send feedback, but it is not part of the expected daily work yet">Testing</span></div>
   <div class="ntab" id="tab-guide" title="The Rise Dashboard Guide: every tab and feature, with screenshots" onclick="openGuide('new')">&#128216; Guide</div>
 </div>
@@ -595,12 +601,26 @@ table.sched-tbl tr:last-child td{border-bottom:none}
   </div>
 </div>
 
+<!-- PAGE: CELEBRATIONS (Tory 12/1: its own tab, with the next 30 days for the newsletter and bonuses) -->
+<div id="page-celebrations" style="display:none">
+  <div class="bar" style="flex-wrap:wrap">
+    <label>Team (MCE)</label>
+    <select id="celMce" onchange="renderCelebrations()"><option value="">All MCEs</option></select>
+    <label>Market</label>
+    <select id="celMarket" onchange="renderCelebrations()"><option value="">All markets</option></select>
+    <label>State</label>
+    <select id="celState" onchange="renderCelebrations()"><option value="">All states</option><option value="MD">MD</option><option value="IL">IL</option><option value="MA">MA</option></select>
+  </div>
+  <div id="celebrations"></div>
+</div>
+
 <!-- PAGE: PERFORMANCE -->
 <div id="page-scoreboard" style="display:none">
   <div class="perf-seg" id="perfSeg">
     <button data-v="compliance" class="on" onclick="setPerfView('compliance')">Visit Compliance</button>
     <button data-v="shortlist" onclick="setPerfView('shortlist')">Short List</button>
-    <button data-v="celebrations" onclick="setPerfView('celebrations')">Celebrations</button>
+    <button data-v="attendance" onclick="setPerfView('attendance')">Weekend &amp; PRN</button>
+    <button data-v="corrective" onclick="setPerfView('corrective')">Corrective Actions</button>
   </div>
   <div class="bar" style="flex-wrap:wrap">
     <label>Team (MCE)</label>
@@ -1894,6 +1914,45 @@ function renderDropdown(items){
   dd.classList.add('open');
 }
 function openDropdown(){ if(searchIndex.length)filterCaregivers(document.getElementById('cgSearch').value); }
+// ── Caregiver AI summary (Tory 12/1) ─────────────────────────────────────────
+// Facts the page already shows, sent to vivProxy cg_ai_summary. Health and family
+// details from Call Intelligence and form answers are NOT sent (they stay private).
+// Cached per caregiver for the day, keyed on the facts so a change re-writes it.
+function _cgFacts(p){
+  const v=p.viv||{}, d60=_daysAgoStr(60);
+  const exc=(v.exceptions||[]).filter(e=>(e.date||'')>=d60).slice(0,15).map(e=>({date:e.date,type:e.type,resolved:_seResolved(e)}));
+  const comps=(v.compliments||[]).filter(c=>(c.date||'')>=d60).slice(0,8).map(c=>({date:c.date,reason:c.reason}));
+  const fills=(v.lastMinute||[]).filter(b=>(String(b.filledTs||b.filled||'').slice(0,10))>=d60&&b.leadHrs>=0&&b.leadHrs<=LM_THRESHOLD_HRS).length;
+  const hd=parseDate(v.hireDate)||p.hireDate, goal=riseGoalFor(p), seg=personCurrentSegment(p);
+  let risk=null, sl=[]; try{ risk=riskFor(p); }catch(e){} try{ sl=shortListTriggers(p).map(t=>t.t); }catch(e){}
+  const lv=_leaveNowFor(p), tn=trackerNotes&&(trackerNotes[v.id]||trackerNotes[p.key]);
+  const wk=(v.weeklyCareHours||v.weeklyHours||[]).slice(-6).map(h=>Math.round(+h||0));
+  return {
+    market:p.market||null, title:p.title||null, daysSinceHire:hd?Math.round((TODAY-hd)/86400000):null,
+    desiredHoursPerWeek:v.desiredHours||null, lastSixWeeksHours:wk, tributeSecure:!!v.tsEnrolled,
+    riseSegment:seg||null, riseGoal:goal?{goal:goal.goal.slice(0,300),set:goal.date?goal.date.toLocaleDateString('en-CA'):null}:null,
+    serviceExceptions60d:exc, compliments60d:comps, lastMinuteFillIns60d:fills,
+    onLeaveNow:!!lv, activeWarningOrPip:(activePipwwFor(p)||[]).map(x=>x.type||'WW/PIP'),
+    shortListFlags:sl, atRiskReasons:risk?risk.reasons.filter(r=>r.cat!=='event').map(r=>r.t):[],
+    mceTrackerNote:tn&&tn.notes?String(tn.notes).slice(0,500):null
+  };
+}
+const _cgAiMem={};
+async function cgAiLoad(p){
+  const el=document.getElementById('cgAiText'); if(!el||!p)return;
+  const facts=_cgFacts(p), sig=JSON.stringify(facts), ck='rise_cgai_'+((p.viv&&p.viv.id)||p.key);
+  let hit=_cgAiMem[ck]; if(!hit){ try{ hit=JSON.parse(localStorage.getItem(ck)||'null'); }catch(e){} }
+  const today=TODAY.toLocaleDateString('en-CA');
+  if(hit&&hit.sig===sig&&hit.day===today){ el.textContent=hit.text; return; }
+  const show=t=>{ if(selectedKey!==p.key)return; const e2=document.getElementById('cgAiText'); if(e2)e2.innerHTML=t; };
+  try{
+    const r=await fetch(PROXY+'?endpoint=cg_ai_summary',{method:'POST',headers:await authHeaders({'Content-Type':'application/json'}),body:JSON.stringify({name:p.name,facts})});
+    const j=r.ok?await r.json():null;
+    if(!j||!j.summary)throw new Error((j&&j.error)||('HTTP '+r.status));
+    const rec={sig,day:today,text:j.summary}; _cgAiMem[ck]=rec; try{ localStorage.setItem(ck,JSON.stringify(rec)); }catch(e){}
+    show(escHtml(j.summary));
+  }catch(e){ show('<span style="color:var(--text3)">The summary could not be written right now. Everything below is still current.</span>'); }
+}
 function selectCaregiver(key){
   selectedKey=key;
   const p=spine.find(x=>x.key===key);
@@ -2194,6 +2253,9 @@ function renderCaregiver(){
   if(win.isCustom)html+='<div class="fc" style="border-left:3px solid var(--orange);margin-bottom:12px;padding:9px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span class="bdg" style="background:var(--orange-bg);color:var(--orange-text)">📅 '+escHtml(win.label)+'</span><span style="font-size:12px;color:var(--text2)">On-time, visit-note & manual %s are computed for the exact dates in this range; compliments, service exceptions & last-minute bookings are filtered to the exact dates too. <strong>Rise Above points remain the fixed 6-month program score.</strong></span></div>';
   if(isLiveIn)html+='<div class="fc" style="border-left:3px solid var(--blue);margin-bottom:12px;padding:10px 16px"><span class="bdg bg-b">Live-In caregiver</span> <span style="font-size:12px;color:var(--text2)">'+liveIn+' live-in visit'+(liveIn!==1?'s':'')+' in the window. Live-in metrics are measured differently: <strong>On-Time Check-In</strong> = their arrival &amp; return check-ins only (live-ins check in once per stay, not hourly); <strong>Visit Note Completion</strong> is their task/note completion, with the daily-visit-note rate shown beneath it. <strong>Note:</strong> Viv\'s Caregiver Performance dashboard <em>excludes</em> Live-In visits, so it shows 0% for live-in caregivers — this figure is measured here, not comparable to that Viv view. <strong>Manual Check-In</strong> doesn\'t apply.</span></div>';
 
+  // ── AI summary: what this caregiver is going through right now (Tory 12/1) ──
+  html+='<div class="fc cg-ai" id="cgAiBox" style="margin-bottom:14px;border-left:3px solid var(--blue)"><div class="ct">What\'s going on <span style="font-weight:500;text-transform:none;color:var(--text3)">· AI summary from Viv, meetings and notes</span></div><div id="cgAiText" class="stat-foot" style="font-size:13px;line-height:1.55;color:var(--text)">Writing a summary…</div></div>';
+  setTimeout(()=>cgAiLoad(p),0);
   // ── Row 1: Balances | On-time | Visit notes | Manual check-ins ──
   html+='<div class="grid four">';
   html+='<div class="fc"><div class="ct">Balances'+(p.balancesSource?' ('+p.balancesSource+')':'')+'</div>';
@@ -2722,12 +2784,15 @@ function switchTab(tab,push){
   if(push===undefined)push=true;
   _curTab=tab;
   if(window.TributeUsage)TributeUsage.setView(_tabLabel(tab));   // active time by tab (tribute-usage.js)
-  ['tracker','scoreboard','dashboard','summary','leave','certs','referrals','hours','docs','f90d','risk','teamuse','guide'].forEach(t=>{
+  ['tracker','scoreboard','celebrations','dashboard','summary','leave','certs','referrals','hours','docs','f90d','risk','teamuse','guide'].forEach(t=>{
     document.getElementById('page-'+t).style.display=tab===t?'':'none';
     document.getElementById('tab-'+t).classList.toggle('on',tab===t);
   });
   if(tab==='tracker')renderTracker();
   if(tab==='scoreboard')renderPerf();
+  if(tab==='celebrations')renderCelebrations();
+  if((tab==='summary'||tab==='teamuse')&&!_mceKsfOK()){ return switchTab('tracker',push); }
+  { const t=document.getElementById('tab-mceksf'); if(t)t.classList.toggle('on',tab==='summary'||tab==='teamuse'); }
   if(tab==='summary')renderSummary();
   if(tab==='leave')loadLeave();
   if(tab==='certs')renderCerts();
@@ -2745,7 +2810,7 @@ function switchTab(tab,push){
 // ── GUIDE (Khadijah 12/1): the in-app User Guide, guide.html in this repo. The
 // "?" button opens it at the section for the tab you were on. guide.html must be
 // updated with every user-visible change (see CLAUDE.md, tools/check-guide.js).
-const GUIDE_V='2026-12-04a';
+const GUIDE_V='2026-12-09a';
 let _guideFor='tracker';
 function openGuide(section){
   // "?" opens the section for the tab you are on; the Guide tab opens at the top.
@@ -2871,14 +2936,35 @@ function loadHoursFrame(){
 // Visible only to CE leaders and admins (vivProxy usage_team checks again).
 // ════════════════════════════════════════════════════════════════════════════
 let _tuData=null, _tuDays=null, _tuAllowed=false;
+// MCE KSF + Team usage live under one "MCE KSF" menu that only Tory, Charlotte and
+// admins see (Tory 12/8). Team usage still also needs the server's usage_team check.
+const MCE_KSF_VIEWERS=['tory.mcbride','charlotte.brown','tuadmin','andrew.dobson'];
+function _mceKsfOK(){ const e=String((CURRENT_USER&&CURRENT_USER.email)||'').toLowerCase(); return e.endsWith('@tributehomecare.com')&&MCE_KSF_VIEWERS.includes(e.split('@')[0]); }
+function mceMenuSync(){
+  const ok=_mceKsfOK(), t=document.getElementById('tab-mceksf');
+  if(t){ t.style.display=ok?'':'none'; t.classList.toggle('on',_curTab==='summary'||_curTab==='teamuse'); }
+  if(!ok&&(_curTab==='summary'||_curTab==='teamuse'))switchTab('tracker',false);
+  if(_curTab==='teamuse'&&!_tuAllowed)switchTab('tracker',false);
+}
+function mceMenuClose(){ const m=document.getElementById('mceMenu'); if(m)m.remove(); document.removeEventListener('click',mceMenuClose,true); }
+function mceMenuOpen(ev){
+  ev.stopPropagation();
+  if(document.getElementById('mceMenu')){ mceMenuClose(); return; }
+  const r=ev.currentTarget.getBoundingClientRect(), m=document.createElement('div');
+  m.id='mceMenu'; m.className='mce-menu'; m.style.top=(r.bottom+4)+'px'; m.style.left=Math.max(8,Math.min(r.left,window.innerWidth-210))+'px';
+  const items=[['summary','MCE KSF']]; if(_tuAllowed)items.push(['teamuse','Team usage']);
+  m.innerHTML=items.map(([k,l])=>'<div class="'+(_curTab===k?'on':'')+'" data-k="'+k+'">'+l+'</div>').join('');
+  m.addEventListener('click',e=>{ const k=e.target&&e.target.dataset&&e.target.dataset.k; if(k){ mceMenuClose(); switchTab(k); } });
+  document.body.appendChild(m);
+  setTimeout(()=>document.addEventListener('click',mceMenuClose,true),0);
+}
 async function probeTeamUsage(){
   try{
     const r=await fetch(PROXY+'?endpoint=usage_team&probe=1',{headers:await authHeaders()});
     const j=r.ok?await r.json():{};
     _tuAllowed=!!j.allowed;
   }catch(e){ _tuAllowed=false; }
-  const tab=document.getElementById('tab-teamuse'); if(tab)tab.style.display=_tuAllowed?'':'none';
-  if(!_tuAllowed&&_curTab==='teamuse')switchTab('tracker',false);
+  mceMenuSync();
   _guideRestricted();   // the guide's Team usage section follows the same check
 }
 function _tuMins(m){ m=Number(m)||0; if(m<60)return m+' min'; const h=Math.floor(m/60), r=m%60; return h+' hr'+(r?' '+r+' min':''); }
@@ -3043,18 +3129,16 @@ function f90Plan(p){
 }
 const F90_ST_LABEL={done:'Completed',waiting:'Waiting for response',skipped:'Skipped',auto:'Form on file',overdue:'Overdue',week:'Due this week',upcoming:'Upcoming',pending:'Needs a scheduled visit',next:'Next step',later:'Later'};
 // ── Training Tracker ────────────────────────────────────────────────────────
-// Non-IL: Dementia PreTest → (≥80 skips) Dementia Training → Dementia PostTest →
-// Hospice Training → Hospice PostTest. IL: one "Online Training" date step.
+// Non-IL: Dementia Training → Hospice Training (CareAcademy). IL: one "Online Training"
+// date step. Shanaye 12/3: the Dementia and Hospice Pre/Post Tests are no longer required
+// and Test Portal is off, so those steps were removed; any scores already saved stay
+// stored but no longer count.
 function f90TrainingSteps(p){
   const tr=f90Rec(p).training||{};
   if(_f90IsIL(p)) return [{key:'il_online',label:'Online Training',kind:'date',src:'Caregiver University',doc:tr.il_online||null}];
-  const pre=tr.dem_pre, skipDem=pre&&pre.score!=null&&Number(pre.score)>=80;
   return [
-    {key:'dem_pre',label:'Dementia PreTest',kind:'score',doc:pre||null},
-    {key:'dem_train',label:'Dementia Training',kind:'date',src:'CareAcademy',doc:tr.dem_train||null,skipped:skipDem},
-    {key:'dem_post',label:'Dementia PostTest',kind:'score',plan:'What is your plan for increasing this Caregiver\'s dementia skills?',doc:tr.dem_post||null,skipped:skipDem},
-    {key:'hosp_train',label:'Hospice Training',kind:'date',src:'CareAcademy',doc:tr.hosp_train||null},
-    {key:'hosp_post',label:'Hospice PostTest',kind:'score',plan:'What is your plan for increasing this Caregiver\'s hospice skills?',doc:tr.hosp_post||null}
+    {key:'dem_train',label:'Dementia Training',kind:'date',src:'CareAcademy',doc:tr.dem_train||null},
+    {key:'hosp_train',label:'Hospice Training',kind:'date',src:'CareAcademy',doc:tr.hosp_train||null}
   ];
 }
 function _f90StepDone(s){ return s.skipped || (s.doc && (s.doc.score!=null || s.doc.date)); }
@@ -3126,7 +3210,7 @@ function renderF90Training(el,rows,showDone){
     '<div class="fc"><div class="ct">In training</div><div class="big-stat"><span class="v">'+(states.length-done)+'</span></div><div class="stat-foot">caregivers with a step still open</div></div>'+
     '<div class="fc"><div class="ct">Training complete</div><div class="big-stat"><span class="v g">'+done+'</span></div><div class="stat-foot">all steps documented</div></div>'+
     '<div class="fc"><div class="ct">Past day 60, not done</div><div class="big-stat"><span class="v '+(states.some(x=>!x.st.complete&&(TODAY-x.p.hireDate)/F90_DAY>60)?'r':'g')+'">'+states.filter(x=>!x.st.complete&&(TODAY-x.p.hireDate)/F90_DAY>60).length+'</span></div><div class="stat-foot">needs a push before the 90-day meeting</div></div>'+
-    '<div class="fc"><div class="ct">Needs a skills plan</div><div class="big-stat"><span class="v a">'+states.filter(x=>x.st.steps.some(s=>s.doc&&s.doc.score!=null&&Number(s.doc.score)<=79&&s.kind==='score'&&s.key!=='dem_pre')).length+'</span></div><div class="stat-foot">post-test at 79% or lower</div></div>'+
+    '<div class="fc"><div class="ct">Hospice training open</div><div class="big-stat"><span class="v a">'+states.filter(x=>x.st.steps.some(s=>s.key==='dem_train'&&s.status==='done')&&x.st.steps.some(s=>s.key==='hosp_train'&&s.status!=='done')).length+'</span></div><div class="stat-foot">dementia done, hospice not yet</div></div>'+
   '</div>';
   if(!vis.length){ el.innerHTML=h+'<div class="empty-state"><div class="big">🎓</div>'+(states.length?'Everyone in this filter has finished their training.':'No caregivers in their first 90 days for this filter.')+'</div>'; return; }
   for(const {p,st} of vis){
@@ -3682,7 +3766,9 @@ function renderPerf(){
   document.getElementById('sbRankWrap').style.display='none';
   if(perfView==='compliance')return renderVisitCompliance();
   if(perfView==='shortlist')return renderShortList();
-  return renderCelebrations();
+  if(perfView==='attendance')return renderAttendanceAudit();
+  if(perfView==='corrective')return renderCorrective();
+  perfView='compliance'; return renderVisitCompliance();   // Celebrations moved to its own tab (Tory 12/1)
 }
 // shared filter population (MCE / State / Caregiver)
 function perfPopulateFilters(){
@@ -3854,13 +3940,46 @@ function _mmddWindow(back,ahead){ const set={}; const d=new Date(TODAY); d.setDa
 function _celWhen(n){ return n===0?'today!':(n>0?'in '+n+'d':Math.abs(n)+'d ago'); }
 function _daysAgoStr(n){ const d=new Date(TODAY); d.setDate(d.getDate()-n); return d.toLocaleDateString('en-CA'); }
 
+function celPopulateFilters(){
+  const m=document.getElementById('celMce'), k=document.getElementById('celMarket'); if(!m||m.options.length>1)return;
+  const base=spine.filter(p=>p.viv&&!(p.market||'').toLowerCase().includes('virginia'));
+  m.innerHTML='<option value="">All MCEs</option>'+[...new Set(base.map(p=>p.manager).filter(Boolean))].sort().map(x=>'<option>'+escHtml(x)+'</option>').join('');
+  k.innerHTML='<option value="">All markets</option>'+[...new Set(base.map(p=>p.market).filter(Boolean))].sort().map(x=>'<option>'+escHtml(x)+'</option>').join('');
+  defaultToMyTeam(m);
+}
+function celScope(){
+  const mce=(document.getElementById('celMce')||{}).value||'', market=(document.getElementById('celMarket')||{}).value||'', st=(document.getElementById('celState')||{}).value||'';
+  return spine.filter(p=>p.viv&&!(p.market||'').toLowerCase().includes('virginia')&&(!mce||p.manager===mce)&&(!market||p.market===market)&&(!st||cgStateAB(p)===st));
+}
+// Next N days of birthdays and work anniversaries, by date, for the newsletter and
+// for giving bonuses ahead of time (Tory 12/1). Anniversaries count from the original
+// hire date for rehires, the same as the celebration list below.
+function _celUpcoming(scope,days){
+  const next=_mmddNext(days), out=[];
+  const at=n=>{ const d=new Date(TODAY); d.setDate(d.getDate()+n); return d; };
+  scope.forEach(p=>{
+    const bd=p.viv&&p.viv.birthMonthDay;
+    if(bd&&next[bd]!=null) out.push({p,kind:'Birthday',n:next[bd],date:at(next[bd])});
+    const orig=parseDate(p.viv&&p.viv.origHireDate)||p.hireDate, cur=p.hireDate||orig;
+    const base=(orig&&cur&&orig<cur)?orig:cur;
+    if(base){ const md=String(base.getMonth()+1).padStart(2,'0')+'-'+String(base.getDate()).padStart(2,'0');
+      if(next[md]!=null){ const d=at(next[md]), yrs=d.getFullYear()-base.getFullYear(); if(yrs>=1)out.push({p,kind:yrs+'-year anniversary',years:yrs,n:next[md],date:d}); } }
+  });
+  return out.sort((a,b)=>a.n-b.n||String(a.p.name).localeCompare(String(b.p.name)));
+}
+function celCopyUpcoming(btn){
+  const list=_celUpcoming(celScope(),30);
+  const txt=list.map(x=>x.date.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})+' · '+x.p.name+' · '+x.kind+(x.p.market?' · '+x.p.market:'')).join('\n');
+  const done=()=>{ btn.textContent='Copied '+list.length+' lines'; setTimeout(()=>{ btn.textContent='Copy list'; },2500); };
+  try{ navigator.clipboard.writeText(txt).then(done,()=>{ window.prompt('Copy the list:',txt); }); }catch(e){ window.prompt('Copy the list:',txt); }
+}
 function renderCelebrations(){
   if(ceAwards===null)loadCeAwards(()=>renderCelebrations());
-  const el=document.getElementById('scoreboard');
+  const el=document.getElementById('celebrations'); if(!el)return;
   if(!spine.length){ el.innerHTML='<div class="empty-state"><div class="big">🎉</div><div>Sync Viv data to build Celebrations.</div></div>'; return; }
-  perfPopulateFilters();
+  celPopulateFilters();
   if(celebratedSet===null){ loadCelebrations(); }
-  const scope=perfScope();
+  const scope=celScope();
   const isDone=id=>celebratedSet&&celebratedSet.has(id);
   const showable=id=>celShowDone||!isDone(id);
   const upcoming=_mmddWindow(10,5);     // 10 days past → +5 ahead; past ones linger until marked (r20)
@@ -3871,6 +3990,17 @@ function renderCelebrations(){
   h+='<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px">'+
     '<div style="font-family:\'Space Grotesk\',Inter,sans-serif;font-size:20px;font-weight:700">🎉 Celebrations</div>'+
     '<label style="font-size:12px;color:var(--text2);cursor:pointer;display:flex;align-items:center;gap:6px"><input type="checkbox" '+(celShowDone?'checked':'')+' onchange="celShowDone=this.checked;renderCelebrations()"> Show already-celebrated</label></div>';
+
+  // ── NEXT 30 DAYS (Tory 12/1) ─────────────────────────────────────────────
+  const up=_celUpcoming(scope,30);
+  h+='<div class="sb-section-h">📅 Next 30 days <span class="pill">birthdays &amp; work anniversaries coming up, for the newsletter and bonuses</span>'+
+    (up.length?' <button class="rm-btn o" style="padding:3px 10px;font-size:11.5px;margin-left:8px" onclick="celCopyUpcoming(this)">Copy list</button>':'')+'</div>';
+  if(up.length){
+    h+='<div class="tbl-wrap" style="margin-bottom:18px"><table class="tbl" style="font-size:12.5px"><thead><tr><th>Date</th><th>Caregiver</th><th>Celebrating</th><th>Market</th><th>MCE</th></tr></thead><tbody>'+
+      up.map(x=>'<tr><td style="white-space:nowrap">'+x.date.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})+(x.n===0?' <span class="bdg bg-g">today</span>':'')+'</td>'+
+        '<td>'+escHtml(x.p.name)+'</td><td>'+(x.kind==='Birthday'?'🎂 Birthday':'🎊 '+escHtml(x.kind))+'</td><td>'+escHtml(x.p.market||'')+'</td><td>'+escHtml(x.p.manager||'')+'</td></tr>').join('')+
+      '</tbody></table></div>';
+  } else h+='<div class="no-data" style="margin-bottom:18px">No birthdays or anniversaries in the next 30 days for this filter.</div>';
 
   // ── SECTION 1: TODAY'S CELEBRATIONS ──────────────────────────────────────
   h+='<div class="sb-section-h">🎂 Today\'s Celebrations <span class="pill">birthdays &amp; anniversaries (5 days ahead, and recent ones until marked) · compliments &amp; fill-ins (last 7 days) — mark celebrated to clear</span></div>';
@@ -4720,6 +4850,10 @@ function shortListTriggers(p){
   if(activeCA.length && (v.exceptions||[]).some(inc=>_withinDays(inc.date,30))){
     trig.push({t:'New SE during active '+((activeCA[0].type||'WW/PIP').toString().toUpperCase()),sev:'r',cat:'pipww'});
   }
+  // Tory 12/8: Long-Hours caregivers with no weekend last month (same rule as Weekend & PRN).
+  { const wr=_weekendRefMonth(); if(wr&&v.status==='hired'&&_weekendAudited(p)&&_weekendMissed(p,wr.ref,wr.cur)){
+      const lbl=new Date(+wr.ref.slice(0,4),+wr.ref.slice(5,7)-1,1).toLocaleDateString('en-US',{month:'long'});
+      trig.push({t:'No weekend visits in '+lbl+' (Long Hours)',sev:'warn',cat:'weekend'}); } }
   if(v.sundayRemoved && _withinDays(v.sundayRemoved.date,35)) trig.push({t:'Removed Sunday availability ('+formatDate(v.sundayRemoved.date)+')',sev:'warn',cat:'sunday'});
   // Performance r12: SE kinds that usually lead to a Written Warning, past 60 days.
   const wwHits=(v.exceptions||[]).filter(inc=>_withinDays(inc.date,60)&&_wwKind(inc)).map(inc=>({k:_wwKind(inc),d:inc.date,open:!_seResolved(inc)}));
@@ -4768,11 +4902,14 @@ function riseGoalFor(p){
 }
 // Short List "Data shown" (Khadijah 10/27): which flag families appear; resolved
 // SEs can be hidden from the counts. Persisted per browser.
-const SL_CATS=[['otp','On-time performance'],['notes','Visit note completion'],['callout','Call-outs'],['connection','Connection complaints'],['communication','Communication complaints'],['cluster','3+ complaints in 8 weeks'],['pipww','New SE during PIP/WW'],['goal','Rise goal SEs'],['ww','WW-leading SE types'],['sunday','Sunday availability']];
+const SL_CATS=[['otp','On-time performance'],['notes','Visit note completion'],['callout','Call-outs'],['connection','Connection complaints'],['communication','Communication complaints'],['cluster','3+ complaints in 8 weeks'],['pipww','New SE during PIP/WW'],['goal','Rise goal SEs'],['ww','WW-leading SE types'],['sunday','Sunday availability'],['weekend','No weekends worked']];
 let slShow=null, slHideResolved=false;
-try{ const j=JSON.parse(localStorage.getItem('rise_sl_show')||'null'); if(j&&Array.isArray(j.cats)){ slShow=new Set(j.cats); slHideResolved=!!j.hideResolved; } }catch(e){}
+try{ const j=JSON.parse(localStorage.getItem('rise_sl_show')||'null'); if(j&&Array.isArray(j.cats)){ slShow=new Set(j.cats); slHideResolved=!!j.hideResolved;
+  // Categories added after someone saved their picks start ON for them.
+  const seen=Array.isArray(j.seen)?j.seen:SL_CATS.map(c=>c[0]).filter(k=>k!=='weekend');
+  SL_CATS.forEach(([k])=>{ if(!seen.includes(k))slShow.add(k); }); } }catch(e){}
 if(!slShow)slShow=new Set(SL_CATS.map(c=>c[0]));
-function slSaveShow(){ try{ localStorage.setItem('rise_sl_show',JSON.stringify({cats:[...slShow],hideResolved:slHideResolved})); }catch(e){} }
+function slSaveShow(){ try{ localStorage.setItem('rise_sl_show',JSON.stringify({cats:[...slShow],seen:SL_CATS.map(c=>c[0]),hideResolved:slHideResolved})); }catch(e){} }
 function slToggleCat(c,on){ if(on)slShow.add(c); else slShow.delete(c); slSaveShow(); renderShortList(); }
 function slToggleResolved(on){ slHideResolved=!!on; slSaveShow(); renderShortList(); }
 function _seResolved(e){ return !!(e&&(e.resolvedAt||e.resolution||/resolved/i.test(String(e.status||'')))); }
@@ -5003,6 +5140,70 @@ async function sendSchedText(key){
   }catch(e){ out.textContent=e.message; btn.disabled=false; }
 }
 
+// ── CORRECTIVE ACTIONS (Performance → Corrective Actions; Shaina 12/8) ─────────
+// Every verbal warning, written warning and PIP from the iSolved Corrective Action
+// report (the same shared upload the PIP/WW section and Short List use), with when it
+// was given, when it ends, the standard it was for, and what happened: retained,
+// terminated, or extended to a new date. Outcomes save to the shared flag-notes store
+// (ctx 'ca', keyed employee number + action date) so every MCE sees the same answer.
+let caFilter='', caShowAll=false;
+function _caKind(r){ return r.isPip?'PIP':r.isWW?'Written warning':/verbal/i.test(r.action)?'Verbal warning':(r.action||'Other'); }
+function _caId(r){ return String(r.empNum||'x')+'_'+(r.date?r.date.toLocaleDateString('en-CA').replace(/-/g,''):'nodate'); }
+function _caRec(r){ const x=flagNotes&&flagNotes['ca:'+_caId(r)]; if(!x)return null; try{ return Object.assign(JSON.parse(x.notes),{at:x.at,by:x.by}); }catch(e){ return null; } }
+function _caPerson(r){ return spine.find(p=>(p.empNum&&r.empNum&&p.empNum===r.empNum))||spine.find(p=>r.name&&namesMatch(p.name,r.name))||null; }
+function _caOutcome(r,p){
+  const rec=_caRec(r);
+  if(rec&&rec.o)return {o:rec.o,until:rec.until||null,rec,auto:false};
+  const st=String(p&&p.viv&&p.viv.status||'').toLowerCase();
+  if(!p||(st&&st!=='hired'&&st!=='active'))return {o:'terminated',auto:true};   // no longer active in Viv
+  return {o:null};
+}
+async function caSave(id,o){
+  const until=o==='extended'?(document.getElementById('caUntil_'+id)||{}).value||'':'';
+  if(o==='extended'&&!until){ const el=document.getElementById('caUntil_'+id); if(el){ el.style.display=''; el.focus(); } return; }
+  try{ const j=await _postJson('rise_flag_notes',{ctx:'ca',cgId:id,notes:o?JSON.stringify({o,until}):''}); if(!flagNotes)flagNotes={}; if(j.rec)flagNotes['ca:'+id]=j.rec; else delete flagNotes['ca:'+id]; }
+  catch(e){ alertLater('Could not save: '+e.message); }
+  renderCorrective();
+}
+function alertLater(m){ const el=document.getElementById('sbCount'); if(el)el.textContent=m; }
+function renderCorrective(){
+  const el=document.getElementById('scoreboard');
+  if(flagNotes===null)loadFlagNotes(()=>renderCorrective());
+  if(!spine.length){ el.innerHTML='<div class="empty-state"><div class="spin"></div>Loading…</div>'; return; }
+  perfPopulateFilters();
+  if(!pipww||!pipww.length){
+    el.innerHTML='<div class="empty-state"><div class="big">📄</div><div>No corrective-action report on file yet. Upload the iSolved Corrective Action report on the MCE KSF tab (PIPs &amp; Written Warnings), or ask Andrew to load it.</div></div>';
+    document.getElementById('sbCount').textContent=''; return;
+  }
+  const mce=document.getElementById('sbMce').value, market=document.getElementById('sbMarket').value, st=(document.getElementById('sbState')||{}).value||'';
+  const rows=pipww.map(r=>{ const p=_caPerson(r); return {r,p,id:_caId(r),kind:_caKind(r),out:_caOutcome(r,p)}; })
+    .filter(x=>x.p?((!mce||x.p.manager===mce)&&(!market||x.p.market===market)&&(!st||cgStateAB(x.p)===st)):(!mce&&!market&&!st))
+    .filter(x=>caShowAll||!x.r.date||(TODAY-x.r.date)/86400000<=365);
+  const cnt=k=>rows.filter(x=>k==='open'?!x.out.o:x.out.o===k).length;
+  const vis=rows.filter(x=>!caFilter||(caFilter==='open'?!x.out.o:x.out.o===caFilter))
+    .sort((a,b)=>(b.r.date||0)-(a.r.date||0));
+  document.getElementById('sbCount').textContent=vis.length+' shown';
+  const chip=(k,l,c)=>'<button class="bdg '+c+'" style="cursor:pointer;border:'+(caFilter===k?'2px solid var(--text)':'1px solid transparent')+';padding:5px 10px;font-size:12px" onclick="caFilter=\''+k+'\';renderCorrective()">'+l+' · '+(k===''?rows.length:cnt(k))+'</button>';
+  let h='<div class="sb-note">Every verbal warning, written warning and PIP from the iSolved Corrective Action report, with the standard it was for and what happened. Pick an outcome for each one. Caregivers no longer active in Viv show as terminated automatically.</div>';
+  h+='<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 12px">'+chip('','All','bg-n')+chip('open','No outcome yet','bg-a')+chip('retained','Retained','bg-g')+chip('extended','Extended','bg-b')+chip('terminated','Terminated','bg-r')+
+    '<label style="margin-left:auto;font-size:12px;color:var(--text2);display:flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" '+(caShowAll?'checked':'')+' onchange="caShowAll=this.checked;renderCorrective()"> Include older than a year</label></div>';
+  if(!vis.length){ el.innerHTML=h+'<div class="no-data">Nothing matches this filter.</div>'; return; }
+  h+='<div class="tbl-wrap"><table class="tbl" style="font-size:12.5px"><thead><tr><th>Caregiver</th><th>Action</th><th>Standard</th><th>Given</th><th>Ends</th><th>Outcome</th></tr></thead><tbody>';
+  vis.forEach(x=>{
+    const ends=x.out.o==='extended'&&x.out.until?parseDate(x.out.until):x.r.endDate;
+    const live=!x.out.o&&ends&&ends<TODAY;
+    const btn=(o,l)=>'<button class="bdg '+(x.out.o===o?(o==='retained'?'bg-g':o==='terminated'?'bg-r':'bg-b'):'bg-n')+'" style="cursor:pointer;border:none;margin:0 4px 4px 0;opacity:'+(x.out.o&&x.out.o!==o?'.55':'1')+'" onclick="caSave(\''+x.id+'\',\''+(x.out.o===o&&!x.out.auto?'':o)+'\')">'+l+'</button>';
+    h+='<tr><td class="td-name">'+(x.p?'<span class="cg-link clickable" style="cursor:pointer;color:var(--blue-text);font-weight:600" onclick="openCaregiver(\''+x.p.key.replace(/'/g,"\\'")+'\')">'+escHtml(x.p.name)+'</span><div class="stat-foot">'+escHtml(x.p.manager||'')+' · '+escHtml(x.p.market||'')+'</div>':escHtml(x.r.name)+'<div class="stat-foot">not active in Viv</div>')+'</td>'+
+      '<td><span class="bdg '+(x.r.isPip?'bg-r':x.r.isWW?'bg-a':'bg-n')+'">'+escHtml(x.kind)+'</span></td>'+
+      '<td style="max-width:220px;white-space:normal">'+escHtml(x.r.type||'—')+'</td>'+
+      '<td class="td-date">'+(x.r.date?formatDate(x.r.date):'—')+'</td>'+
+      '<td class="td-date">'+(ends?formatDate(ends):'—')+(live?' <span class="bdg bg-a">ended, pick an outcome</span>':'')+'</td>'+
+      '<td style="white-space:nowrap">'+btn('retained','Retained')+btn('extended','Extended')+btn('terminated','Terminated')+
+        '<input type="date" id="caUntil_'+x.id+'" value="'+escHtml(x.out.until||'')+'" title="Extended until" style="'+(x.out.o==='extended'?'':'display:none;')+'padding:3px 6px;font-size:12px;border:.5px solid var(--border2);border-radius:6px" onchange="caSave(\''+x.id+'\',\'extended\')">'+
+        (x.out.auto?'<div class="stat-foot">from Viv status</div>':x.out.rec?'<div class="stat-foot">'+escHtml(_firstName(x.out.rec.by)||'')+(x.out.rec.at?' · '+formatDate(parseDate(x.out.rec.at.slice(0,10))):'')+'</div>':'')+'</td></tr>';
+  });
+  el.innerHTML=h+'</tbody></table></div>';
+}
 function renderShortList(){
   const el=document.getElementById('scoreboard');
   if(flagNotes===null)loadFlagNotes(()=>renderShortList());
@@ -5317,6 +5518,41 @@ function renderCerts(){
 // metrics, parse the meeting notes with Claude for the "Connect" section, and
 // copy one complete notes document to paste into Viv's "Viv AI pre-fill" box.
 // ════════════════════════════════════════════════════════════════════════════
+// Rise points breakdown for the prep form (Brianna 12/1: Tom Akahoho showed 280 on the
+// dashboard but 160 in the Viv form). The dashboard Bank is the balance carried in from
+// the last Rise form (or set by hand); the form used to copy only the points EARNED in
+// the last 6 months. The prep now gives both, what they were earned for, and the
+// balance either way, so CE doesn't have to add or subtract by hand.
+function _riseBankPtsTxt(txt){
+  if(txt==null)return null; const s=String(txt);
+  const m=s.match(/(\d+)\s*(?:points?|pts)?\s*total/i)||s.match(/total[:\s]*(?:points?|pts)?[^\d]{0,4}(\d+)/i);
+  if(m)return parseInt(m[1],10);
+  const nums=(s.match(/\d+/g)||[]).map(x=>parseInt(x,10)).filter(Number.isFinite);
+  return nums.length?Math.max(...nums):null;
+}
+function riseBankInfo(p){
+  const v=p.viv||{}, rows=riseFormsFor(p).slice().sort((a,b)=>{ const da=parseDate(a.meetingDate||a.submittedAt),db=parseDate(b.meetingDate||b.submittedAt); return (db?db.getTime():0)-(da?da.getTime():0); });
+  let bank=null, form=null; for(const f of rows){ const x=_riseBankPtsTxt(f.points); if(x!=null){ bank=x; form=f; break; } }
+  const rec=(v.id&&risePointsStore&&risePointsStore[v.id])||null;
+  const manual=(rec&&rec.manualBank!=null&&Number.isFinite(Number(rec.manualBank)))?Number(rec.manualBank):null;
+  const spent=rec?(Number(rec.spent)||0):0;
+  const eff=manual!=null?manual:(bank||0);
+  return {bank:eff, manual:manual!=null, manualBy:rec&&rec.manualBankBy, formDate:form?parseDate(form.meetingDate||form.submittedAt):null, none:manual==null&&bank==null, spent, balance:eff-spent};
+}
+function risePointsPrepText(p,rp,comp,lm){
+  const b=riseBankInfo(p), parts=[];
+  if(comp)parts.push(comp+' compliment'+(comp>1?'s':'')+' '+rp.complimentPts);
+  if(rp.visitNotePts)parts.push('visit notes 97%+ '+rp.visitNotePts);
+  if(rp.ontimePts)parts.push('on time 95%+ '+rp.ontimePts);
+  if(lm)parts.push(lm+' last-minute fill-in'+(lm>1?'s':'')+' '+rp.lastMinutePts);
+  if(rp.noCalloutMonths)parts.push(rp.noCalloutMonths+' month'+(rp.noCalloutMonths>1?'s':'')+' with no call-outs '+rp.noCalloutPts);
+  const src=b.none?'no balance on file':(b.manual?'set by hand'+(b.manualBy?' by '+b.manualBy:''):'from the Rise form'+(b.formDate?' dated '+formatDate(b.formDate):''));
+  const L=[];
+  L.push('Previous balance: '+b.bank+' ('+src+')'+(b.spent?', minus '+b.spent+' spent = '+b.balance:''));
+  L.push('Earned in the past 6 months: '+rp.total+(parts.length?' ('+parts.join(', ')+')':''));
+  L.push('New balance if Professional Development: '+(b.balance+rp.total)+'. If not, the balance stays '+b.balance+'.');
+  return L.join('. ').replace(/\.\./g,'.');
+}
 let rmKey=null;
 function riseMeetingData(p){
   const v=p.viv;
@@ -5347,7 +5583,7 @@ function riseMeetingData(p){
     se:'Connection: '+exc.connection.length+', Communication: '+exc.communication.length+', Reliability: '+exc.reliability.length+', Flexibility: '+exc.flexibility.length,
     onTime:onTime==null?'':onTime, task:task==null?'':task, manual:manual==null?'':manual,
     waived:exc.callout.length, weekend, weeks75:v.weeksEligible?(v.weeksAt75+' of '+v.weeksEligible):'—',
-    desired:v.desiredHours||0, points:rp.total, comp
+    desired:v.desiredHours||0, points:risePointsPrepText(p,rp,comp,lm), pointsEarned:rp.total, comp
   };
 }
 function _rmField(id,label,val,type,opts){
@@ -5361,9 +5597,10 @@ function _rmField(id,label,val,type,opts){
   const cls=(opts&&opts.full)?'rm-f full':'rm-f';
   return '<div class="'+cls+'"><label>'+label+'</label><input id="'+id+'" class="'+(pf?'pf':'')+'" value="'+escHtml(String(val==null?'':val))+'"></div>';
 }
-function openRiseMeeting(key){
+async function openRiseMeeting(key){
   rmKey=key;
   const p=spine.find(x=>x.key===key); if(!p||!p.viv)return;
+  if(risePointsStore===null){ try{ await loadRisePoints(); }catch(e){} }   // hand-set balances and spending feed the points breakdown
   const d=riseMeetingData(p);
   document.getElementById('rmName').textContent='Rise Meeting Prep — '+p.name;
   const today=_todayLocal();
@@ -5876,6 +6113,25 @@ function openLeaveModal(id){
   document.getElementById('leaveModalBody').innerHTML=h;
   document.getElementById('leaveOverlay').style.display='flex';
 }
+// Sorting (Tory 12/8): every column sorts A to Z (click again for Z to A); by default the
+// list is in Return to Work order, soonest first, with no-date rows last.
+let leaveSort={col:'rtw',dir:1};
+function leaveSortBy(col){ if(leaveSort.col===col)leaveSort.dir*=-1; else leaveSort={col,dir:1}; renderLeave(); }
+function _leaveSortKey(r,col){
+  const f=(r.forms&&r.forms[0])||null, d=v=>{ const x=parseDate(v); return x?x.getTime():null; };
+  switch(col){
+    case 'name': return String(r.name||'').toLowerCase();
+    case 'market': return String(r.market||'').toLowerCase();
+    case 'manager': return String(r.manager||'').toLowerCase();
+    case 'dates': return r.leave?d(r.leave.from):null;
+    case 'rtw': return r.leave?d(r.leave.until):null;
+    case 'form': return f?String(f.title||'').toLowerCase():'';
+    case 'submitted': return f?d(f.submittedAt):null;
+    case 'updated': return f?d(f.updatedAt):null;
+    case 'status': return _leaveStatusOf(r.id);
+  }
+  return null;
+}
 function renderLeave(){
   const el=document.getElementById('leave');
   if(!leaveData){ el.innerHTML='<div class="empty-state"><div class="spin"></div>Loading caregivers on leave…</div>'; return; }
@@ -5921,6 +6177,10 @@ function renderLeave(){
   '</div>';
   document.getElementById('leaveCount').textContent=rows.length+' shown'+(leaveData.generatedAt?' · as of '+fmtTime(leaveData.generatedAt):'');
   if(!rows.length){ el.innerHTML='<div class="empty-state"><div class="big">✅</div><div>No caregivers match — nobody currently flagged on leave for this view.</div></div>'; return; }
+  rows=rows.slice().sort((a,b)=>{ const x=_leaveSortKey(a,leaveSort.col), y=_leaveSortKey(b,leaveSort.col);
+    const ex=x==null||x==='', ey=y==null||y==='';
+    if(ex||ey) return ex===ey?String(a.name||'').localeCompare(String(b.name||'')):(ex?1:-1);   // blanks always last
+    return (x<y?-1:x>y?1:0)*leaveSort.dir || String(a.name||'').localeCompare(String(b.name||'')); });
   // Returning soon (r9): every open case due back within 5 days (or overdue), in the current filter.
   const soon=rows.map(r=>({r,a:_leaveReturnAlert(r)})).filter(x=>x.a).sort((x,y)=>x.a.days-y.a.days);
   let h='';
@@ -5930,7 +6190,9 @@ function renderLeave(){
     '</div></div>';
   }
   h+='<div class="tbl-wrap"><table class="tbl" style="font-size:12.5px"><thead><tr>'+
-    '<th>Caregiver</th><th>Market</th><th>Manager</th><th>Dates on leave</th><th>Return to Work</th><th>HR form</th><th>Submitted</th><th>Updated</th><th>Status</th></tr></thead><tbody>';
+    [['name','Caregiver'],['market','Market'],['manager','Manager'],['dates','Dates on leave'],['rtw','Return to Work'],['form','HR form'],['submitted','Submitted'],['updated','Updated'],['status','Status']]
+      .map(([k,l])=>'<th style="cursor:pointer;user-select:none;white-space:nowrap" title="Sort by '+l+'" onclick="leaveSortBy(\''+k+'\')">'+l+(leaveSort.col===k?(leaveSort.dir===1?' ▲':' ▼'):' <span style="opacity:.35">↕</span>')+'</th>').join('')+
+    '</tr></thead><tbody>';
   rows.forEach(r=>{
     const st=_leaveStatusOf(r.id);
     const alert=_leaveReturnAlert(r);
@@ -6423,6 +6685,45 @@ function renderSummary(){
   else { h+='<div class="no-data">Upload the iSolved corrective-action report to track PIPs and written warnings here.</div>'; }
   h+='</div>';
 
+  // Attendance audits (weekend coverage + PRN) moved to Performance (Tory 12/8).
+
+  el.innerHTML=h;
+}
+// ── ATTENDANCE AUDITS (Performance → Weekend & PRN; moved from MCE KSF, Tory 12/8) ──
+// Weekend rule, shared with the Short List flag so the two never disagree.
+// Audited: Long-Hours caregivers (desired ≥ 30 hrs/wk), not SH-TS (TS level 16), not an
+// iSolved Short Hours / PRN title, not hired within 45 days by either hire date.
+function _weekendAudited(p){
+  if(!p||!p.viv||(p.viv.desiredHours||0)<30||p.viv.tsLevel===16)return false;
+  if(/short\s*hour|\bprn\b/i.test(String((p.viv&&p.viv.jobTitle)||p.title||'')))return false;
+  const d=[p.hireDate,parseDate(p.viv.hireDate)].filter(Boolean).sort((a,b)=>b-a)[0];
+  return !(d&&((TODAY-d)/86400000)<45);
+}
+// Missed = no weekend in the reference month AND none yet in the current month (r12).
+function _weekendMissed(p,refMonth,curMonth){ const w=p.viv.weekendMonthsWorked||[]; return !w.includes(refMonth)&&!w.includes(curMonth); }
+// Reference month = last complete calendar month, never past the newest visit data.
+let _wrCache=null;
+function _weekendRefMonth(){
+  if(_wrCache&&_wrCache.n===spine.length)return _wrCache.v;
+  _wrCache={n:spine.length,v:_weekendRefMonth0()}; return _wrCache.v;
+}
+function _weekendRefMonth0(){
+  let mx=null; spine.forEach(p=>{ (p.viv&&p.viv.monthsWithVisit||[]).forEach(m=>{ if(m&&(!mx||m>mx))mx=m; }); });
+  if(!mx)return null;
+  const cur=TODAY.getFullYear()+'-'+String(TODAY.getMonth()+1).padStart(2,'0');
+  const d=new Date(TODAY.getFullYear(),TODAY.getMonth()-1,1), last=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+  return {ref:last>mx?mx:last,cur};
+}
+function renderAttendanceAudit(){
+  const el=document.getElementById('scoreboard');
+  if(!spine.length){ el.innerHTML='<div class="empty-state"><div class="spin"></div>Loading…</div>'; return; }
+  perfPopulateFilters();
+  const active=perfScope().filter(p=>p.viv.status==='hired');
+  document.getElementById('sbCount').textContent=active.length+' active caregivers';
+  el.innerHTML=buildAttendanceAudit(active);
+}
+function buildAttendanceAudit(active){
+  let h='';
   // ── 4) ATTENDANCE AUDITS (weekend coverage + PRN activity vs. last complete month) ──
   // Data-max = the newest 'YYYY-MM' present across ALL caregivers' visit history.
   let dataMax=null;
@@ -6430,7 +6731,7 @@ function renderSummary(){
   if(!dataMax){
     h+='<h2 style="margin:22px 0 4px">Attendance Audits</h2>'+
       '<div class="no-data">No visit-history months found in Viv yet — nothing to audit.</div>';
-    el.innerHTML=h; return;
+    return h;
   }
   const _monthAdd=(key,delta)=>{ const pr=key.split('-'); const d=new Date(+pr[0],(+pr[1])-1+delta,1); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'); };
   // Reference month = the LAST COMPLETE calendar month (the month before the current
@@ -6457,16 +6758,8 @@ function renderSummary(){
   // Tory 11/2026: also exclude anyone whose iSolved job title says Short Hours or PRN
   // (desired hours alone let some short-hour caregivers through), and anyone hired
   // within 45 days by EITHER hire date on file.
-  const _isSH=p=>/short\s*hour|\bprn\b/i.test(String((p.viv&&p.viv.jobTitle)||p.title||''));
-  const _newHire=p=>{ const d=[p.hireDate,parseDate(p.viv&&p.viv.hireDate)].filter(Boolean).sort((a,b)=>b-a)[0]; return d&&((TODAY-d)/86400000)<45; };
-  const weekendPop=active.filter(p=>p.viv&&(p.viv.desiredHours||0)>=30&&p.viv.tsLevel!==16&&!_isSH(p)&&!_newHire(p));
-  const weekendFlag=weekendPop.filter(p=>{
-      if((p.viv.weekendMonthsWorked||[]).includes(refMonth))return false;
-      // Already worked a weekend in the current (partial) month → drop from the list (r12, Pearl Manner).
-      if((p.viv.weekendMonthsWorked||[]).includes(_curMonthKey))return false;
-      const hd=parseDate(p.viv.hireDate); if(hd&&(TODAY-hd)/86400000<45)return false;
-      return true;
-    })
+  const weekendPop=active.filter(_weekendAudited);
+  const weekendFlag=weekendPop.filter(p=>_weekendMissed(p,refMonth,_curMonthKey))
     .map(p=>({ p, streak:_missStreak(p.viv.weekendMonthsWorked), last:_maxMonth(p.viv.weekendMonthsWorked),
       lh:(p.viv.desiredHours||0)>=30, ts:!!p.viv.tsEnrolled, kinds:_wkKinds6(p) }))
     .sort((a,b)=>b.streak-a.streak||a.p.name.localeCompare(b.p.name));
@@ -6531,8 +6824,7 @@ function renderSummary(){
     });
     h+='</tbody></table></div>';
   } else { h+='<div class="no-data">No PRN caregivers in scope.</div>'; }
-
-  el.innerHTML=h;
+  return h;
 }
 function stripCaregiverSuffix(name){ return String(name||'').replace(/\s+caregiver\s*$/i,'').trim(); }
 function formatDisplayName(raw){
@@ -6599,6 +6891,7 @@ try{ if(window.tributeKsfGate&&typeof window.tributeKsfGate.signOut==='function'
   let token=null;
   try{ token=(window.tributeKsfGate&&window.tributeKsfGate.getToken)?await window.tributeKsfGate.getToken():null; }catch(e){}
   if(token||getKey()) syncViv(false); else showGate();
+  ensureCurrentUser().then(mceMenuSync,()=>{});
   if(token) probeTeamUsage();   // shows the Team usage tab to CE leaders and admins only
 })();
 </script>

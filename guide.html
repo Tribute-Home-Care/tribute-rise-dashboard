@@ -94,9 +94,10 @@ mark{background:var(--orange-bg);color:inherit;border-radius:3px}
   <div class="grp">Tabs</div>
   <a href="#g-tracker">Rise Meeting Tracker</a>
   <a href="#g-scoreboard">Performance</a>
+  <a href="#g-celebrations">Celebrations</a>
   <a href="#g-dashboard">Caregiver Dashboard</a>
   <a href="#g-prep">Rise Meeting Prep</a>
-  <a href="#g-summary">MCE KSF</a>
+  <a href="#g-mceksf">MCE KSF menu</a>
   <a href="#g-leave">CAs on Leave</a>
   <a href="#g-certs">Certifications</a>
   <a href="#g-referrals">Referrals</a>
@@ -119,6 +120,11 @@ mark{background:var(--orange-bg);color:inherit;border-radius:3px}
   <h2>What's new</h2>
   <p class="where">The latest changes to the dashboard, newest first.</p>
   <ol id="whatsnew">
+    <li><time>Dec 9, 2026</time><div><b>Celebrations</b> is its own tab now, with a <b>Next 30 days</b> list of birthdays and work anniversaries (and a Copy list button) for the newsletter and early bonuses. <a class="open-tab" data-tab="celebrations">Go there →</a></div></li>
+    <li><time>Dec 9, 2026</time><div><b>Performance:</b> two new views. <b>Weekend &amp; PRN</b> (moved from MCE KSF) and <b>Corrective Actions</b>: every verbal warning, written warning and PIP with its standard and dates, where you mark each one retained, extended or terminated. The Short List also flags Long Hours caregivers with no weekend visits last month. <a class="open-tab" data-tab="scoreboard">Go there →</a></div></li>
+    <li><time>Dec 9, 2026</time><div><b>Caregiver Dashboard:</b> a short AI summary at the top, "What's going on", of what the caregiver is experiencing right now.</div></li>
+    <li><time>Dec 9, 2026</time><div><b>Rise Meeting Prep:</b> Tribute Rise points now show the previous balance, what they earned in the past 6 months and for what, and the new balance either way, so the Viv form matches the dashboard.</div></li>
+    <li><time>Dec 9, 2026</time><div><b>MCE KSF</b> and <b>Team usage</b> are now one <b>MCE KSF ▾</b> menu that only Tory, Charlotte and admins see. <b>CAs on Leave</b> sorts by return date and every column sorts A to Z. <b>Desired Hours:</b> filter All Caregivers by state or market. <b>First 90 Days:</b> the Dementia and Hospice Pre/Post Tests are gone.</div></li>
     <li><time>Dec 4, 2026</time><div><b>At Risk and leave:</b> hours now decide, not the Open/Closed toggle on CAs on Leave. Someone whose leave dates cover today and who has had no hours lately is left off the list. Someone with a leave form, no dates and no hours the last 4 weeks shows as "On leave or not back" instead of Stopped working, so the conversation is about a return date (Brianna, Tory). <a class="open-tab" data-tab="risk">Go there →</a></div></li>
     <li><time>Dec 3, 2026</time><div><b>Meeting Tracker:</b> a meeting counts as done on the day it is held, not the next day. And if a submitted form has a meeting date after the day it was submitted (usually the next meeting's date typed in the wrong box), the tracker uses the submission date, so the caregiver no longer shows overdue. Correct the date in Viv when you can (Shanaye). <a class="open-tab" data-tab="tracker">Go there →</a></div></li>
     <li><time>Dec 3, 2026</time><div><b>At Risk, travel limits:</b> for about 140 caregivers hired since October 2025, "expected work" now uses how far they said they will travel on their hiring form (mostly drive time, like 45 minutes) instead of a flat 20 miles. Their limit shows as "Will travel: up to ..." in the caregiver's details (Tory). <a class="open-tab" data-tab="risk">Go there →</a></div></li>
@@ -243,9 +249,9 @@ mark{background:var(--orange-bg);color:inherit;border-radius:3px}
 </section>
 
 <!-- ═════════════════ PERFORMANCE ═════════════════ -->
-<section id="g-scoreboard" data-title="Performance Visit Compliance Short List Celebrations">
+<section id="g-scoreboard" data-title="Performance Visit Compliance Short List Weekend PRN Corrective Actions">
   <h2>Performance <a class="open-tab" data-tab="scoreboard">Open this tab →</a></h2>
-  <p class="where">Three views, switched at the top: Visit Compliance, Short List and Celebrations. Filter by Team (MCE), Market and State.</p>
+  <p class="where">Four views, switched at the top: Visit Compliance, Short List, Weekend &amp; PRN and Corrective Actions. Filter by Team (MCE), Market and State. Celebrations has its own tab now.</p>
 
   <h3>Visit Compliance</h3>
   <figure><img width="1400" height="1285" src="guide/img/perf-compliance.jpg" alt="Visit Compliance view" loading="lazy"><figcaption>Team tiles, binder clients, the weekly trend and the caregiver table.</figcaption></figure>
@@ -278,6 +284,7 @@ mark{background:var(--orange-bg);color:inherit;border-radius:3px}
     <tr><td>WW-leading SE types</td><td>In the last 60 days: no call/no show, uniform, phone use, not following the care plan, or sleeping on a visit</td></tr>
     <tr><td>Rise goal SEs</td><td>Performance Support only: 2 or more SEs on the standard their Rise goal targets, since the goal was set</td></tr>
     <tr><td>Sunday availability</td><td>Removed Sunday availability in the last 35 days</td></tr>
+    <tr><td>No weekends worked</td><td>Long Hours caregivers with no weekend visit last month and none yet this month (the same rule as Weekend &amp; PRN)</td></tr>
   </table>
   <ul>
     <li><b>Data shown</b> checkboxes pick which flags count; someone drops off when none of their flags are ticked. <b>Hide resolved SEs</b> ignores resolved SEs. Both are remembered in your browser.</li>
@@ -285,9 +292,27 @@ mark{background:var(--orange-bg);color:inherit;border-radius:3px}
     <li><span class="ui">Text performance data</span> drafts a text with their last 2 weeks (on-time if under 92%, visit notes if under 95%, call-outs if more than 1). Same two send options as Text to schedule.</li>
   </ul>
 
-  <h3>Celebrations</h3>
+  <h3>Weekend &amp; PRN</h3>
+  <ul>
+    <li><b>Weekend Coverage Audit:</b> long-hour caregivers (30+ desired hours, not Short Hours, PRN, or hired in the last 45 days) with no weekend visit last month and none yet this month. Streaks of 3+ months are red. Add an "addressed" note per row. They also show on the Short List.</li>
+    <li><b>PRN Activity Audit:</b> PRN caregivers with no visit last month and none this month.</li>
+  </ul>
+
+  <h3>Corrective Actions</h3>
+  <ul>
+    <li>Every verbal warning, written warning and PIP from the iSolved Corrective Action report (uploaded on MCE KSF, shared with everyone): the caregiver, the action, the standard, when it was given and when it ends.</li>
+    <li>Mark each one <span class="ui">Retained</span>, <span class="ui">Extended</span> (pick the new end date) or <span class="ui">Terminated</span>. Answers are shared with the CE team. Caregivers no longer active in Viv show as terminated on their own.</li>
+    <li>Filter by outcome with the chips at the top. <span class="chip c-amb">ended, pick an outcome</span> marks ones past their end date with no outcome yet. The last 12 months show by default.</li>
+  </ul>
+</section>
+
+<!-- ═════════════════ CELEBRATIONS ═════════════════ -->
+<section id="g-celebrations" data-title="Celebrations birthdays anniversaries next 30 days compliments fill-ins CE awards">
+  <h2>Celebrations <a class="open-tab" data-tab="celebrations">Open this tab →</a></h2>
+  <p class="where">Its own tab (it used to sit inside Performance). Filter by Team (MCE), Market and State.</p>
   <figure><img width="1400" height="1285" src="guide/img/perf-celebrations.jpg" alt="Celebrations view" loading="lazy"><figcaption>Birthdays, compliments and last-minute fill-ins. Compliment text and client names are hidden in this picture.</figcaption></figure>
   <ul>
+    <li><b>Next 30 days</b> (top): every birthday and work anniversary coming up, by date, for the newsletter and early bonuses. <span class="ui">Copy list</span> copies it as text.</li>
     <li><b>Birthdays</b> and <b>Work Anniversaries</b> from 10 days ago to 5 days ahead. Rehired caregivers use their original hire date from iSolved.</li>
     <li><b>Compliments</b> and <b>Last-Minute Fill-Ins</b> (filled within 24 hours) from the last 7 days.</li>
     <li>Click <span class="ui">Mark celebrated</span> to clear an item for everyone; tick <b>Show already-celebrated</b> to see them again.</li>
@@ -308,6 +333,9 @@ mark{background:var(--orange-bg);color:inherit;border-radius:3px}
     <li><b>Window:</b> Full Rise window (6 mo), Last 30 days, Last 90 days, This month, or Custom. It changes on-time, visit notes, manual check-ins, the monthly visit boxes, compliments, last-minute bookings and SEs. It does not change Rise Above points, weekend work, weeks at 75%, balances, documents, the last meeting, the schedule or meeting prep.</li>
   </ul>
   <div class="note blue"><b>Good to know</b>Short windows can mean tiny samples. Check the "N of N" under each percent.</div>
+
+  <h3>What's going on (AI summary)</h3>
+  <p>A few sentences at the top on what the caregiver is experiencing right now: hours compared with what they want, compliments and fill-ins, SEs and call-outs, leave, Short List and At Risk flags, their Rise goal and your tracker note. It is written from what Rise already shows; health and family details are never sent. It rewrites itself when something changes, at most once a day.</p>
 
   <h3>Header</h3>
   <p>Name, <span class="chip c-pur">Tribute Secure</span> or <span class="chip c-blu">Live-In</span> tags, <b>View in Viv</b>, phone and email, market, manager and hire date. The big number on the right is the <b>Rise Above balance</b> (bank minus spent, see below).</p>
@@ -362,6 +390,7 @@ mark{background:var(--orange-bg);color:inherit;border-radius:3px}
   <figure class="narrow"><img width="972" height="1400" src="guide/img/rise-prep.jpg" alt="Rise Meeting Prep window" loading="lazy"><figcaption>The prep window mirrors Viv's Rise form. Fields with a green edge are prefilled.</figcaption></figure>
   <ol>
     <li><b>Check the prefilled prep.</b> Name, title, hire date, today as the meeting date, anniversary (Yes if within 25 days), PTO and sick time, expiring documents, SEs by category, on-time, visit notes, waived call-outs, manual login, weekend commitment, weeks at 75%, desired hours and Rise points. All from the last 6 months.</li>
+    <li><b>Tribute Rise points</b> reads like: previous balance (from the last Rise form or set by hand, minus anything spent), points earned in the past 6 months and what for, and the new balance if they are in Professional Development or the same balance if not. Pick the one that applies in Viv.</li>
     <li><b>Fill what only you know:</b> meeting time, nursing registry, app and photo plans, level of support, and whether they met Tribute's expectations.</li>
     <li><b>Add your notes.</b> If you recorded the meeting on Zoom in the cloud, a "Zoom Rise meeting found" box lists your recent recordings; click <span class="ui">Use this</span>. Or paste your notes into the box.</li>
     <li>Click <span class="ui">✨ Prefill with Tribute Intelligence</span>. It writes the Connect section (feedback, prep discussion, goal reflection, next goal, scheduling notes) in your voice. Review and edit.</li>
@@ -369,6 +398,16 @@ mark{background:var(--orange-bg);color:inherit;border-radius:3px}
   </ol>
   <div class="note"><b>Outside Eastern time?</b>Viv's AI saves dates as midnight Eastern, which shows a day early in Central, Mountain or Pacific. The copy leaves Hired Date and Meeting Date out so you can type them into Viv's own date fields.</div>
   <p>Nothing here saves to the dashboard. The tracker moves on its own once the form is submitted in Viv.</p>
+</section>
+
+<!-- ═════════════════ MCE KSF MENU ═════════════════ -->
+<section id="g-mceksf" data-title="MCE KSF menu Team usage access">
+  <h2>MCE KSF menu</h2>
+  <p class="where">The <span class="ui">MCE KSF ▾</span> tab. Only Tory, Charlotte and admins see it.</p>
+  <ul>
+    <li><b>MCE KSF</b>: KSF trends by MCE, the MCE scorecard, retention and the program summary (below).</li>
+    <li><b>Team usage</b>: how much each team member uses Rise and Call Intelligence.</li>
+  </ul>
 </section>
 
 <!-- ═════════════════ MCE KSF ═════════════════ -->
@@ -415,9 +454,8 @@ mark{background:var(--orange-bg);color:inherit;border-radius:3px}
     <li><b>Stat cards:</b> active in Rise, in Performance Support, exited Performance Support, PIPs and written warnings.</li>
     <li><b>Caregivers by Segment of Support</b> and the <b>Caregiver Journey</b> (improving and declining), from meeting history.</li>
     <li><b>PIPs &amp; Written Warnings:</b> <span class="ui">Upload corrective-action report (.xlsx)</span> from iSolved. One upload serves every MCE; a newer file replaces the old one. This feeds the PIP and WW badges across Rise.</li>
-    <li><b>Weekend Coverage Audit:</b> long-hour caregivers (30+ desired hours, not Short Hours, PRN, or hired in the last 45 days) with no weekend visit last month and none yet this month. Streaks of 3+ months are red. Add an "addressed" note per row.</li>
-    <li><b>PRN Activity Audit:</b> PRN caregivers with no visit last month and none this month.</li>
   </ul>
+  <p>The Weekend Coverage and PRN audits moved to <a href="#g-scoreboard">Performance → Weekend &amp; PRN</a>.</p>
 </section>
 
 <!-- ═════════════════ CAs ON LEAVE ═════════════════ -->
@@ -433,6 +471,7 @@ mark{background:var(--orange-bg);color:inherit;border-radius:3px}
   <h3>Using it</h3>
   <ul>
     <li>Filters: Manager, Market, Status (Open cases by default, Closed, All), <b>Needs HR form only</b>, search, and <span class="ui">Refresh</span>.</li>
+    <li>Sorted by <b>Return to Work</b>, soonest first, by default. Click any column heading to sort A to Z; click again for Z to A. Blank values always go last.</li>
     <li><span class="chip c-red">Needs HR form</span> means scheduled off 14+ days with no HR form. Submit the HR leave or injury form in Viv to clear it.</li>
     <li><b>Returning soon</b> (orange box): open cases returning within 5 days or overdue. Click <span class="ui">Return confirmed</span> when they're back.</li>
     <li>Click a row to read the full HR form answers. Absence type, narrative and HR notes are for People &amp; Culture only.</li>
@@ -489,7 +528,7 @@ mark{background:var(--orange-bg);color:inherit;border-radius:3px}
   <ul>
     <li><b>Overview, Utilization, Open Hours, Caregiver Types, Heatmap, By MCE:</b> the hours picture by market, type and MCE.</li>
     <li><b>First 90 Days, Tribute Secure, Performance Barriers:</b> focused lists.</li>
-    <li><b>All Caregivers:</b> every caregiver with availability, scheduled, desired, gap and PTO. Filter by type, Tribute Secure and happiness band.</li>
+    <li><b>All Caregivers:</b> every caregiver with availability, scheduled, desired, gap and PTO. Filter by market (a whole state or one market), type, Tribute Secure and happiness band, for example all Overnight caregivers in Massachusetts.</li>
     <li><b>DH Over Time:</b> company trend, and one caregiver over time (below).</li>
   </ul>
   <figure><img width="1400" height="1137" src="guide/img/dh-all.jpg" alt="All Caregivers with offered columns" loading="lazy"><figcaption>All Caregivers, with visits offered inside and outside their availability.</figcaption></figure>
@@ -529,9 +568,7 @@ mark{background:var(--orange-bg);color:inherit;border-radius:3px}
   <h3>Training Tracker</h3>
   <figure><img width="1400" height="1197" src="guide/img/f90-training.jpg" alt="Training Tracker" loading="lazy"><figcaption>Each caregiver's next training step and communication notes.</figcaption></figure>
   <ul>
-    <li>Steps: Dementia PreTest, Dementia Training, Dementia PostTest, Hospice Training, Hospice PostTest (CareAcademy). Illinois has one step: Online Training (Caregiver University).</li>
-    <li>A <b>PreTest of 80% or more</b> skips Dementia Training and PostTest.</li>
-    <li>A <b>PostTest of 79% or lower</b> asks for a plan to build those skills (counted in "Needs a skills plan").</li>
+    <li>Steps: Dementia Training, then Hospice Training (CareAcademy). Illinois has one step: Online Training (Caregiver University). The Pre and Post Tests were retired in December 2026 (Test Portal is off).</li>
     <li>Click a step to enter a score or date. <b>Communication notes</b> save when you click away and flow into the meeting helpers.</li>
     <li>Caregivers stay on this view up to day 180 while a step is open.</li>
   </ul>
