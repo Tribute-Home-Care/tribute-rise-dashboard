@@ -1573,6 +1573,58 @@ function trackerSortBy(col){
 // ── Editable tracker Notes + Next-Meeting date, persisted server-side so they
 //    survive sessions and are shared across MCEs (Charlotte). Kept until cleared.
 let trackerNotes=null, trackerNotesLoading=false;
+
+/* ── LAST SEEN IN PERSON (Caregiver Dashboard card, 2026-12-10) ─────────────
+   Asked for by Client Solutions: the CSMs were telling Caregiver Experience
+   in a group chat which caregivers they had seen on their client visits, when
+   somebody remembered. The schedule already knows. endpoint=cg_seen pairs
+   each CSM Home Visit or Home Assessment with the caregiver whose visit with
+   that client was under way at the time.
+
+   SEEN IS NOT SCHEDULED. A caregiver who called out was not there, so each
+   row says whether their own clock-in covers the CSM's time. Anything else
+   is shown as scheduled and not confirmed, never as a sighting.
+
+   A FAILED READ IS NOT "NOT SEEN", and neither is a history still filling
+   in: the card says how many weeks it can see. */
+let seenStore=null, seenLoading=false;
+async function loadSeen(){
+  if(seenStore||seenLoading)return;
+  seenLoading=true;
+  try{
+    const r=await fetch(PROXY+'?endpoint=cg_seen',{headers:await authHeaders()});
+    seenStore=r.ok?await r.json():{failed:'HTTP '+r.status};
+    if(seenStore&&seenStore.error)seenStore={failed:String(seenStore.error)};
+  }catch(e){ seenStore={failed:'could not reach the server'}; }
+  seenLoading=false;
+  if(selectedKey)renderCaregiver();
+}
+function seenCardHtml(p){
+  let h='<div class="grid full"><div class="fc"><div class="ct">Last Seen in Person</div>';
+  const id=p.viv&&p.viv.id;
+  if(!id){ return h+'<div class="no-data">Not linked to a Viv caregiver record, so visits cannot be matched.</div></div></div>'; }
+  if(seenStore===null){ if(!seenLoading)loadSeen(); return h+'<div class="no-data">Loading…</div></div></div>'; }
+  if(seenStore.failed){ return h+'<div class="no-data">Could not load this ('+escHtml(seenStore.failed)+'). That is not the same as not seen. Reload to try again.</div></div></div>'; }
+  const rows=((seenStore.byCaregiver||{})[id]||[]);
+  const wk=seenStore.weeksCovered||0, want=seenStore.weeksWanted||13;
+  const span=wk+' week'+(wk===1?'':'s')+(seenStore.since?' (since '+formatDate(seenStore.since)+')':'');
+  const conf=rows.filter(r=>r.confirmed);
+  if(!rows.length){
+    h+='<div class="no-data">No CSM visit overlapped one of '+escHtml(String(p.name||'this caregiver').split(' ')[0])+'’s visits in the last '+span+'.</div>';
+  } else {
+    const top=conf[0]||rows[0];
+    h+='<div style="font-size:15px;font-weight:600;margin-bottom:8px">'+(conf.length?'Seen '+formatDate(top.day)+' by '+escHtml(top.csm||'a CSM')
+        :'Not confirmed yet. Scheduled with '+escHtml(top.csm||'a CSM')+' on '+formatDate(top.day))+'</div>';
+    rows.slice(0,6).forEach(r=>{
+      h+='<div class="doc-item"><span>'+formatDate(r.day)+' · '+escHtml(r.csm||'CSM')+' · '+escHtml(r.type||'Home Visit')+' with '+escHtml(r.client||'a client')+'</span>'+
+         '<span class="bdg '+(r.confirmed?'bg-g':'bg-a')+'">'+(r.confirmed?'Clocked in':(r.clockedIn?'Clocked in at another time':'Scheduled, no clock-in'))+'</span></div>';
+    });
+    if(rows.length>6)h+='<div class="no-data">And '+(rows.length-6)+' earlier.</div>';
+  }
+  h+='<div style="font-size:11.5px;color:var(--text3);margin-top:8px">A CSM’s Home Visit or Home Assessment at a client while this caregiver’s visit was under way. '+
+     'Looks back '+span+'.'+(seenStore.complete?'':' History is still filling in: '+wk+' of '+want+' weeks read so far.')+'</div>';
+  return h+'</div></div>';
+}
 async function loadTrackerNotes(){
   if(trackerNotes||trackerNotesLoading)return;
   trackerNotesLoading=true;
@@ -2488,6 +2540,9 @@ function renderCaregiver(){
   // ── To-Do items for this caregiver (r14) ──
   // Pulls from the shared To-Do store: auto items keyed to this caregiver
   // (meeting due, cert expiring) plus any user-added items that name them.
+  // ── Last seen in person by a CSM (see seenCardHtml) ──
+  html+=seenCardHtml(p);
+
   html+='<div class="grid full"><div class="fc"><div class="ct">To-Do for '+escHtml(p.name)+'</div>';
   if(todoData===null){
     html+='<div class="no-data">Loading to-do items…</div>';
@@ -2810,7 +2865,7 @@ function switchTab(tab,push){
 // ── GUIDE (Khadijah 12/1): the in-app User Guide, guide.html in this repo. The
 // "?" button opens it at the section for the tab you were on. guide.html must be
 // updated with every user-visible change (see CLAUDE.md, tools/check-guide.js).
-const GUIDE_V='2026-12-09b';
+const GUIDE_V='2026-12-10a';
 let _guideFor='tracker';
 function openGuide(section){
   // "?" opens the section for the tab you are on; the Guide tab opens at the top.
