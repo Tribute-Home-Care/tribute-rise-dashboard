@@ -1140,6 +1140,10 @@ async function _applyViv(){
   try{ ['rise','early'].forEach(k=>((viv.forms||{})[k]||[]).forEach(f=>{ const md=parseDate(f.meetingDate), sd=parseDate(f.submittedAt);
     if(md&&sd&&((sd-md)>120*86400000||(f.submitted&&(md-sd)>86400000))){ f.meetingDateRaw=f.meetingDate; f.meetingDate=sd.toLocaleDateString('en-CA'); f.dateCorrected=true; } })); }catch(e){}
   buildSpine(); await ensureCurrentUser(); updateMyTeamBanner(); setupPreviewMce(); buildManagerFilter(); buildSearchIndex(); renderTracker(); renderLiveChips();
+  // Asked for as soon as Rise has loaded, not when a caregiver is first
+  // opened, so the Last Seen in Person card is ready by the time anybody
+  // looks at one (it was reported as slow the day it shipped).
+  try{ loadSeen(); }catch(e){}
   if(selectedKey)renderCaregiver();
 }
 async function syncViv(manual){
