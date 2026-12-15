@@ -776,7 +776,6 @@ table.sched-tbl tr:last-child td{border-bottom:none}
   <iframe id="guideFrame" title="Rise Dashboard Guide" style="width:100%;height:calc(100vh - 170px);border:1px solid var(--border);border-radius:14px;background:var(--canvas)"></iframe>
 </div>
 <div id="page-hours" style="display:none">
-  <div id="rampPanel" style="margin:0 14px 12px"></div>
   <div style="font-size:11px;color:var(--text2);margin:0 14px 8px">Desired Hours &amp; Happiness, embedded from the standalone app. If it prompts for sign-in, use your Microsoft account.</div>
   <iframe id="hoursFrame" title="Caregiver Hours &amp; Happiness" style="width:100%;height:calc(100vh - 190px);border:none;background:var(--bg)"></iframe>
 </div>
@@ -816,6 +815,7 @@ table.sched-tbl tr:last-child td{border-bottom:none}
     <button class="f90vtab" data-v="training" onclick="f90SetView('training')">Training Tracker</button>
     <button class="f90vtab" data-v="oa" onclick="f90SetView('oa')">OA In-person Visits</button>
     <button class="f90vtab" data-v="sched" onclick="f90SetView('sched')">📅 This Week's Schedules</button>
+    <button class="f90vtab" data-v="hours" onclick="f90SetView('hours')">Hours vs Desired</button>
   </div>
   <div id="f90d" style="padding:0 14px 40px"></div>
 </div>
@@ -2856,7 +2856,7 @@ function switchTab(tab,push){
   if(tab==='leave')loadLeave();
   if(tab==='certs')renderCerts();
   if(tab==='referrals')loadReferrals();
-  if(tab==='hours'){ loadHoursFrame(); try{ renderRamp(); }catch(e){ console.error('ramp',e); } }
+  if(tab==='hours'){ loadHoursFrame(); }
   if(tab==='docs')renderDocs();
   if(tab==='f90d')loadF90D();
   if(tab==='risk'){ loadFlagNotes(()=>renderRisk()); loadRiskSignals(); if(!refData)loadReferrals(); renderRisk(); }
@@ -2869,7 +2869,7 @@ function switchTab(tab,push){
 // ── GUIDE (Khadijah 12/1): the in-app User Guide, guide.html in this repo. The
 // "?" button opens it at the section for the tab you were on. guide.html must be
 // updated with every user-visible change (see CLAUDE.md, tools/check-guide.js).
-const GUIDE_V='2026-12-10b';
+const GUIDE_V='2026-12-15a';
 let _guideFor='tracker';
 function openGuide(section){
   // "?" opens the section for the tab you are on; the Guide tab opens at the top.
@@ -3204,11 +3204,35 @@ function _f90StepDone(s){ return s.skipped || (s.doc && (s.doc.score!=null || s.
 function f90TrainingState(p){
   const steps=f90TrainingSteps(p); let next=null;
   steps.forEach(s=>{ s.status=_f90StepDone(s)?(s.skipped?'skipped':'done'):(next?'later':(next=s,'next')); });
-  return {steps,next,complete:!next};
+  // Hospice is the last training block: once it's documented the caregiver leaves the
+  // tracker even if Dementia was never marked (Shanaye 12/14).
+  const hospDone=steps.some(s=>s.key==='hosp_train'&&s.status==='done');
+  return {steps,next:hospDone?null:next,complete:!next||hospDone};
 }
 // ── Render ──────────────────────────────────────────────────────────────────
+// Hours vs Desired (Tory 12/8): the First 90 Days pieces that used to live in Desired Hours,
+// moved here: the "how fast new hires get work" ramp panel, then the Caregiver Hours
+// First 90 Days view embedded with its own week picker and filters.
+let _f90HoursFrame=null, _f90HoursWrap=null;
+function renderF90Hours(el){
+  document.getElementById('f90Count').textContent='';
+  if(!_f90HoursWrap){
+    _f90HoursWrap=document.createElement('div');
+    _f90HoursWrap.innerHTML='<div id="rampPanel" style="margin-bottom:12px"></div><div class="ct" style="margin:6px 0">Hours vs desired, by week</div>';
+    _f90HoursFrame=document.createElement('iframe');
+    _f90HoursFrame.title='First 90 Days: hours vs desired';
+    _f90HoursFrame.style.cssText='width:100%;height:calc(100vh - 260px);min-height:600px;border:0;border-radius:var(--r);background:var(--bg)';
+    const k=(typeof getKey==='function')?getKey():'';
+    _f90HoursFrame.src='https://andrewdobsonn-cell.github.io/Tribute-Operating-System/caregiver_hours.html?only=newhires'+(k?('#k='+encodeURIComponent(k)):'');
+    _f90HoursWrap.appendChild(_f90HoursFrame);
+  }
+  if(el.firstChild!==_f90HoursWrap||el.childNodes.length!==1){ el.innerHTML=''; el.appendChild(_f90HoursWrap); }
+  try{ renderRamp(); }catch(e){ console.error('ramp',e); }
+}
 function renderF90D(){
-  const el=document.getElementById('f90d'); if(!el||!f90Store)return;
+  const el=document.getElementById('f90d'); if(!el)return;
+  if(f90View==='hours') return renderF90Hours(el);
+  if(!f90Store)return;
   const roster=f90Roster();
   const mceSel=document.getElementById('f90Mce'), mSel=document.getElementById('f90Market');
   if(mceSel.options.length<=1){
@@ -5018,7 +5042,7 @@ function _fnBlock(ctx,p){
   const id=p&&p.viv&&p.viv.id; if(!id)return '';
   const r=_fnRec(ctx,p), k=_dom(ctx+':'+id);
   return '<div style="margin-top:8px" onclick="event.stopPropagation()"><div class="ct" style="margin-bottom:4px">Notes · when did we last address this?</div>'+
-    '<textarea id="fn_'+k+'" rows="2" style="width:100%;font-size:12px;font-family:inherit;padding:5px 7px;border:.5px solid var(--border2);border-radius:6px;background:var(--bg);color:var(--text)" placeholder="e.g. Spoke with her 11/8 about Sunday call-outs; she has a ride now.">'+escHtml(r?r.notes:'')+'</textarea>'+
+    '<textarea id="fn_'+k+'" rows="2" style="width:100%;font-size:12px;font-family:inherit;padding:5px 7px;border:.5px solid var(--border2);border-radius:6px;background:var(--bg);color:var(--text)" placeholder="'+(ctx==='cert'?'e.g. Called 12/11, she is renewing her CPR on 12/20.':'e.g. Spoke with her 11/8 about Sunday call-outs; she has a ride now.')+'">'+escHtml(r?r.notes:'')+'</textarea>'+
     '<div style="display:flex;gap:8px;align-items:center;margin-top:4px"><button class="rm-btn o" style="padding:3px 9px;font-size:11.5px" onclick="saveFlagNote(\''+ctx+'\',\''+id+'\')">Save</button><span class="stat-foot" id="fnm_'+k+'">'+(r?'Last saved '+formatDate(parseDate(r.at.slice(0,10)))+(r.by?' by '+escHtml(r.by):''):'Nothing saved yet.')+'</span></div></div>';
 }
 function _fnCell(ctx,p){
@@ -5454,6 +5478,7 @@ function renderCerts(){
   // Certifications are sourced from iSolved (each caregiver's isoCerts). If none
   // of the in-scope caregivers have iSolved certs yet, the iSolved feed hasn't
   // synced — say so rather than falsely implying everyone is compliant.
+  if(flagNotes===null){ loadFlagNotes(renderCerts).catch(()=>{}); }
   const anyIso=spine.some(p=>p.isoCerts&&p.isoCerts.length);
   if(!anyIso){ el.innerHTML='<div class="empty-state"><div class="big">🎓</div><div>Certifications are still syncing from iSolved — they refresh automatically every few hours. Check back shortly.</div></div>'; return; }
   const mceSel=document.getElementById('certMce'), mktSel=document.getElementById('certMarket');
@@ -5518,7 +5543,7 @@ function renderCerts(){
       const exp=parseDate(c.expiration); if(!exp)return;   // only certs with an expiration date
       const sig=p.key+'|'+nm+'|'+c.expiration; if(seen.has(sig))return; seen.add(sig);  // de-dupe unioned rows
       const days=Math.round((exp-TODAY)/86400000);
-      rows.push({name:p.name, key:p.key, mce:p.manager||'—', market:p.market||'—', cert:nm, authority:c.authority||'', exp, days});
+      rows.push({p, name:p.name, key:p.key, mce:p.manager||'—', market:p.market||'—', cert:nm, authority:c.authority||'', exp, days});
     });
   });
   // horizon filter: keep expired (days<0) always + upcoming within horizon
@@ -5554,7 +5579,7 @@ function renderCerts(){
   const th=(c,label)=>'<th onclick="certSortBy(\''+c+'\')" style="cursor:pointer;user-select:none" title="Sort by '+label+'">'+label+'<span style="color:var(--orange)">'+arrow(c)+'</span></th>';
   h+='<div class="tbl-wrap"><table class="tbl"><thead><tr>'+
     th('exp','Expires')+th('status','Status')+th('name','Caregiver')+th('cert','Certification')+
-    th('authority','Issuer')+th('mce','MCE')+th('market','Market')+
+    th('authority','Issuer')+th('mce','MCE')+th('market','Market')+'<th title="One note per caregiver, shared with the CE team">Notes</th>'+
   '</tr></thead><tbody>';
   rows.forEach(r=>{
     // Tory 11/2026: red is reserved for expired; upcoming (within 90 days) is yellow; further out is green.
@@ -5568,7 +5593,8 @@ function renderCerts(){
       '<td>'+escHtml(r.cert)+'</td>'+
       '<td style="font-size:12px;color:var(--text2)">'+escHtml(r.authority||'—')+'</td>'+
       '<td style="font-size:12px">'+escHtml(r.mce)+'</td>'+
-      '<td class="td-date">'+escHtml(r.market)+'</td></tr>';
+      '<td class="td-date">'+escHtml(r.market)+'</td>'+
+      _fnCell('cert',r.p)+'</tr>';   // what they said last time we called (Shanaye 12/11)
   });
   el.innerHTML=i9Html+h+'</tbody></table></div>';
 }
@@ -5657,6 +5683,11 @@ function _rmField(id,label,val,type,opts){
   const cls=(opts&&opts.full)?'rm-f full':'rm-f';
   return '<div class="'+cls+'"><label>'+label+'</label><input id="'+id+'" class="'+(pf?'pf':'')+'" value="'+escHtml(String(val==null?'':val))+'"></div>';
 }
+// Prefill "Reflect on goal" with the goal from the last Rise or 90-day meeting (Khadijah 12/9).
+function _rmLastGoal(p){
+  const g=p?riseGoalFor(p):null; if(!g||!g.goal)return '';
+  return 'Last goal'+(g.date?' ('+formatDate(g.date)+')':'')+': '+g.goal+'\n';
+}
 async function openRiseMeeting(key){
   rmKey=key;
   const p=spine.find(x=>x.key===key); if(!p||!p.viv)return;
@@ -5706,7 +5737,7 @@ async function openRiseMeeting(key){
   b+='<div class="rm-sec">Connect · Happiness &amp; Performance</div><div class="rm-grid">'+
     _rmField('rm_feedback','How are things going? Feedback/concerns','','textarea')+
     _rmField('rm_prepdisc','Discuss anything from your prep','','textarea')+
-    _rmField('rm_goalref','Reflect on goal since last quarter','','textarea')+
+    _rmField('rm_goalref','Reflect on goal since last quarter',_rmLastGoal(p),'textarea')+
     _rmField('rm_nextgoal','Goal for next 6 months + your plan','','textarea')+
     _rmField('rm_sched','Between meetings: scheduling notes','','textarea')+
   '</div>';
@@ -5789,7 +5820,7 @@ async function parseRiseMeeting(){
     if(!r.ok)throw new Error('HTTP '+r.status);
     const j=await r.json(); const f=j.fields||{};
     const set=(id,val)=>{ const el=document.getElementById(id); if(el&&val&&val!=='N/A'){ el.value=val; el.classList.add('rm-parsed'); } };
-    set('rm_feedback',f.feedback); set('rm_prepdisc',f.prepDiscussion); set('rm_goalref',f.goalReflection);
+    set('rm_feedback',f.feedback); set('rm_prepdisc',f.prepDiscussion); { const lg=_rmLastGoal(p); set('rm_goalref',f.goalReflection&&f.goalReflection!=='N/A'&&lg?lg+f.goalReflection:f.goalReflection); }
     set('rm_nextgoal',f.nextGoal); set('rm_sched',f.schedulingNotes);
     if(f.anniversaryBonus&&f.anniversaryBonus!=='N/A')set('rm_bonus',f.anniversaryBonus);
     if(f.referralNotes&&f.referralNotes!=='N/A')set('rm_ref',f.referralNotes);

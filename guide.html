@@ -121,6 +121,8 @@ mark{background:var(--orange-bg);color:inherit;border-radius:3px}
   <p class="where">The latest changes to the dashboard, newest first.</p>
   <ol id="whatsnew">
     <li><time>Dec 10, 2026</time><div><b>Caregiver Dashboard:</b> a new <b>Last Seen in Person</b> card shows when a CSM last saw this caregiver on a client visit, and whether the caregiver was clocked in at the time. Asked for by Client Solutions, so CSMs no longer need to tell you in the group chat. <a class="open-tab" data-tab="dashboard">Go to Caregiver Dashboard</a></div></li>
+    <li><time>Dec 15, 2026</time><div><b>First 90 Days:</b> new <b>Hours vs Desired</b> view with "how fast new hires get work" and the first-90-day hours table, moved from Desired Hours. Caregivers leave the Training Tracker once Hospice Training is documented. <a class="open-tab" data-tab="f90d">Go there →</a></div></li>
+    <li><time>Dec 15, 2026</time><div><b>Certifications:</b> a Notes column for what the caregiver said last time you called. <b>Rise Meeting Prep:</b> "Reflect on goal" starts with their goal from the last meeting. <a class="open-tab" data-tab="certs">Go there →</a></div></li>
     <li><time>Dec 9, 2026</time><div>The <b>Rise Dashboard | Retention Tracker</b> bar at the very top is gone. Rise opens straight to its own tabs.</div></li>
     <li><time>Dec 9, 2026</time><div><b>Celebrations</b> is its own tab now, with a <b>Next 30 days</b> list of birthdays and work anniversaries (and a Copy list button) for the newsletter and early bonuses. <a class="open-tab" data-tab="celebrations">Go there →</a></div></li>
     <li><time>Dec 9, 2026</time><div><b>Performance:</b> two new views. <b>Weekend &amp; PRN</b> (moved from MCE KSF) and <b>Corrective Actions</b>: every verbal warning, written warning and PIP with its standard and dates, where you mark each one retained, extended or terminated. The Short List also flags Long Hours caregivers with no weekend visits last month. <a class="open-tab" data-tab="scoreboard">Go there →</a></div></li>
@@ -395,6 +397,7 @@ mark{background:var(--orange-bg);color:inherit;border-radius:3px}
   <ol>
     <li><b>Check the prefilled prep.</b> Name, title, hire date, today as the meeting date, anniversary (Yes if within 25 days), PTO and sick time, expiring documents, SEs by category, on-time, visit notes, waived call-outs, manual login, weekend commitment, weeks at 75%, desired hours and Rise points. All from the last 6 months.</li>
     <li><b>Tribute Rise points</b> reads like: previous balance (from the last Rise form or set by hand, minus anything spent), points earned in the past 6 months and what for, and the new balance if they are in Professional Development or the same balance if not. Pick the one that applies in Viv.</li>
+    <li><b>Reflect on goal since last quarter</b> starts with their goal from the last Rise or 90-day meeting and its date, so you can talk through it. Tribute Intelligence keeps that line and adds the reflection under it.</li>
     <li><b>Fill what only you know:</b> meeting time, nursing registry, app and photo plans, level of support, and whether they met Tribute's expectations.</li>
     <li><b>Add your notes.</b> If you recorded the meeting on Zoom in the cloud, a "Zoom Rise meeting found" box lists your recent recordings; click <span class="ui">Use this</span>. Or paste your notes into the box.</li>
     <li>Click <span class="ui">✨ Prefill with Tribute Intelligence</span>. It writes the Connect section (feedback, prep discussion, goal reflection, next goal, scheduling notes) in your voice. Review and edit.</li>
@@ -497,6 +500,7 @@ mark{background:var(--orange-bg);color:inherit;border-radius:3px}
     <li><b>Not tracked:</b> car insurance, COVID vaccination, driver's license, HHA, PCA, PTO reminders, TB tests, hire travel limits, "cannot drive clients", and anything without an expiration date. Massachusetts doesn't track CPR or CNA.</li>
     <li><b>I-9 tracker:</b> caregivers hired since March 1, 2026 with no completed I-9 in iSolved. <span class="chip c-amb">Due within 3 business days</span> or <span class="chip c-red">Missing, past 3-day window</span>. Complete it in iSolved and it clears on the next sync.</li>
     <li>A certification expiring within 30 days also adds an item to the To-Do list.</li>
+    <li><b>Notes:</b> click <span class="ui">add a note</span> in the Notes column to record what the caregiver said last time you called. One note per caregiver, shared with the CE team, stamped with who and when.</li>
   </ul>
 </section>
 
@@ -516,15 +520,7 @@ mark{background:var(--orange-bg);color:inherit;border-radius:3px}
 <!-- ═════════════════ DESIRED HOURS ═════════════════ -->
 <section id="g-hours" data-title="Desired Hours happiness utilization DH over time offered">
   <h2>Desired Hours <a class="open-tab" data-tab="hours">Open this tab →</a></h2>
-  <p class="where">How fast new hires get work, and the Caregiver Hours &amp; Happiness app: are caregivers getting the hours they want?</p>
-
-  <h3>First 90 days: how fast new hires get work</h3>
-  <figure><img width="1400" height="1197" src="guide/img/hours-ramp.jpg" alt="New hire ramp panel" loading="lazy"><figcaption>New hires in the last 180 days and how quickly they got visits.</figcaption></figure>
-  <ul>
-    <li><b>Working in week 1:</b> green 70%+, amber 50 to under 70, red under 50. <b>Working by week 4:</b> green 85%+, amber 65 to under 85, red under 65.</li>
-    <li>Week 1 is the Sunday-to-Saturday week the caregiver was hired in. Client visit hours only (no orientation, training or PTO).</li>
-    <li>The table lists everyone in their first 90 days with their first week with work and last week's hours against desired.</li>
-  </ul>
+  <p class="where">The Caregiver Hours &amp; Happiness app: are caregivers getting the hours they want? New-hire hours moved to First 90 Days → Hours vs Desired.</p>
 
   <h3>Caregiver Hours &amp; Happiness</h3>
   <figure><img width="1400" height="1137" src="guide/img/dh-overview.jpg" alt="Caregiver Hours and Happiness overview" loading="lazy"><figcaption>Overview: who is getting 75% or more of their desired hours, and the hours gap.</figcaption></figure>
@@ -544,10 +540,10 @@ mark{background:var(--orange-bg);color:inherit;border-radius:3px}
 </section>
 
 <!-- ═════════════════ FIRST 90 DAYS ═════════════════ -->
-<section id="g-f90d" data-title="First 90 Days touchpoints training OA visits schedules checklist">
+<section id="g-f90d" data-title="First 90 Days touchpoints training OA visits schedules checklist hours vs desired new hire ramp">
   <h2>First 90 Days <a class="open-tab" data-tab="f90d">Open this tab →</a></h2>
   <p class="where">Support touchpoints, training, in-person OA visits and schedules for every new hire. Everything you document is shared and stamped with who and when.</p>
-  <p>Filters for all four views: MCE, Market, a <b>Show completed</b> checkbox (off, so the screen is a to-do list), and <b>Find any caregiver</b>, which searches everyone, not just new hires.</p>
+  <p>Filters for the first four views: MCE, Market, a <b>Show completed</b> checkbox (off, so the screen is a to-do list), and <b>Find any caregiver</b>, which searches everyone, not just new hires.</p>
 
   <h3>Support Touchpoints</h3>
   <figure><img width="1400" height="1197" src="guide/img/f90-touch.jpg" alt="Support Touchpoints" loading="lazy"><figcaption>Each new hire's touchpoints as chips, colored by status.</figcaption></figure>
@@ -574,7 +570,7 @@ mark{background:var(--orange-bg);color:inherit;border-radius:3px}
   <ul>
     <li>Steps: Dementia Training, then Hospice Training (CareAcademy). Illinois has one step: Online Training (Caregiver University). The Pre and Post Tests were retired in December 2026 (Test Portal is off).</li>
     <li>Click a step to enter a score or date. <b>Communication notes</b> save when you click away and flow into the meeting helpers.</li>
-    <li>Caregivers stay on this view up to day 180 while a step is open.</li>
+    <li>Caregivers stay on this view up to day 180 while a step is open. Once Hospice Training is documented they drop off, even if Dementia was never marked. Tick <b>Show caregivers who finished training</b> to see them.</li>
   </ul>
 
   <h3>OA In-person Visits</h3>
@@ -584,6 +580,19 @@ mark{background:var(--orange-bg);color:inherit;border-radius:3px}
   <h3>This Week's Schedules</h3>
   <figure><img width="1400" height="1197" src="guide/img/f90-sched.jpg" alt="This Week's Schedules" loading="lazy"><figcaption>Each new hire's client visits this week. Client names are replaced in this picture.</figcaption></figure>
   <p>Move between weeks with ‹ Prev, the date box and Next ›. <b>Without a visit this week</b> is worth a call to Scheduling. <span class="ui">Printable sheet</span> prints the week.</p>
+
+  <h3>Hours vs Desired</h3>
+  <p>Moved here from Desired Hours. It has its own MCE and week filters.</p>
+  <h4>How fast new hires get work</h4>
+  <figure><img width="1400" height="1197" src="guide/img/hours-ramp.jpg" alt="New hire ramp panel" loading="lazy"><figcaption>New hires in the last 180 days and how quickly they got visits.</figcaption></figure>
+  <ul>
+    <li><b>Working in week 1:</b> green 70%+, amber 50 to under 70, red under 50. <b>Working by week 4:</b> green 85%+, amber 65 to under 85, red under 65.</li>
+    <li>Week 1 is the Sunday-to-Saturday week the caregiver was hired in. Client visit hours only (no orientation, training or PTO).</li>
+    <li>The table lists everyone in their first 90 days with their first week with work and last week's hours against desired.</li>
+  </ul>
+
+  <h4>Hours vs desired, by week</h4>
+  <p>Everyone in their first 90 days by 0 to 30, 31 to 60 and 61 to 90 days: scheduled hours against desired hours for the week you pick, with the share getting 75% or more.</p>
 </section>
 
 <!-- ═════════════════ 45 / 90 DAY MEETING PREP ═════════════════ -->
