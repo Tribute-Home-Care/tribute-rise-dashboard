@@ -5217,8 +5217,8 @@ async function sendSchedText(key){
   if(!p||!ta)return; btn.disabled=true; out.textContent='Sending…';
   try{
     const kind=_textKind;
-    const j=await _postJson('rise_schedule_text',{cgId:p.viv.id,caregiver:p.name,message:ta.value.trim(),kind});
-    if(j.delivered){ const rec={at:j.at,by:(CURRENT_USER&&CURRENT_USER.name)||''}; if(kind==='performance'){ if(!perfTexts)perfTexts={}; perfTexts[String(p.viv.id)]=rec; } else { if(!schedTexts)schedTexts={}; schedTexts[String(p.viv.id)]=rec; } out.textContent='Sent to '+j.caregiver+'.'; setTimeout(()=>{ const m=document.getElementById('schedModal'); if(m)m.remove(); if(kind==='performance')renderShortList(); else renderTracker(); },900); }
+    const j=await _postJson('rise_schedule_text',{cgId:p.viv.id,caregiver:p.name,message:ta.value.trim(),kind,byEmail:(CURRENT_USER&&CURRENT_USER.email)||''});
+    if(j.delivered){ const rec={at:j.at,by:(CURRENT_USER&&CURRENT_USER.name)||''}; if(kind==='performance'){ if(!perfTexts)perfTexts={}; perfTexts[String(p.viv.id)]=rec; } else { if(!schedTexts)schedTexts={}; schedTexts[String(p.viv.id)]=rec; } out.textContent='Sent to '+j.caregiver+'.'+(j.tagged?' You are tagged on their Viv thread, so you will see the reply.':j.noted?' A note with your name is on their Viv thread.':''); setTimeout(()=>{ const m=document.getElementById('schedModal'); if(m)m.remove(); if(kind==='performance')renderShortList(); else renderTracker(); },j.tagged||j.noted?2600:900); }
     else out.textContent=j.note||'Not sent.';
   }catch(e){ out.textContent=e.message; btn.disabled=false; }
 }
