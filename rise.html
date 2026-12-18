@@ -5211,7 +5211,7 @@ async function sendSchedAgent(key){
   try{
     const j=await _postJson('rise_schedule_agent',{cgId:p.viv.id,caregiver:p.name,mce:p.manager||'',byEmail:(CURRENT_USER&&CURRENT_USER.email)||''});
     if(j.delivered){ if(!schedTexts)schedTexts={}; schedTexts[String(p.viv.id)]={at:j.at,by:(CURRENT_USER&&CURRENT_USER.name)||'',mode:'agent',taskId:j.taskId,state:j.state};
-      if(out)out.textContent=j.agent+' will text '+_firstName(p.name)+' your link. Anything it cannot answer comes back to you as a Viv task.';
+      if(out)out.textContent=j.queued?(j.agent+' will text '+_firstName(p.name)+' your link at '+j.sendsAt+', when its texting hours open. Anything it cannot answer comes back to you as a Viv task.'):(j.agent+' will text '+_firstName(p.name)+' your link. Anything it cannot answer comes back to you as a Viv task.');
       loadSchedAgentStatus(key); renderTracker(); }
     else { if(out)out.textContent=j.note||'Not sent.'; if(btn)btn.disabled=false; }
   }catch(e){ if(out)out.textContent=e.message; if(btn)btn.disabled=false; }
@@ -5223,6 +5223,7 @@ async function loadSchedAgentStatus(key){
   try{
     const j=await _loadJson('rise_schedule_agent&action=status&cgId='+encodeURIComponent(p.viv.id));
     if(!j.found){ el.textContent=''; return; }
+    if(j.pending){ el.textContent='Sent to '+(j.agent||'Tribute CE')+' by '+(j.by||'')+'. It will text them at '+(j.sendsAt||'9:00 AM')+', when its texting hours open.'; return; }
     const r=j.run||{}, c=(r.conversations||[])[0]||{};
     const st={'not started':'has not started yet',waiting:'is waiting for a reply',running:'is working on it',completed:'is done',failed:'stopped',cancelled:'was stopped'}[r.status]||(r.status||'');
     let h='Sent to '+escHtml(j.agent||'Tribute CE')+' '+formatDate(parseDate(String(j.at||'').slice(0,10)))+' by '+escHtml(j.by||'')+'. The agent '+escHtml(st)+'.';
