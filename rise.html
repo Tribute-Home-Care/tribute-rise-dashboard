@@ -5193,15 +5193,16 @@ function _openTextModal(key,title,intro,msg,kind){
   let m=document.getElementById('schedModal');
   if(!m){ m=document.createElement('div'); m.id='schedModal'; m.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;z-index:9999'; m.onclick=e=>{ if(e.target===m)m.remove(); }; document.body.appendChild(m); }
   const k=key.replace(/'/g,"\\'");
+  // Where the state's Tribute CE agent is on, it replaces "Send from the Tribute number" (Andrew 12/18).
+  const _p=spine.find(x=>x.key===key); const agentOn=_textKind==='schedule'&&!!_p&&agentStates.includes(cgStateAB(_p));
   m.innerHTML='<div class="fc" style="width:min(560px,92vw);padding:16px 18px" onclick="event.stopPropagation()"><div class="ct" style="margin-bottom:6px">'+escHtml(title)+'</div>'+
     '<div class="stat-foot" style="margin-bottom:6px">'+escHtml(intro)+'</div>'+
     '<textarea id="schedMsg" rows="5" style="width:100%;font-size:13px;font-family:inherit;padding:7px 9px;border:.5px solid var(--border2);border-radius:6px;background:var(--bg);color:var(--text)">'+escHtml(msg)+'</textarea>'+
-    '<div style="display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap"><button class="rm-btn o" id="schedSend" onclick="sendSchedText(\''+k+'\')">Send from the Tribute number</button>'+
+    '<div style="display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap">'+(agentOn?'<button class="rm-btn o" id="schedAgent" title="Rise gives this to the Tribute CE agent for the caregiver\'s state. It texts them your scheduling link from its own number, answers simple questions, and hands anything else back to you as a Viv task." onclick="sendSchedAgent(\''+k+'\')">Have Tribute CE text them</button>':'<button class="rm-btn o" id="schedSend" onclick="sendSchedText(\''+k+'\')">Send from the Tribute number</button>')+
     '<button class="rm-btn" title="Copies the text and opens the caregiver\'s text thread in Viv so you can paste and send from your own Viv login" onclick="copySchedAndOpenViv(\''+k+'\')">Copy and open the text thread in Viv</button>'+
-    (_textKind==='schedule'&&agentStates.length?'<button class="rm-btn" id="schedAgent" title="Rise gives this to the Tribute CE agent for the caregiver\'s state. It texts them your scheduling link from its own number, answers simple questions, and hands anything else back to you as a Viv task." onclick="sendSchedAgent(\''+k+'\')">Have Tribute CE text them</button>':'')+
     '<button class="rm-btn" onclick="document.getElementById(\'schedModal\').remove()">Cancel</button><span class="stat-foot" id="schedMsgOut"></span></div>'+
     (_textKind==='schedule'?'<div class="stat-foot" id="schedAgentStatus" style="margin-top:6px"></div>':'')+
-    '<div class="stat-foot" style="margin-top:6px">"Send from the Tribute number" goes out under the suite\'s Viv login. To have the text come from you and sit in your own Viv history, use "Copy and open the text thread in Viv", then paste and send there.</div></div>';
+    (agentOn?'<div class="stat-foot" style="margin-top:6px">Tribute CE writes its own short text with your scheduling link, so edits above are only used if you copy it into Viv yourself.</div></div>':'<div class="stat-foot" style="margin-top:6px">"Send from the Tribute number" goes out under the suite\'s Viv login. To have the text come from you and sit in your own Viv history, use "Copy and open the text thread in Viv", then paste and send there.</div></div>');
   if(_textKind==='schedule')loadSchedAgentStatus(key);
 }
 // Hand Text to schedule to the Tribute CE agent for the caregiver's state (12/16).
