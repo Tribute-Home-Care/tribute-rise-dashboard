@@ -5194,7 +5194,7 @@ function _openTextModal(key,title,intro,msg,kind){
   if(!m){ m=document.createElement('div'); m.id='schedModal'; m.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;z-index:9999'; m.onclick=e=>{ if(e.target===m)m.remove(); }; document.body.appendChild(m); }
   const k=key.replace(/'/g,"\\'");
   // Where the state's Tribute CE agent is on, it replaces "Send from the Tribute number" (Andrew 12/18).
-  const _p=spine.find(x=>x.key===key); const agentOn=_textKind==='schedule'&&!!_p&&agentStates.includes(cgStateAB(_p));
+  const _p=spine.find(x=>x.key===key); const _ml=String(((mceSettings||{})[_p&&_p.manager]||{}).calendly||''); const agentOn=_textKind==='schedule'&&!!_p&&agentStates.includes(cgStateAB(_p))&&/^https:\/\//.test(_ml)&&!/zoom\.us\/(j|my|w)\//i.test(_ml);   // no usable booking link yet: keep the old send
   m.innerHTML='<div class="fc" style="width:min(560px,92vw);padding:16px 18px" onclick="event.stopPropagation()"><div class="ct" style="margin-bottom:6px">'+escHtml(title)+'</div>'+
     '<div class="stat-foot" style="margin-bottom:6px">'+escHtml(intro)+'</div>'+
     '<textarea id="schedMsg" rows="5" style="width:100%;font-size:13px;font-family:inherit;padding:7px 9px;border:.5px solid var(--border2);border-radius:6px;background:var(--bg);color:var(--text)">'+escHtml(msg)+'</textarea>'+
